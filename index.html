@@ -187,7 +187,12 @@ button{cursor:pointer;background:none;border:none}
    drifted sideways every time a button appeared or left - and two of them
    just left. The two end zones take equal shares of the slack instead, so
    the box is centred on the strip and stays centred whatever flanks it. */
-.mark{display:flex;align-items:baseline;gap:9px;flex:1 1 0;min-width:0}
+/* flex:1 1 0 shares the slack so the search sits dead centre, but a zero
+   basis also let this shrink under its own contents: the wordmark and the
+   AE/JP switch together want 288px and the box was giving them 230, so the
+   switch spilled out of it and sat on top of the search. The share stays;
+   the floor stops it collapsing. */
+.mark{display:flex;align-items:baseline;gap:9px;flex:1 1 0;min-width:max-content}
 .mark h1{font-family:var(--display);font-weight:800;letter-spacing:-.01em;font-size:var(--fs-xl);letter-spacing:.02em;margin:0;white-space:nowrap}
 .mark span{font-family:var(--mono);font-size:var(--fs-2xs);color:var(--faint);letter-spacing:.1em;white-space:nowrap}
 .stats{display:flex;gap:14px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
@@ -1890,6 +1895,48 @@ html.sp-on{overflow:hidden}
 .sp-ref .inp{flex:0 1 138px;min-width:0;height:32px;font-size:var(--fs-xs);
   background:transparent;border:1px solid var(--line-soft);color:var(--muted)}
 .sp-ref .inp:hover,.sp-ref .inp:focus{border-color:var(--text);color:var(--text)}
+/* ---- the console: its menu, its sidebar and its panes ----
+   One ink, meaning by fill and position, as everything else here. A card is
+   a hairline box that inverts when you are on it; the sidebar item is the
+   same idea at one line tall. Nothing is coloured, because colour is
+   rarity and this is navigation. */
+#sec-menu{max-width:720px;margin:0 auto;padding:var(--sp-5) 0 var(--sp-6)}
+.menu-head{margin:0 0 var(--sp-5)}
+.menu-head h2{font-family:var(--display);font-size:var(--fs-2xl);font-weight:800;
+  letter-spacing:.01em;margin:0 0 6px}
+.menu-head .hint{margin:0}
+.menu-grid{display:grid;gap:10px}
+.menu-card{display:grid;gap:3px;text-align:left;width:100%;
+  padding:16px 18px;min-height:76px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  cursor:pointer;transition:border-color var(--fast) var(--ease),
+    background var(--fast) var(--ease),transform var(--fast) var(--ease)}
+.menu-card:hover{border-color:var(--text);background:var(--surface-2)}
+.menu-card:active{transform:translateY(1px)}
+.menu-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mc-t{font-size:var(--fs-md);font-weight:600;color:var(--text)}
+.mc-d{font-size:var(--fs-xs);color:var(--muted);line-height:1.5}
+.mc-n{font-family:var(--mono);font-size:var(--fs-3xs);letter-spacing:.06em;
+  text-transform:uppercase;color:var(--faint);margin-top:3px}
+/* the sidebar menu */
+.conav{display:flex;flex-direction:column;gap:2px;margin-bottom:var(--sp-4)}
+.co-item{text-align:left;padding:8px 10px;min-height:38px;
+  font-size:var(--fs-sm);color:var(--muted);background:transparent;
+  border:1px solid transparent;border-radius:var(--r-sm);cursor:pointer;
+  transition:background var(--fast) var(--ease),color var(--fast) var(--ease)}
+.co-item:hover{background:var(--surface-2);color:var(--text)}
+.co-item[aria-current="page"]{background:var(--accent);color:var(--on-accent);font-weight:500}
+.co-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.co-menu{font-family:var(--mono);font-size:var(--fs-3xs);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint);min-height:32px}
+/* a panel that is a place, not an interruption */
+#sec-pane{max-width:860px;margin:0 auto;padding:var(--sp-4) 0 var(--sp-6)}
+.pane-head h2{font-family:var(--display);font-size:var(--fs-xl);font-weight:800;
+  margin:0 0 var(--sp-4);letter-spacing:.01em}
+.pane-body{padding:0}
+/* Deals, the calculator and Settings are sections now, so the sidebar does
+   not offer them a second time as buttons. */
+#grp-table,#open-settings{display:none}
 /* The collapsed legend and the info button share one line: both are things
    you open when you want them, neither earns a row of its own. */
 .ref-row{display:flex;align-items:flex-start;gap:8px}
@@ -2447,6 +2494,15 @@ provenance
     Filters<span class="badge" id="filt-n" hidden>0</span>
   </button>
   <aside class="rail" id="rail">
+    <!-- ---- the menu, kept where you can always reach it ----
+         The landing is the menu, but a console that made you go back to it
+         to change section would be a worse binder than the one before. So
+         the same five live down the side, and the sidebar stops being a
+         drawer of loose actions: Deals, the calculator and Settings were
+         buttons here and are destinations now, so they are not repeated.
+         What stays below is what is genuinely an action - pasting a list -
+         and the legend. -->
+    <nav class="conav" id="conav" aria-label="Sections"></nav>
     <section class="grp">
       <div class="switch-row">
         <label class="switch">
@@ -2547,6 +2603,24 @@ provenance
   </aside>
 
   <main>
+    <!-- ---- the console lands on its menu ----
+         Opening the app used to put every control it has in front of you at
+         once: a dashboard, three piles, three views, a sort, a rarity, a
+         pager and a sidebar of actions, before you had said what you came
+         to do. This is the five things you come to do, and nothing else.
+         Everything behind them is unchanged; it is just no longer all on
+         screen at the same time. -->
+    <section id="sec-menu" hidden>
+      <div class="menu-head">
+        <h2>What are you doing?</h2>
+        <p class="hint" id="menu-sub"></p>
+      </div>
+      <div class="menu-grid" id="menu-grid"></div>
+    </section>
+    <!-- Trade and Settings are panels that used to open over the page. In a
+         console every item on the menu is a place with an address, so they
+         render in here instead, by the same builders. -->
+    <section id="sec-pane" hidden></section>
     <div class="dash" id="dash"></div>
     <div class="binder">
       <div class="bar">
@@ -4069,6 +4143,10 @@ function urlNow(){
   if(F.binder&&F.binder!=='b-main')p.set('b',F.binder);
   if(F.text)p.set('q',F.text);
   if(page)p.set('p',String(page+1));
+  /* Only the sections the grid's own state cannot describe have to name
+     themselves. A binder link keeps the shape it always had, so every link
+     shared before this existed still opens where it meant to. */
+  if(ROUTE==='menu'||PANE_ROUTES.has(ROUTE))p.set('go',ROUTE);
   return p.toString();
 }
 /* Called from the one place every navigation ends up. A change that is only a
@@ -4105,7 +4183,13 @@ async function readUrl(){
        link you sent yourself from the desktop where all three are on  */
     fitPiles();
     paintViewTabs();paintBinders();
-    renderBinder();
+    /* The section comes last, after the state it is derived from has
+       settled. A link that names one wins; a plain binder link is read off
+       its own view and pile, which is how links made before the console
+       still land where they always did. */
+    const g=p.get('go');
+    ROUTE=(g&&routeOk(g)&&(g==='menu'||routeOffered(g)))?g:derivedRoute();
+    paintConsole(false);
   } finally {
     URL_READING=false;
     /* a region switch on the way in resets the view and writes its own hash,
@@ -5083,6 +5167,174 @@ let DASH_VAL=null;
    would otherwise both be shown. */
 const countValue=sum=>
   (DASH_VAL!=null&&Math.round(sum)===Math.round(DASH_VAL))?'':' · '+peso(sum);
+/* ---- the console ----
+   Five things you might be doing, and one of them on screen at a time.
+
+   Nothing underneath has changed. Binder, Buying & Selling and Deals are
+   the same grid the app has always drawn, standing on a different pile and
+   a different view; Trade and Settings are the same panels, rendered into
+   the page instead of over it. What is new is that you say which one first,
+   so the other four are not in front of you while you work.
+
+   The piles stop being a global switch for this reason. Collection is what
+   Binder means; Selling and Wishlist are the two halves of Buying & Selling
+   - one is what you are moving out, the other what you are looking for -
+   and they are a local choice inside it rather than a third tab strip above
+   everything.                                                            */
+const ROUTES=[
+  ['binder',  'Binder',
+   'What you keep \u2014 the grid, the sets and the archetype cores.'],
+  ['market',  'Buying & Selling',
+   'Your selling shelf, and the list of what you are still hunting.'],
+  ['deals',   'Deals',
+   'What a buyer has reserved, and what has already gone.'],
+  ['trade',   'Trade calculator',
+   'Weigh what you are giving against what you are getting.'],
+  ['settings','Settings',
+   'Theme, card size, and which piles and printings this device carries.']
+];
+let ROUTE='menu';
+/* A section with nothing behind it is not offered: switch the Selling pile
+   off and there is no shelf to show and no deal to reserve against. */
+function routeOffered(id){
+  if(id==='market')  return pileOn('b-sell')||pileOn('b-want');
+  if(id==='deals')   return pileOn('b-sell');
+  if(id==='trade')   return !wantsOnly();
+  return true;
+}
+/* A link shared from the binder carries v/b/set/q and no section, so the
+   section is read back off them rather than demanded. Only the three that
+   are not the grid have to name themselves. */
+const derivedRoute=()=>VIEW==='deals'?'deals':(F.binder==='b-main'?'binder':'market');
+const PANE_ROUTES=new Set(['trade','settings']);
+
+function countIn(b){
+  let n=0;
+  try{Object.keys(DB.own).forEach(id=>{(DB.own[id].copies||[]).forEach(c=>{
+    if((c.b||'b-main')===b)n+=(+c.qty||0);});});}catch(e){}
+  return n;
+}
+function routeNote(id){
+  try{
+    if(id==='binder'){const n=countIn('b-main');return n?n.toLocaleString()+' '+(n===1?'copy':'copies'):'nothing filed yet';}
+    if(id==='market'){
+      const s=countIn('b-sell'),w=(DB.want?Object.keys(DB.want).length:0);
+      const bits=[];
+      if(pileOn('b-sell'))bits.push(s+' on the shelf');
+      if(pileOn('b-want'))bits.push(w+' wanted');
+      return bits.join(' \u00b7 ')||'nothing yet';
+    }
+    if(id==='deals'){
+      const open=(DB.deals2||[]).filter(d=>!d.closed).length;
+      return open?open+' open':'none open';
+    }
+    if(id==='settings')return regionsOn().map(r=>r.short).join(' + ');
+  }catch(e){}
+  return '';
+}
+function menuPaint(){
+  const g=document.getElementById('menu-grid');
+  if(!g)return;
+  g.innerHTML=ROUTES.filter(r=>routeOffered(r[0])).map(([id,label,blurb])=>
+    '<button type="button" class="menu-card" data-go="'+esc(id)+'">'+
+      '<span class="mc-t">'+esc(label)+'</span>'+
+      '<span class="mc-d">'+esc(blurb)+'</span>'+
+      '<span class="mc-n">'+esc(routeNote(id))+'</span>'+
+    '</button>').join('');
+  g.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goRoute(b.dataset.go));
+  const sub=document.getElementById('menu-sub');
+  if(sub)sub.textContent=syncStatus();
+}
+function conavPaint(){
+  const n=document.getElementById('conav');
+  if(!n)return;
+  n.innerHTML='<button type="button" class="co-item co-menu" data-go="menu">Menu</button>'+
+    ROUTES.filter(r=>routeOffered(r[0])).map(([id,label])=>
+      '<button type="button" class="co-item" data-go="'+esc(id)+'"'+
+      (ROUTE===id?' aria-current="page"':'')+'>'+esc(label)+'</button>').join('');
+  n.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goRoute(b.dataset.go));
+}
+/* One section visible, and the chrome that belongs to the grid goes with it:
+   the dashboard and the toolbar mean nothing on a panel or on the menu. */
+function showSection(){
+  const menu=ROUTE==='menu', pane=PANE_ROUTES.has(ROUTE);
+  const grid=!menu&&!pane;
+  const set=(sel,on)=>{const e=document.querySelector(sel);if(e)e.hidden=!on;};
+  set('#sec-menu',menu);
+  set('#sec-pane',pane);
+  set('#dash',grid);
+  set('.binder',grid);
+  /* ---- the sidebar carries the menu, not the binder's furniture ----
+     Pasting a list and the rarity legend belong to the grid; on the menu or
+     inside a panel they are a sidebar of controls for something that is not
+     on screen. The pile strip goes further: with Collection being what
+     Binder means and the other two being the two halves of Buying &
+     Selling, a global three-way switch is answering a question the section
+     has already answered. It shows in that one section and reads as its
+     own, which is also what stops its sliding marker being measured while
+     it is hidden - the bug that had it printing over itself. */
+  const railBits=document.querySelector('#rail .grp');
+  if(railBits)railBits.hidden=!grid;
+  const ref=document.querySelectorAll('#rail .grp')[1];
+  if(ref)ref.hidden=!grid;
+  const tabs=document.getElementById('binder-tabs');
+  if(tabs){
+    tabs.hidden=ROUTE!=='market';
+    /* Collection is not one of the two halves of this section - it is the
+       other section - so it is not offered as a third choice here. */
+    tabs.querySelectorAll('button').forEach(b=>{
+      b.hidden=(ROUTE==='market'&&b.dataset.b==='b-main')||!pileOn(b.dataset.b||'');
+    });
+  }
+  /* The phone's two thumb buttons belong to the grid. Filters has nothing
+     to filter on the menu or inside a panel; Menu still opens the sidebar,
+     which is how you leave a panel - but on the menu screen the cards are
+     already the menu, and a button called Menu that opens a different one
+     is a riddle. */
+  const fab=document.getElementById('filt-fab');
+  const flt=document.getElementById('filt-btn');
+  if(fab)fab.hidden=menu;
+  if(flt)flt.hidden=!grid;
+  document.documentElement.setAttribute('data-route',ROUTE);
+}
+function goRoute(id,fromUrl){
+  if(!routeOk(id))id='menu';
+  if(id!=='menu'&&!routeOffered(id))id='menu';
+  ROUTE=id;
+  /* Each grid section stands the binder on its own pile and view. Asking for
+     Binder while drilled into a set keeps the drill - it is still the binder
+     - but moving between sections never leaves the other one's pile behind. */
+  if(id==='binder'){ if(VIEW==='deals'||VIEW==='wants')VIEW='binder'; F.binder='b-main'; }
+  if(id==='market'){ if(VIEW==='deals')VIEW='binder';
+                     if(F.binder==='b-main')F.binder=pileOn('b-sell')?'b-sell':'b-want'; }
+  if(id==='deals'){ VIEW='deals'; F.binder='b-sell'; }
+  if(!fromUrl)page=0;
+  paintConsole(!fromUrl);
+}
+const routeOk=id=>id==='menu'||ROUTES.some(r=>r[0]===id);
+/* The one place a section is drawn, whichever way it was reached - a menu
+   card, the sidebar, the address bar or the Back button. */
+function paintConsole(write){
+  showSection();
+  conavPaint();
+  const pane=document.getElementById('sec-pane');
+  /* A panel renders through the same builder it always used; MODAL_HOST is
+     what sends it here instead of over the page. */
+  if(PANE_ROUTES.has(ROUTE)&&pane){
+    MODAL_HOST=pane;
+    try{ if(ROUTE==='trade')openTrade(); else openSettings(); }
+    catch(e){ pane.innerHTML='<p class="state">That panel could not be opened.</p>'; }
+    MODAL_HOST=null;
+  }else{
+    if(pane)pane.innerHTML='';
+    if(ON_MODAL_CLOSE){const f=ON_MODAL_CLOSE;ON_MODAL_CLOSE=null;try{f();}catch(e){}}
+  }
+  if(ROUTE==='menu')menuPaint();
+  if(!PANE_ROUTES.has(ROUTE)&&ROUTE!=='menu'){ paintBinders(); renderBinder(); }
+  if(write!==false)writeUrl();
+  const t=document.getElementById('mark-title');
+  if(t)t.title=ROUTE==='menu'?'Menu':(ROUTES.find(r=>r[0]===ROUTE)||[])[1]||'';
+}
 let FITTING=false,SETTLE=0;
 /* The sidebar folds away so the cards get the full width. Remembered in the
    collection file, so it stays how you left it next time.                  */
@@ -7161,7 +7413,24 @@ function doSaleList(){
 }
 
 /* ============ modal ============ */
+/* ---- a panel can be a place instead of an interruption ----
+   Trade and Settings are sections of the console now, but they are built by
+   the same two functions they always were, which end in a modal() call. So
+   modal() learned a second destination: with MODAL_HOST set it mounts into
+   that element and returns the same body, and every handler those builders
+   go on to attach finds the nodes exactly where it expects them. No veil,
+   no close button - you leave a section by going to another one. */
+let MODAL_HOST=null;
 function modal(title,inner,wide){
+  if(MODAL_HOST){
+    const host=MODAL_HOST;
+    host.innerHTML='';
+    const h=el('div','pane-head',`<h2>${esc(title)}</h2>`);
+    const body=el('div','mb pane-body');
+    body.appendChild(inner);
+    host.appendChild(h);host.appendChild(body);
+    return body;
+  }
   closeModal();
   const veil=el('div','veil');
   const m=el('div','modal'+(wide?'':' modal-sm'));
@@ -23388,7 +23657,11 @@ paintRarityKey();
   await loadCachedPrices();
   /* the address bar wins over the default view, so a shared link opens where
      it points rather than at the binder                                  */
-  if((location.hash||'').length>1)await readUrl(); else renderBinder();
+  /* A link says where it is going; opening the app plain does not, and that
+     is the case this console exists for: it lands on the menu rather than on
+     a binder you had not asked for yet. */
+  if((location.hash||'').length>1)await readUrl();
+  else{ ROUTE='menu'; paintConsole(false); }
   /* Boot reads the cache and nothing else. The pool comes from storage and
      only reaches for the network when it is more than a week old; prices and
      the rate are left to the Sync button, which now does all three at once.
