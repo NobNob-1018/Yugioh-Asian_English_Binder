@@ -19898,20 +19898,41 @@ async function refreshPrices(btn,onProg){
   try{
     /* A short page is not the end of the catalogue — their paging returns them
        mid-run — so only a run of empty pages stops us.                      */
-    let empties=0,cut=false;
-    for(let pg=1;pg<=120&&empties<3;pg++){
-      let j=null;
+    let empties=0,cut=false,ended=false;
+    for(let pg=1;pg<=120&&empties<3&&!ended;pg++){
+      let j=null,refused=false;
       for(let attempt=0;attempt<3&&!j;attempt++){
         try{
           const r=await fetch(`${TCGC_BASE}?limit=250&page=${pg}`,{cache:'no-store'});
-          if(r.ok)j=await r.json();
+          if(r.ok){j=await r.json();}
+          /* ---- "there is no page 101" is an answer, not a silence ----
+             Shopify refuses page x limit past 25,000 products:
+               400 {"errors":"Page * Limit exceeds the 25000 limit."}
+             At limit=250 that makes page 100 the last one it will serve.
+             The shop has since grown past 25,000 items, so every run now
+             walks into that wall - and the wall was being read as the
+             connection dropping.
+
+             The difference matters because of what each one costs. A run
+             that lost its connection may have missed anything, so it is
+             thrown away and the baked list is kept. A run that reached the
+             end of what the shop will paginate has everything the shop
+             offers, and was being thrown away too - about 8,700 printings,
+             every time, which is why Sync had stopped being able to fetch
+             prices at all.
+
+             So a refusal that names a page is the end of the catalogue and
+             stops the walk with what it has. Only a request that never got
+             an answer - no network, or the shop throttling with a 429 or
+             failing with a 5xx - still counts as cut. */
+          else if(r.status===400||r.status===404){refused=true;break;}
         }catch(err){}
       }
       /* Three attempts and still nothing is the connection failing, not
          the catalogue ending. These were counted as the same thing, and
          they are opposites: one means stop and keep what you have, the
          other means stop because there is no more. */
-      if(!j){cut=true;break;}
+      if(!j){ if(refused){ended=true;break;} cut=true;break; }
       const items=j.products||[];
       if(!items.length){empties++;continue;}
       empties=0;
