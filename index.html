@@ -1926,46 +1926,84 @@ html.sp-on{overflow:hidden}
   --mc-sep:rgba(60,60,67,.13);
   --mc-sh:0 1px 2px rgba(0,0,0,.04),0 10px 28px rgba(0,0,0,.06);
   --mc-sh-up:0 2px 6px rgba(0,0,0,.06),0 18px 44px rgba(0,0,0,.10);
+  --mc-pocket:rgba(60,60,67,.11);
+  --mc-pocket-2:rgba(60,60,67,.055);
   --mc-ease:cubic-bezier(.23,1,.32,1);
-  max-width:600px;margin:0 auto;padding:clamp(24px,7vh,72px) 0 64px}
+  max-width:860px;margin:0 auto;padding:clamp(20px,5vh,56px) 0 60px}
 :root[data-theme="dark"] #sec-menu{
   --mc-card:#1C1C1E;
   --mc-ink:#F5F5F7;
   --mc-ink-2:#9E9EA5;
   --mc-sep:rgba(84,84,88,.55);
   --mc-sh:0 1px 2px rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.35);
-  --mc-sh-up:0 2px 6px rgba(0,0,0,.55),0 18px 44px rgba(0,0,0,.45)}
-.menu-head{margin:0 0 28px}
-.menu-head h2{font-family:var(--display);font-size:clamp(30px,4.4vw,40px);
-  font-weight:700;letter-spacing:-.022em;line-height:1.08;
-  color:var(--mc-ink);margin:0 0 7px}
-.menu-head .hint{margin:0;font-size:var(--fs-sm);color:var(--mc-ink-2);letter-spacing:0}
-.menu-grid{display:grid;gap:12px}
-.menu-card{display:grid;grid-template-columns:1fr auto;align-items:center;
-  column-gap:16px;row-gap:3px;text-align:left;width:100%;
-  padding:17px 20px;min-height:72px;
+  --mc-sh-up:0 2px 6px rgba(0,0,0,.55),0 18px 44px rgba(0,0,0,.45);
+  --mc-pocket:rgba(235,235,245,.14);
+  --mc-pocket-2:rgba(235,235,245,.07)}
+.menu-head{margin:0 0 16px}
+.menu-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);
+  white-space:nowrap}          /* the tiles are the heading; this is for readers */
+.menu-head .hint{margin:0;font-size:13px;color:var(--mc-ink-2);letter-spacing:0}
+
+/* ---- the tiles ----
+   One set of markup, two arrangements. Wide, it is a bento: the binder takes
+   a block four times the size of the rest and carries the figure the whole
+   app is about, because on a desk the menu may as well answer the question
+   you opened it to ask. Narrow, the same tiles become a springboard - two
+   columns of squares with the binder across the top - which is what a thumb
+   expects on a home screen and what fits above the fold at 375. */
+.menu-grid{display:grid;gap:11px;grid-template-columns:1fr 1fr}
+.mt{display:flex;flex-direction:column;text-align:left;width:100%;
   background:var(--mc-card);border:.5px solid var(--mc-sep);border-radius:18px;
-  box-shadow:var(--mc-sh);cursor:pointer;
-  transition:transform .42s var(--mc-ease),box-shadow .42s var(--mc-ease)}
-.menu-card>.mc-chev{grid-row:1/4;grid-column:2;color:var(--mc-ink-2);
-  display:flex;align-items:center;transition:transform .42s var(--mc-ease)}
-.menu-card:hover{transform:translateY(-2px);box-shadow:var(--mc-sh-up)}
-.menu-card:hover .mc-chev{transform:translateX(2px);color:var(--mc-ink)}
-.menu-card:active{transform:translateY(0);transition-duration:.08s}
-.menu-card:focus-visible{outline:2px solid var(--mc-ink);outline-offset:3px}
-.mc-t{grid-column:1;font-size:17px;font-weight:600;letter-spacing:-.012em;color:var(--mc-ink)}
-.mc-d{grid-column:1;font-size:14px;line-height:1.42;color:var(--mc-ink-2);letter-spacing:-.004em}
-/* No opacity on this one. Knocking it back to .78 to sit it below the line
-   above took it to 3.26:1 on white and 4.39:1 on the dark card, and every
-   piece of text here has to clear 4.5:1. It is already a step down in size
-   and weight; that is the separation, and it costs no contrast. */
-.mc-n{grid-column:1;font-size:12px;font-weight:500;color:var(--mc-ink-2);
-  margin-top:2px;letter-spacing:0}
-.mc-n:empty{display:none}
+  padding:15px 16px;min-height:104px;cursor:pointer;box-shadow:var(--mc-sh);
+  transition:transform .45s var(--mc-ease),box-shadow .45s var(--mc-ease),opacity .26s ease}
+.mt:focus-visible{outline:2px solid var(--mc-ink);outline-offset:3px}
+.mt-k{font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--mc-ink-2)}
+.mt-v{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.05;
+  color:var(--mc-ink);margin:1px 0 10px;font-variant-numeric:tabular-nums}
+.mt-l{font-size:15px;font-weight:600;letter-spacing:-.012em;color:var(--mc-ink)}
+.mt-s{font-size:12.5px;color:var(--mc-ink-2);margin-top:2px;line-height:1.35}
+/* A bento tile wants weight at both ends: the name at the top, the figure
+   sitting on the floor. With both at the top the tile is a label with a
+   hole under it, which is what the first pass looked like. */
+.mt:not(.mt-big) .mt-s{margin-top:auto;padding-top:10px}
+.mt-sheet{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:auto;padding-top:14px}
+.mt-sheet i{aspect-ratio:.72;border-radius:3px;background:var(--mc-pocket)}
+.mt-sheet i:nth-child(n+7){background:var(--mc-pocket-2)}
+/* One row of pockets on a phone. Two put the last tile 30px below the fold,
+   and a springboard whose bottom row you have to scroll for is not one. */
+@media (max-width:759px){ .mt-sheet i:nth-child(n+7){display:none} }
+/* binder first and biggest; settings fills the last row */
+.mt-big{grid-column:span 2}
+[data-go="settings"]{grid-column:span 2}
+
+@media (min-width:760px){
+  .menu-grid{grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(118px,auto);gap:12px}
+  .mt{padding:17px 19px}
+  .mt-big{grid-column:span 2;grid-row:span 2}
+  .mt-big .mt-v{font-size:42px}
+  [data-go="settings"]{grid-column:span 2}
+  .mt:hover{transform:translateY(-3px);box-shadow:var(--mc-sh-up)}
+}
+/* a thumb gets a press, a pointer gets a lift */
+.mt:active{transform:scale(.978);transition-duration:.09s}
+
+/* ---- entering, and leaving ---- */
+.menu-grid.in .mt{animation:mt-rise .55s var(--mc-ease) backwards}
+.menu-grid.in .mt:nth-child(1){animation-delay:.01s}
+.menu-grid.in .mt:nth-child(2){animation-delay:.05s}
+.menu-grid.in .mt:nth-child(3){animation-delay:.09s}
+.menu-grid.in .mt:nth-child(4){animation-delay:.13s}
+.menu-grid.in .mt:nth-child(5){animation-delay:.17s}
+@keyframes mt-rise{from{opacity:0;transform:translateY(12px) scale(.985)}}
+.mt-go{transform:scale(1.015)!important;box-shadow:var(--mc-sh-up)!important;z-index:2}
+.mt-away{opacity:.18;transform:scale(.985)!important}
+
 @media (prefers-reduced-motion:reduce){
-  .menu-card,.menu-card .mc-chev{transition:box-shadow .2s ease}
-  .menu-card:hover{transform:none}
-  .menu-card:hover .mc-chev{transform:none}
+  .mt{transition:box-shadow .2s ease}
+  .mt:hover,.mt:active,.mt-go,.mt-away{transform:none!important}
+  .mt-away{opacity:1}
+  .menu-grid.in .mt{animation:none}
 }
 /* the sidebar menu */
 .conav{display:flex;flex-direction:column;gap:2px;margin-bottom:var(--sp-4)}
@@ -5281,23 +5319,75 @@ function routeNote(id){
   }catch(e){}
   return '';
 }
+/* ---- what each tile says about itself ----
+   Every figure here is read off the collection rather than written down, so
+   the menu is worth looking at before you have clicked anything: it is the
+   one screen that can answer "what is it worth" and "has anyone reserved
+   something" without being a dashboard. Each is wrapped, because a menu
+   that cannot draw is worse than a menu with a blank line on it. */
+function tileFacts(id){
+  const out={big:'',line:''};
+  try{
+    if(id==='binder'){
+      const n=countIn('b-main');
+      const sets=(()=>{try{return aeSets().size;}catch(e){return 0;}})();
+      out.big=peso(binderValue('b-main'));
+      out.line=n.toLocaleString()+' '+(n===1?'copy':'copies')+(sets?' \u00b7 '+sets+' sets':'');
+      out.cap='Collection value';
+    }else if(id==='market'){
+      const M=sellMargin();
+      const w=DB.want?Object.keys(DB.want).length:0;
+      const bits=[];
+      if(pileOn('b-sell'))bits.push(M.n+' on the shelf'+(M.ask?' \u00b7 '+peso(M.ask):''));
+      if(pileOn('b-want'))bits.push(w+' wanted');
+      out.line=bits.join(' \u00b7 ')||'nothing listed yet';
+    }else if(id==='deals'){
+      const open=(DB.deals2||[]).filter(d=>!d.closed).length;
+      const rv=reservedValue();
+      out.line=open?open+' open'+(rv?' \u00b7 '+peso(rv)+' reserved':''):'none open';
+    }else if(id==='trade'){
+      out.line='Weigh both sides';
+    }else if(id==='settings'){
+      out.line=regionsOn().map(r=>r.short).join(' + ')+' \u00b7 '
+        +PILES.filter(p=>pileOn(p.id)).length+' piles';
+    }
+  }catch(e){}
+  return out;
+}
 function menuPaint(){
   const g=document.getElementById('menu-grid');
   if(!g)return;
-  g.innerHTML=ROUTES.filter(r=>routeOffered(r[0])).map(([id,label,blurb])=>
-    '<button type="button" class="menu-card" data-go="'+esc(id)+'">'+
-      '<span class="mc-t">'+esc(label)+'</span>'+
-      '<span class="mc-d">'+esc(blurb)+'</span>'+
-      '<span class="mc-n">'+esc(routeNote(id))+'</span>'+
-      /* the one thing a row like this always has, and the only reason it
-         reads as somewhere to go rather than a box of text */
-      '<span class="mc-chev" aria-hidden="true"><svg width="9" height="15" viewBox="0 0 9 15" fill="none">'+
-        '<path d="M1.5 1.5 7 7.5l-5.5 6" stroke="currentColor" stroke-width="1.9" '+
-        'stroke-linecap="round" stroke-linejoin="round"/></svg></span>'+
-    '</button>').join('');
-  g.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goRoute(b.dataset.go));
+  g.innerHTML=ROUTES.filter(r=>routeOffered(r[0])).map(([id,label])=>{
+    const f=tileFacts(id);
+    const big=id==='binder';
+    return '<button type="button" class="mt'+(big?' mt-big':'')+'" data-go="'+esc(id)+'">'+
+      (big&&f.cap?'<span class="mt-k">'+esc(f.cap)+'</span>':'')+
+      (big&&f.big?'<span class="mt-v">'+esc(f.big)+'</span>':'')+
+      '<span class="mt-l">'+esc(label)+'</span>'+
+      '<span class="mt-s">'+esc(f.line)+'</span>'+
+      /* Twelve pockets, the shape of the thing this app is. Decoration, so
+         it is hidden from anything that reads the page aloud. */
+      (big?'<span class="mt-sheet" aria-hidden="true">'+Array(12).fill('<i></i>').join('')+'</span>':'')+
+    '</button>';
+  }).join('');
+  g.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>pickTile(b));
   const sub=document.getElementById('menu-sub');
   if(sub)sub.textContent=syncStatus();
+  /* restart the stagger each time the menu is entered */
+  g.classList.remove('in'); void g.offsetWidth; g.classList.add('in');
+}
+/* ---- going somewhere should look like going somewhere ----
+   The tile you chose steps forward and the rest fall back, so the change of
+   screen reads as a move rather than a repaint. It is 260ms, which is under
+   the point where a transition starts costing you time, and it is skipped
+   outright for anyone who has asked for less motion. */
+function pickTile(btn){
+  const go=()=>goRoute(btn.dataset.go);
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return go();
+  const g=document.getElementById('menu-grid');
+  if(!g)return go();
+  g.querySelectorAll('[data-go]').forEach(b=>b.classList.add(b===btn?'mt-go':'mt-away'));
+  setTimeout(go,260);
 }
 function conavPaint(){
   const n=document.getElementById('conav');
