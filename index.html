@@ -1590,36 +1590,47 @@ body{font-variant-numeric:tabular-nums}
      boxes came from. And .toolset .mini caps them at 110px, which is where
      the narrow ones came from. An id here so this outranks both instead of
      scattering !important through the sheet. */
-  .bar>#toolset>*{flex:0 0 auto!important;width:100%;max-width:none;
+  .bar>#toolset>*,
+  .bar>#toolset>.tgrp>*{flex:0 0 auto!important;width:100%;max-width:none;
     min-width:0;margin:0}
-  .bar>#toolset>.mini{min-height:46px;font-size:var(--fs-md);
+  .bar>#toolset>.mini,
+  .bar>#toolset>.tgrp>.mini{min-height:46px;font-size:var(--fs-md);
     padding:0 var(--sp-3);text-align:left;
     border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text)}
-  .bar>#toolset>select.mini{height:46px;background-position:right 14px center}
+  .bar>#toolset>select.mini,
+  .bar>#toolset>.tgrp>select.mini{height:46px;background-position:right 14px center}
   /* Clear filters is a ghost - transparent border, faint text - which on the
      bar reads as "minor" and in a list of solid rows reads as unfinished. */
-  .bar>#toolset>.mini.ghost{background:none;border-style:dashed;
+  .bar>#toolset>.mini.ghost,
+  .bar>#toolset>.tgrp>.mini.ghost{background:none;border-style:dashed;
     border-color:var(--line-strong);color:var(--muted);text-align:center}
-  .bar>#toolset>.seg2{min-height:46px;border-color:var(--line-strong)}
-  .bar>#toolset>.seg2 button{flex:1 1 0;display:flex;align-items:center;
+  .bar>#toolset>.seg2,
+  .bar>#toolset>.tgrp>.seg2{min-height:46px;border-color:var(--line-strong)}
+  .bar>#toolset>.seg2 button,
+  .bar>#toolset>.tgrp>.seg2 button{flex:1 1 0;display:flex;align-items:center;
     justify-content:center;padding:0}
   /* Show owned lands here from placePiles, and reads as a row like the rest */
-  .bar>#toolset>.switch{display:flex;align-items:center;gap:var(--sp-3);
+  .bar>#toolset>.switch,
+  .bar>#toolset>.tgrp>.switch{display:flex;align-items:center;gap:var(--sp-3);
     min-height:46px;padding:0 var(--sp-2);font-size:var(--fs-md);
     border-top:1px solid var(--line-soft);margin-top:2px}
-  .bar>#toolset>.switch .lbl{font-size:var(--fs-md);letter-spacing:0}
+  .bar>#toolset>.switch .lbl,
+  .bar>#toolset>.tgrp>.switch .lbl{font-size:var(--fs-md);letter-spacing:0}
   /* A control that does not apply is not shown at all. On the bar .gone only
      hides it, because the slot has to stay put or the row would shift; in a
      stacked list there is no slot to hold and an invisible row is a gap. */
-  .bar>#toolset>.gone{display:none!important}
+  .bar>#toolset>.gone,
+  .bar>#toolset>.tgrp>.gone{display:none!important}
   /* Each control says what it is. A bare select reading "Most valuable
      first" does not tell you it is the sort, and the rarity menu resting on
      "Any rarity" looks like a filter that is missing rather than one that is
      open. */
-  .bar>#toolset>.sheet-lbl{display:block;margin:var(--sp-2) 0 0;
+  .bar>#toolset>.sheet-lbl,
+  .bar>#toolset>.tgrp>.sheet-lbl{display:block;margin:var(--sp-2) 0 0;
     font-size:var(--fs-2xs);letter-spacing:.1em;text-transform:uppercase;
     color:var(--faint)}
-  .bar>#toolset>.sheet-lbl:first-of-type{margin-top:0}
+  .bar>#toolset>.sheet-lbl:first-of-type,
+  .bar>#toolset>.tgrp>.sheet-lbl:first-of-type{margin-top:0}
   :root[data-filters="open"]{overflow:hidden}
   /* row 3: the count and the pager share a line rather than taking two.
      The pile tabs directly above already name the pile, so the caption
@@ -1642,7 +1653,7 @@ body{font-variant-numeric:tabular-nums}
      over an empty gap. paintMore() owns this now - see the note there. */
   /* openFilters drops the heading with it, or the sheet would carry a label
      over nothing */
-  .toolset #core-mult,.bar>#toolset>#core-mult{display:none}
+  .toolset #core-mult{display:none}
 }
 
 /* ---- filters as a sheet on a phone ----
@@ -1691,6 +1702,131 @@ body{font-variant-numeric:tabular-nums}
 /* On a desktop the rail and the toolset are both on the page already, so the
    two sheets and the buttons that open them have nothing to do. */
 @media (min-width:920px){.filt-fab,.sheet-veil,.sheet-done,.filt-btn{display:none}}
+
+/* ================= the console navigates from a button ==================
+   The 184px rail is gone from the layout and the sections live behind a
+   button that names the one you are in. Everything below is what that
+   costs and what it buys.
+
+   It opens on click, not on hover: a panel that appears because the
+   pointer crossed the top-left corner on its way to the pager is a panel
+   that appears by accident, and this one covers cards.               */
+.co-fab{display:none}
+@media (min-width:920px){
+  .shell{grid-template-columns:minmax(0,1fr);padding-left:10px;padding-right:10px}
+  /* out of the grid entirely: a fixed child of a grid takes no track */
+  .shell>.rail{position:fixed;left:10px;top:54px;z-index:62;width:184px;
+    max-height:calc(100dvh - 68px);margin:0;padding:var(--sp-2);
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r);box-shadow:var(--sh-3);
+    transform-origin:12px 0;
+    opacity:0;visibility:hidden;transform:translateY(-6px) scale(.97);
+    transition:opacity .16s ease,transform .2s var(--ease),
+               visibility 0s linear .2s}
+  :root[data-conav="open"] .shell>.rail{opacity:1;visibility:visible;
+    transform:none;transition:opacity .16s ease,transform .2s var(--ease),
+    visibility 0s}
+  .co-fab{position:fixed;left:10px;top:54px;z-index:63;
+    display:inline-flex;align-items:center;gap:8px;
+    min-height:34px;padding:0 13px 0 11px;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r-pill);color:var(--muted);
+    font-size:var(--fs-sm);white-space:nowrap;box-shadow:var(--sh-1);
+    transition:color var(--fast) var(--ease),border-color var(--fast) var(--ease),
+               box-shadow var(--fast) var(--ease),opacity .14s ease}
+  .co-fab svg{width:13px;height:13px;fill:currentColor;flex:0 0 auto;opacity:.7}
+  .co-fab:hover{color:var(--text);border-color:var(--line-soft);box-shadow:var(--sh-2)}
+  .co-fab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* While the panel is open the button is behind it and would show through
+     its corner. It goes, rather than being drawn over. */
+  :root[data-conav="open"] .co-fab{opacity:0;pointer-events:none}
+  /* You are on the menu: there is nowhere for this to take you. */
+  :root[data-route="menu"] .co-fab,
+  :root[data-route="menu"] .shell>.rail{display:none}
+  /* ---- only the top strip pays for it ----
+     The button floats over the first row of the section and nothing else,
+     so that row gives up its left 198px - which on the dashboard strip was
+     empty anyway - and every row of cards below it still runs the whole
+     window. Which row is first depends on where you are: the strip on most
+     sections, the toolbar on Deals where the strip is deliberately absent,
+     and the panel itself on Trade and Settings. */
+  :root:not([data-route="menu"]) #dash{padding-left:198px}
+  :root:not([data-route="menu"]) #dash[hidden]~.binder>.bar{padding-left:198px}
+  :root:not([data-route="menu"]) #sec-pane{padding-left:198px}
+  /* ---- the cards get the window ----
+     The panel was a card on a page: a border, a radius, a shadow and a
+     surface a shade off the background, drawn around the only thing on
+     screen. Nothing is beside it to be told apart from, so all four were
+     decoration costing 26px of grid. The bar keeps its hairline, because
+     that one separates two real things. */
+  :root:not([data-route="menu"]) .binder{border:none;border-radius:0;
+    background:none;box-shadow:none;padding:0 0 var(--sp-3)}
+  :root:not([data-route="menu"]) .binder>.bar{margin:0 0 9px;padding:6px 0 7px;
+    border-radius:0}
+}
+/* The sheet below 920 is unchanged, and the button has no business there. */
+@media (max-width:919px){
+  .co-fab{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .shell>.rail{transition:opacity .12s ease,visibility 0s}
+  .co-fab{transition:none}
+}
+
+/* ---- the bar reads as three bands ----
+   Which cards, how they are drawn, and where you are in them. Inside a
+   band the controls are 7px apart and belong together; between bands
+   there are 18px and a hairline, and nothing reads as belonging to its
+   neighbour by accident. */
+.tgrp{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+/* The sheet is one column of full-width rows, and a group in the middle of
+   it would be a row holding two. So it is not there: display:contents lays
+   the controls out as though the wrapper were absent, which is what the
+   stacked list wants, and the band hairlines never reach this width. */
+@media (max-width:919px){.tgrp{display:contents}}
+/* Space is what says "these two things are not the same thing", and a bar
+   that has run out of it cannot say anything: at 1024 the full treatment
+   cost 111px and put each group on a line of its own, which is four rows
+   of chrome over two rows of cards. So the break between filters and view
+   is the one that is always drawn, and the rest of the banding arrives
+   only on a window with room to spend on it. */
+@media (min-width:920px){
+  .bar{gap:8px 12px}
+  .toolset{gap:12px}
+  .tgrp+.tgrp{padding-left:12px;border-left:1px solid var(--line-soft)}
+  /* The pager is already thrown to the far edge by its auto margin, which
+     separates it better than a hairline would. */
+  .bar>.bar-left .count{border-right:none;padding-right:0}
+  /* ---- a hidden control stops paying rent at 920, not at 1180 ----
+     Bulk add and the copies switch appear only when you have drilled into
+     a set, and between 920 and 1180 they were holding 212px of slot on
+     every other screen - which landed as a hole between the two bands and
+     read as a layout fault rather than as a space. The rule that folds
+     them away existed; it just started 260px too late. The stability it
+     was buying comes from anchoring instead, as it does above 1180: the
+     tabs are pinned left and the pager right, so nothing between them can
+     move either. The rarity menu still keeps its slot - it vanishes
+     merely by changing view, which you did not ask it to do. */
+  .toolset .gone{display:none}
+  .toolset #t-rar.gone{display:block;visibility:hidden;pointer-events:none}
+  /* ---- one home per width ----
+     Select is on the bar below 920, where the sheet is the only place any
+     of this lives and there is no overflow menu to open. Above it, the
+     overflow is already where the deliberate, occasional things are kept
+     - Bulk add, Clear filters, Cards per page - and a mode you enter on
+     purpose and leave with the bulk bar's own Done belongs with them
+     rather than beside the two controls you touch constantly. */
+  #t-select{display:none}
+}
+@media (max-width:919px){
+  #m-select{display:none}
+}
+@media (min-width:1400px){
+  .bar{gap:8px 18px}
+  .toolset{gap:18px}
+  .tgrp+.tgrp{padding-left:18px}
+  .bar>.toolset{padding-left:18px;border-left:1px solid var(--line-soft)}
+}
 @media (prefers-reduced-motion:reduce){.shell>.rail{transition:none}}
 
 /* ---- the legend ----
@@ -2164,7 +2300,11 @@ html.sp-on{overflow:hidden}
   .menu-grid>.mt-big:first-child:nth-last-child(4){grid-row:span 3}
   .menu-grid>.mt-big:first-child:nth-last-child(3){grid-row:span 2}
   /* the hero's wall takes whatever the column beside it leaves */
-  .mt-big .mt-book{flex:1 1 auto;min-height:0;display:flex;align-items:flex-end;
+  /* Centred, not sunk. The wall is sized to fill the box, but a row that
+     does not divide evenly leaves a remainder, and all of it landing above
+     the cards read as a gap under the headline rather than as margin. Half
+     each side is margin. */
+  .mt-big .mt-book{flex:1 1 auto;min-height:0;display:flex;align-items:center;
     --wall-rows:auto;--wall-cell:108}
   /* a short block centred in a tall tile, rather than parked at the top
      with the slack under it */
@@ -2262,20 +2402,13 @@ main.rt-in{animation:rt-fwd .3s var(--ease)}
 main.rt-in.rt-back{animation-name:rt-back}
 @keyframes rt-fwd{from{opacity:0;transform:translate3d(0,14px,0) scale(.994)}}
 @keyframes rt-back{from{opacity:0;transform:scale(1.022)}}
-/* ---- the column, only where there is a column ----
-   It animates in on the way out of the menu; between two sections it is
-   already standing there, so the rule only fires when #rail starts being
-   displayed again. Above 920px only: below that the rail is not a sidebar
-   at all but the sheet the Menu button raises, and that sheet slides on a
-   transform of its own. An animation beats a transition on the same
-   property, so running this at phone width would take the sheet's slide
-   away from it for 340ms every time you changed section. */
-@media (min-width:921px){
-  :root:not([data-route="menu"]) #rail{animation:rail-in .34s var(--ease)}
-  @keyframes rail-in{from{opacity:0;transform:translate3d(-14px,0,0)}}
-}
+/* The rail used to slide in from the left edge on the way out of the menu,
+   which is what a column standing up looks like. There is no column: it is
+   a panel the button raises, and its own open transition is the entrance.
+   An animation beats a transition on the same property, so leaving that
+   rule here would have taken the opening away from it. */
 @media (prefers-reduced-motion:reduce){
-  main.rt-in,#rail{animation:none}
+  main.rt-in{animation:none}
   .co-mark{transition:none}
 }
 /* a panel that is a place, not an interruption */
@@ -2790,6 +2923,19 @@ provenance
 </div>
 
 <div class="shell">
+  <!-- ---- the sections float, because the cards want the width ----
+       A 184px column of six words took a tenth of a 1920px window away
+       from the one thing this app is for, on every screen, all day - and
+       navigation that is used twice an hour was charging the grid rent by
+       the minute. It is a button now, and the button says where you are,
+       so the column it replaced is not even carrying information the
+       button does not. Below 920px nothing changes: the rail is already a
+       sheet there and this is hidden. -->
+  <button type="button" class="co-fab" id="co-fab" aria-expanded="false"
+          aria-controls="rail" aria-haspopup="menu" title="Sections">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2.6" width="14" height="1.8" rx=".9"/><rect x="1" y="7.1" width="14" height="1.8" rx=".9"/><rect x="1" y="11.6" width="14" height="1.8" rx=".9"/></svg>
+    <span id="co-fab-lbl">Menu</span>
+  </button>
   <!-- The bulk bar. Listing twenty cards for sale used to be twenty separate
        trips through the detail panel; this is the one place in the app where
        a repeated action was costing real time. -->
@@ -2905,16 +3051,27 @@ provenance
         <!-- Below 920px the rail drops underneath the card grid, which strands
              the two controls reached for most. They move in here instead. -->
         <div class="pilebar" id="pilebar" hidden></div>
+        <!-- ---- two bands, because they answer two questions ----
+             Owned, rarity and Clear filters decide WHICH cards are below.
+             The order, whether you are picking several, and pictures or a
+             list decide HOW they are drawn. They were one undifferentiated
+             row of six controls at the same spacing, which is why turning
+             the owned switch and changing the sort felt like the same kind
+             of act. A hairline and a wider gap say they are not. -->
         <div class="toolset" id="toolset">
+          <div class="tgrp" id="tg-filter" role="group" aria-label="Which cards">
+            <select class="mini" id="t-rar" aria-label="Rarity"></select>
+            <div class="seg2 gone" id="core-mult" role="group" aria-label="Copies of each card"><button data-x="1" class="on">&times;1</button><button data-x="2">&times;2</button><button data-x="3">&times;3</button></div>
+            <button class="mini ghost gone" id="t-clear">Clear filters</button>
+          </div>
+          <div class="tgrp" id="tg-view" role="group" aria-label="How they are shown">
           <select class="mini" id="t-sort" aria-label="Order by"></select>
-          <select class="mini" id="t-rar" aria-label="Rarity"></select>
-          <div class="seg2 gone" id="core-mult" role="group" aria-label="Copies of each card"><button data-x="1" class="on">&times;1</button><button data-x="2">&times;2</button><button data-x="3">&times;3</button></div>
           <button class="mini gone" id="t-bulk">Bulk add</button>
           <button class="mini" id="t-select" aria-pressed="false" title="Pick several cards and move them together">Select</button>
-          <button class="mini ghost gone" id="t-clear">Clear filters</button>
           <div class="seg2" id="mode-tog" role="group" aria-label="Display">
             <button data-m="grid" class="on" title="Images" aria-label="Images"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg></button>
             <button data-m="list" title="List" aria-label="List"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="2.2" rx="1.1"/><rect x="1" y="6.9" width="14" height="2.2" rx="1.1"/><rect x="1" y="11.8" width="14" height="2.2" rx="1.1"/></svg></button>
+          </div>
           </div>
         </div>
         <!-- The pager and the overflow button are one right-hand group, in
@@ -2936,6 +3093,7 @@ provenance
             <div class="more-menu" id="more-menu" hidden role="menu">
               <label class="more-row"><span>Cards per page</span><select class="mini" id="t-per" aria-label="Cards per page"></select></label>
               <div class="more-sep"></div>
+              <button class="more-item" id="m-select" role="menuitem">Select several cards</button>
               <button class="more-item" id="m-bulk" role="menuitem">Bulk add to this set</button>
               <button class="more-item" id="m-clear" role="menuitem">Clear filters</button>
             </div>
@@ -5291,8 +5449,12 @@ function paintDash(){
   const prev=h.length>1?h[h.length-2].v:null;
   const diff=prev==null?null:totalValue()-prev;
   const cls=diff==null?'flat':(diff>0.5?'up':(diff<-0.5?'down':'flat'));
+  /* "P15,348 since last session" is a sentence where a figure would do.
+     The window behind this already heads itself "Since last session", so
+     the pill carries the number and the direction and hands the clause to
+     the title, which is where a gloss belongs. */
   const arrow=diff==null?'no earlier snapshot':(diff>0?'\u25b2 ':(diff<0?'\u25bc ':''))+
-    (diff?peso(Math.abs(diff))+' since last session':'no change');
+    (diff?peso(Math.abs(diff)):'no change');
   /* A pending deal does not reduce what you own, so this sits beside the
      totals rather than inside them.                                     */
   const rsv=reservedValue();
@@ -5397,16 +5559,20 @@ function paintDash(){
      that has to show cards. They go behind the figure: hover it on a
      desk, tap it on a phone. With nothing behind it there is no window and
      no handle for one - the line is just the line. */
+  /* What is on the selling shelf and what a deal has reserved are worth
+     knowing and are not worth a permanent place on a line that is read for
+     one figure. They go in with the movements. */
+  const sub=wo?'':dashSub(selling,keep,sell,rsv);
   const inner=(quiet?'':
       `<div class="mv-top"><div class="cap">${wo?'Your list':'Since last session'}${
         MVS.length?` <span class="mv-more">${MVS.length} moved</span>`:''}</div></div>`+
-      `<div class="mv-list">${moveRows}</div>`)+footer;
+      `<div class="mv-list">${moveRows}</div>`)+footer+
+      (sub?`<div class="mv-foot">${esc(sub)}</div>`:'');
   const hasPop=!!inner;
   const head=
       `<span class="cap">${wo?'To clear the wishlist':(selling?'Selling value':'Collection value')}</span>`+
       `<span class="big">${esc(peso(val))}</span>`+
-      `<span class="delta ${wo?(wt.met?'up':'flat'):cls}">${esc(wo?(wt.lines?(wt.met?wt.met+' of '+wt.lines+' at or under target':wt.lines+' on the list, none at target yet'):'nothing on the list yet'):arrow)}</span>`+
-      `<span class="sub2">${esc(wo?'':dashSub(selling,keep,sell,rsv))}</span>`+
+      `<span class="delta ${wo?(wt.met?'up':'flat'):cls}"${wo||diff==null?'':' title="Since last session"'}>${esc(wo?(wt.lines?(wt.met?wt.met+' of '+wt.lines+' at or under target':wt.lines+' on the list, none at target yet'):'nothing on the list yet'):arrow)}</span>`+
       (hasPop?`<span class="dm-n">${MVS.length?MVS.length+' moved':'more'}</span>`:'');
 
   d.innerHTML=
@@ -5713,18 +5879,45 @@ function fitWall(){
   if(!pg)return;
   const w=book.clientWidth;
   if(!w)return;
-  const cs=getComputedStyle(book),G=7;
+  const cs=getComputedStyle(book),G=7,CAP=40;
   const want=cs.getPropertyValue('--wall-rows').trim();
   const target=parseFloat(cs.getPropertyValue('--wall-cell'))||46;
-  let cols=Math.round((w+G)/(target+G));
-  if(cols%2)cols++;                       /* the spine needs two halves */
-  if(cols<4)cols=4;
-  const cw=(w-(cols-1)*G)/cols,ch=cw/.686;
-  let rows=want==='auto'
-    ? Math.floor((book.clientHeight-(parseFloat(cs.paddingTop)||0)+G)/(ch+G))
-    : (+want||1);
-  if(rows<1)rows=1;
-  while(cols*rows>40&&rows>1)rows--;
+  const even=c=>{c=Math.round(c);if(c%2)c++;return c<4?4:c;};
+  let cols,rows;
+  if(want==='auto'){
+    /* ---- the wall is sized to the hole, not to a nice number ----
+       Picking a column count first and then asking how many rows fit left
+       whatever did not divide evenly as a band of nothing between the
+       headline and the cards - a third of the tile, on a wide window.
+
+       So every column count the spine allows is tried, and the one that
+       covers the most of the box wins. The second term keeps it honest:
+       four enormous pockets also fill a box, so a pocket far from the
+       size this width wants pays for the difference. */
+    /* Two pixels of the box are never spent. The pockets are drawn from an
+       aspect ratio and the columns from fr units, and both round: across
+       three rows that is enough to put the last one a few pixels past the
+       bottom edge, where overflow:hidden quietly shaves it. */
+    const H=book.clientHeight-(parseFloat(cs.paddingTop)||0)-2;
+    if(H<40)return;
+    let best=null;
+    for(let c=4;c<=14;c+=2){
+      const cw=(w-(c-1)*G)/c,ch=cw/.686;
+      let r=Math.floor((H+G)/(ch+G));
+      while(c*r>CAP&&r>1)r--;
+      if(r<1)continue;
+      const fill=(r*ch+(r-1)*G)/H;
+      const score=fill-Math.abs(cw-target)/target*.35;
+      if(!best||score>best.s)best={c:c,r:r,s:score};
+    }
+    if(!best)return;
+    cols=best.c;rows=best.r;
+  }else{
+    cols=even((w+G)/(target+G));           /* the spine needs two halves */
+    rows=+want||1;
+    if(rows<1)rows=1;
+    while(cols*rows>CAP&&rows>1)rows--;
+  }
   pg.style.gridTemplateColumns='repeat('+cols+',1fr)';
   const n=cols*rows;
   if(+pg.dataset.n===n)return;
@@ -5926,9 +6119,48 @@ function pickTile(btn){
   g.querySelectorAll('[data-go]').forEach(b=>b.classList.add(b===btn?'mt-go':'mt-away'));
   setTimeout(go,260);
 }
+/* ---- the sections, behind a button that says where you are ----
+   Closed by anything that means "not that": Escape, a click anywhere but
+   the panel and the button, and arriving somewhere, which showSection
+   does for every route change however it was started. */
+function conavOpen(on){
+  const f=document.getElementById('co-fab');
+  const want=on===undefined
+    ? document.documentElement.dataset.conav!=='open'
+    : !!on;
+  document.documentElement.dataset.conav=want?'open':'';
+  if(f)f.setAttribute('aria-expanded',String(want));
+  if(want){
+    const first=document.querySelector('#conav .co-item');
+    if(first)requestAnimationFrame(()=>{try{first.focus();}catch(e){}});
+    requestAnimationFrame(markNav);          /* measured while it is open */
+  }
+}
+function conavClose(){
+  if(document.documentElement.dataset.conav==='open')conavOpen(false);
+}
+function bindConav(){
+  const f=document.getElementById('co-fab');
+  if(!f||f.dataset.on)return;
+  f.dataset.on='1';
+  f.onclick=e=>{e.stopPropagation();conavOpen();};
+  document.addEventListener('click',e=>{
+    if(document.documentElement.dataset.conav!=='open')return;
+    if(e.target.closest('#rail')||e.target.closest('#co-fab'))return;
+    conavClose();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')conavClose();
+  });
+}
 function conavPaint(){
   const n=document.getElementById('conav');
   if(!n)return;
+  const f=document.getElementById('co-fab-lbl');
+  if(f)f.textContent=ROUTE==='menu'
+    ? 'Menu'
+    : ((ROUTES.find(r=>r[0]===ROUTE)||[])[1]||'Menu');
+  bindConav();
   n.innerHTML='<button type="button" class="co-item co-menu" data-go="menu">Menu</button>'+
     ROUTES.filter(r=>routeOffered(r[0])).map(([id,label])=>
       '<button type="button" class="co-item" data-go="'+esc(id)+'"'+
@@ -5959,6 +6191,10 @@ function markNav(){
    the dashboard and the toolbar mean nothing on a panel or on the menu. */
 function showSection(){
   const menu=ROUTE==='menu', pane=PANE_ROUTES.has(ROUTE);
+  /* Arriving anywhere is an answer to the question the panel was asking,
+     and this runs for every route change however it was started - a click
+     in the panel, the back button, a link. */
+  conavClose();
   const grid=!menu&&!pane;
   const set=(sel,on)=>{const e=document.querySelector(sel);if(e)e.hidden=!on;};
   set('#sec-menu',menu);
@@ -23906,7 +24142,11 @@ function openFilters(on){
       for(const [id,text] of [['t-sort','Order by'],['t-rar','Rarity'],
                               ['core-mult','Copies of each'],['mode-tog','Display']]){
         const t=document.getElementById(id);
-        if(t&&t.parentNode===ts) ts.insertBefore(el('div','sheet-lbl',text),t);
+        /* The control sits inside one of the toolbar's groups now, so the
+           label goes in beside it rather than at the sheet's top level -
+           that is the pairing nextElementSibling reads back below. */
+        if(t&&ts.contains(t)&&t.parentNode)
+          t.parentNode.insertBefore(el('div','sheet-lbl',text),t);
       }
       const done=el('button','sheet-done','Show results');
       done.type='button'; done.onclick=()=>openFilters(false);
@@ -24282,8 +24522,12 @@ function placePiles(){
      ground and ellipse instead, which leaves the switch its 88px with the
      pager still clear of the edge. The long label does not fit, so it
      stays "Owned" at every width rather than changing with the window. */
-  const ts=document.getElementById('toolset');
-  if(lbl)lbl.textContent='Owned';
+  const ts=document.getElementById('tg-filter')||document.getElementById('toolset');
+  /* "Owned" beside a switch is a word, not a sentence: owned what, and on
+     or off? With the sections column gone the bar has the 34px this needs
+     to say which way round it is. The phone sheet keeps the short one -
+     there it is a full-width row under a heading that already says. */
+  if(lbl)lbl.textContent=narrow?'Owned':'Owned only';
   if(!narrow&&ts&&owned.parentNode!==ts)ts.insertBefore(owned,ts.firstChild);
   if(narrow===moved)return;                 /* the tabs are already home */
   if(narrow){
@@ -24361,6 +24605,10 @@ $('#filt-btn').onclick=()=>openFilters();
 $('#sheet-veil').onclick=()=>{openSheet(false);openFilters(false);};
 $('#t-select').onclick=()=>setSelMode(!SELMODE);
 $('#more-btn').onclick=e=>{e.stopPropagation();openMore();};
+/* The bar's own Select button is the phone sheet's row; on a desktop it is
+   this, because entering the mode is deliberate and leaving it is the
+   bulk bar's own Done. Both drive the one function. */
+$('#m-select').onclick=()=>{openMore(false);setSelMode(!SELMODE);};
 $('#m-bulk').onclick=()=>{openMore(false);openBulk();};
 $('#m-clear').onclick=()=>{openMore(false);$('#t-clear').click();};
 document.addEventListener('click',e=>{
