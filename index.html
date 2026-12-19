@@ -163,8 +163,8 @@ button{cursor:pointer;background:none;border:none}
    actually covers. Rather than inflate the controls and reflow a layout tuned
    to fit a binder page at 375px, each one grows an invisible hit area around
    itself. The control looks identical and is twice as easy to hit.        */
-.regsw button,.infob,.rail-tog,.x-btn,.step button{position:relative}
-.regsw button::after,.infob::after,.rail-tog::after,.x-btn::after,
+.regsw button,.x-btn,.step button,.dash-mini{position:relative}
+.regsw button::after,.x-btn::after,.dash-mini::after,
 .step button::after{content:'';position:absolute;left:50%;top:50%;
   transform:translate(-50%,-50%);width:max(100%,44px);height:max(100%,44px)}
 .regsw{display:inline-flex;gap:2px;padding:2px;border-radius:var(--r-pill);
@@ -220,36 +220,18 @@ button{cursor:pointer;background:none;border:none}
    limited by the ROW, so extra height only sits there - but the eye reads it
    as the binder stopping short of the window. */
 .shell{max-width:var(--shell-max);margin:0 auto;padding:var(--sp-2) var(--sp-4) var(--sp-4);display:grid;
-  grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start;
-  transition:grid-template-columns .26s ease}
-/* folded sidebar: the binder takes the whole width and the cards grow into it */
-/* folded: the rail shrinks to a strip holding just its own handle, so the way
-   back is always where you left it                                        */
-.shell.no-rail{grid-template-columns:34px minmax(0,1fr)}
-/* Clipped, not scrolled: the panels slide out of the narrow column and are cut
-   off by it, which is also why there is no scrollbar to drag any more.      */
-.shell.no-rail>.rail{overflow:hidden}
-/* the panels below the switch fade as they go, so the fold reads as one
-   movement instead of a disappearance followed by a resize              */
-.rail>.grp{opacity:1;visibility:visible;transition:opacity .16s ease,visibility 0s}
-.shell.no-rail>.rail>.grp{opacity:0}
-.shell.no-rail>.rail>.grp:first-of-type{opacity:1}
-.shell.no-rail>.rail>.grp:not(:first-of-type){pointer-events:none;visibility:hidden;
-  transition:opacity .16s ease,visibility 0s linear .16s}
-/* Folded, the panel goes invisible but keeps its box: dropping the padding and
-   border moved the handle 14px up the page every time you hid the sidebar. */
-.shell.no-rail .grp:first-of-type{border-color:transparent;background:none;padding:13px 0 0}
-.shell.no-rail .grp:first-of-type>*:not(.switch-row){display:none}
-.shell.no-rail .switch-row>.switch{display:none}
-.switch-row{display:flex;align-items:center;gap:10px}
-.switch-row .switch{flex:1;min-width:0}
-.shell.no-rail .switch-row{gap:0}
-.rail-tog{flex:none;font-family:var(--mono);line-height:1;
-  transition:color .18s,border-color .18s,background .18s;
-  border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);
-  color:var(--muted);padding:5px 9px;font-size:var(--fs-sm)}
-.rail-tog:hover{color:var(--accent);border-color:var(--accent)}
-.shell.no-rail>.rail{align-items:center}
+  grid-template-columns:184px minmax(0,1fr);gap:16px;align-items:start}
+/* ---- the sidebar is navigation now, and navigation does not fold ----
+   It was a column of filters, switches and four buttons, and a handle that
+   folded all of that away out of the card grid's light earned its place.
+   What is left is the sections themselves. A control whose only job is to
+   hide the way between them is a control that should not exist, so the
+   handle is gone and the fold with it - and because the column no longer
+   holds a 230px panel, it is 26px narrower than it was.
+
+   Everything the handle used to be wired to (.no-rail, the switch row, the
+   grp fade) went with it. Nothing applies the class any more; a rule left
+   waiting for one is the trap this file has already sprung once. */
 /* sort, rarity and the card/list switch live on the bar so they survive the
    sidebar being folded away                                              */
 /* Everything on the bar keeps its slot between views: things that do not
@@ -416,11 +398,6 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .switch .lbl{font-size:var(--fs-sm)}
 .hint{font-size:var(--fs-2xs);color:var(--faint);line-height:1.45;margin:6px 0 0}
 .hint-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-/* the long explanation moved behind this rather than filling the panel */
-.infob{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);
-  color:var(--faint);font-size:var(--fs-2xs);font-style:italic;font-weight:700;line-height:1;
-  display:grid;place-items:center;transition:color .18s,border-color .18s,background .18s}
-.infob:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 
 .note{font-size:var(--fs-xs);color:var(--faint);line-height:1.5;margin:0}
 .ask{font-family:var(--mono);font-size:var(--fs-xs);color:#5FC79B}
@@ -459,32 +436,19 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .tag.drill button{color:var(--accent);font-size:var(--fs-md);line-height:1;padding:0 2px;letter-spacing:0}
 .tag.drill button:hover{color:var(--text)}
 .count{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);white-space:nowrap;padding-right:4px;border-right:1px solid var(--line-soft)}
-/* --- portfolio dashboard --- */
-.dash{
-  border:1px solid var(--line);border-radius:var(--r);background:var(--surface);
-  padding:var(--sp-2) var(--sp-5);margin-bottom:var(--sp-2);box-shadow:var(--sh-1);
-  display:grid;grid-template-columns:minmax(190px,auto) repeat(auto-fit,minmax(84px,auto));
-  gap:var(--sp-4) var(--sp-6);align-items:end;
-}
-/* Tabular figures so a value that ticks up does not shuffle its own digits,
-   and enough weight that the headline reads before the labels.          */
-.dash .big{font-family:var(--mono);font-size:var(--fs-3xl);font-weight:700;color:var(--text);
-  line-height:1.1;white-space:nowrap;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
-.dash>div:first-child{position:relative;padding-right:var(--sp-5)}
-/* a hairline rule marks the headline off from the supporting cells */
-@media (min-width:760px){.dash>div:first-child::after{content:'';position:absolute;
-  right:0;top:2px;bottom:2px;width:1px;background:var(--line-soft)}}
-.dash .cap{font-size:var(--fs-2xs);letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
-  margin-bottom:var(--sp-2);white-space:nowrap}
-.dash .delta{font-family:var(--mono);font-size:var(--fs-xs);margin-top:7px;white-space:nowrap;
-  display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:var(--r-pill);
+/* --- portfolio dashboard ---
+   The box, the grid of cells and the hairline between them are gone: what
+   is left of this is the delta pill, which is the one piece of it that
+   still has a job. The strip itself is laid out further down. */
+.dash .big{white-space:nowrap;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.dash .delta{font-family:var(--mono);font-size:var(--fs-xs);white-space:nowrap;
+  display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:var(--r-pill);
   border:1px solid transparent;font-variant-numeric:tabular-nums}
 .delta.up{color:var(--up);background:rgba(79,191,139,.12);border-color:rgba(79,191,139,.30)}
 .delta.down{color:var(--down);background:rgba(224,115,106,.12);border-color:rgba(224,115,106,.30)}
 .delta.flat{color:var(--faint);background:var(--surface-2);border-color:var(--line-soft)}
   line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.dash .sub2{font-family:var(--mono);font-size:var(--fs-2xs);color:var(--faint);margin-top:4px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash .sub2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fxbox{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--faint);white-space:nowrap}
 .fxbox input{width:56px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:3px 6px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--text);text-align:right}
 /* The box held a refresh arrow as well; that job is the Exchange rate row in
@@ -603,7 +567,10 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
    to match so the cards themselves never have to get smaller twice. */
 body.compact{--gap:8px;--cap:20px}
 body.compact .setcard{padding:var(--sp-2) var(--sp-3)}
-body.compact .dash{padding:var(--sp-3) var(--sp-4)}
+.set-key{display:block}
+.set-key-in{min-width:0}
+.set-key .legend{margin-top:9px}
+.set-key .lg-h{margin-top:var(--sp-3)}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);
   padding:var(--sp-3) 0;border-bottom:1px solid var(--line-soft)}
 .set-row:last-of-type{border-bottom:none}
@@ -838,13 +805,8 @@ body.compact .dash{padding:var(--sp-3) var(--sp-4)}
 .deals .sh{margin-top:var(--sp-4)}
 .deal.done{border-left-color:var(--up);opacity:1}
 .dstat.postponed{color:var(--faint)}
-.rkey{margin-top:var(--sp-3);border-top:1px solid var(--line-soft);padding-top:var(--sp-2)}
-.rkey>summary{cursor:pointer;list-style:none;font-size:var(--fs-2xs);letter-spacing:.12em;
-  text-transform:uppercase;color:var(--faint)}
-.rkey>summary::-webkit-details-marker{display:none}
-.rkey>summary::after{content:'+';float:right;font-size:var(--fs-sm);line-height:1}
-.rkey[open]>summary::after{content:'\2212'}
-.rkey>summary:hover{color:var(--text)}
+/* The key was a <details> in the sidebar; in Settings it is simply a row,
+   because a thing you went to Settings to read should not need opening. */
 .rkey-row{display:flex;align-items:center;gap:var(--sp-2);margin-top:6px}
 .rkey-row i{font-style:normal;font-size:var(--fs-3xs);font-weight:700;line-height:1.6;
   border-radius:var(--r-xs);padding:0 5px;color:#141410;flex:none;min-width:34px;text-align:center}
@@ -881,7 +843,6 @@ body.compact .dash{padding:var(--sp-3) var(--sp-4)}
   .seg2 button{min-height:44px;min-width:44px;padding:0 14px;font-size:var(--fs-sm)}
   /* two characters wide, so the generic segment padding triples them */
   #core-mult button{padding:0 9px;font-size:var(--fs-sm)}
-  .rail-tog{min-width:44px;min-height:44px}
   /* A switch draws a 21px track, which is the right size for the drawing and
      half the size of a thumb. The control keeps its look and takes the
      height a finger needs - measured at 22px tappable before this. */
@@ -890,11 +851,11 @@ body.compact .dash{padding:var(--sp-3) var(--sp-4)}
      and the switch is pointer-events:none decoration */
   .wz-opt .switch{min-height:0}
   .cd>summary{min-height:44px}
-  .infob{width:36px;height:36px;font-size:var(--fs-sm)}
   .inp{min-height:44px}          /* set, price and condition fields in the card panel */
   .x-btn{min-width:44px;min-height:44px}
   .step button{min-width:44px;min-height:44px}
   .tabs button{min-width:44px}
+  .co-item{min-height:44px}      /* the sidebar is the sheet at this size */
   .btn.ico{min-width:44px}       /* the label hides here, leaving just the glyph */
   .bar{gap:10px}
 }
@@ -1280,21 +1241,8 @@ body.bm #bm-exit{display:inline-flex;align-items:center;gap:6px;margin-left:var(
   .mark .regsw{display:inline-flex}
   .shell{grid-template-columns:1fr;padding:10px 10px 16px}
   .bar-left{width:100%}
-  .dash{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;padding:13px 14px}
-  .dash>div:first-child{grid-column:1/-1}
-  /* ---- nothing folds down here ----
-     There used to be a stacked-fold state: the rail sat under the cards and
-     the handle collapsed it to a sticky strip at the top. Then the rail
-     became a bottom sheet, and those rules survived to fight it. Folding
-     from inside the open Menu re-pointed .rail at position:sticky, which
-     took the sheet out of its fixed frame, and hid every panel below the
-     first - so the Menu stayed open, wedged itself above the dashboard and
-     showed nothing but its own handle.
-
-     The fold is a sidebar control and there is no sidebar at this width, so
-     applyRail() no longer applies the class here and the handle is not
-     offered. Deliberately no .no-rail rules in this block: the class cannot
-     arrive, and a rule waiting for it is the trap that was just sprung. */
+  /* Here the rail is not a column at all: it is the sheet the Menu button
+     raises over the cards. */
   .rail{position:static;max-height:none;order:2}
   /* A grid item defaults to min-width:auto, so anything inside with a wide
      minimum forces the whole column open and the page scrolls sideways.
@@ -1322,12 +1270,6 @@ body.bm #bm-exit{display:inline-flex;align-items:center;gap:6px;margin-left:var(
   .stats{display:none}
   /* The bar stacks into four rows on a phone and eats the screen before the
      first card. Letting the menus share a row keeps the toolset to two.  */
-  /* The hero sizes are tuned for a wide dash; stacked into one column they
-     push the first card most of a screen down.                          */
-  .dash{padding:var(--sp-3) var(--sp-4);gap:var(--sp-3) var(--sp-4)}
-  .dash .big{font-size:var(--fs-2xl)}
-  .dash>div:first-child{padding-right:0}
-  .dash .delta{margin-top:5px}
   /* Sharing a line with the tabs left it 203px in some views and 337 in
      others, so the sort menu stretched and shoved the mode toggle onto a
      second row. A line of its own makes every view the same height.    */
@@ -1791,36 +1733,73 @@ body.selmode .filt-fab{display:none}
    below the fold to report, most of the time, that nothing had happened.
    It now reads as a single line: the value, what it did, and what moved -
    and it only grows when there is something to grow for.              */
-.dash{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5);
-  padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-3)}
-.dash-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);
-  flex:0 0 auto;position:relative}
-.dash .big{font-size:var(--fs-2xl);line-height:1.05}
-.dash .cap{font-size:var(--fs-3xs);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
-.dash-head .cap{flex:0 0 100%;margin-bottom:-2px}
-.dash-head .delta{font-family:var(--mono);font-size:var(--fs-xs)}
-.dash-head .sub2{font-family:var(--mono);font-size:var(--fs-3xs);color:var(--faint)}
-.dash-moves{display:flex;align-items:center;flex-wrap:wrap;gap:6px var(--sp-3);
-  flex:1 1 320px;min-width:0;border-left:1px solid var(--line-soft);padding-left:var(--sp-5)}
-.dash-moves .cap{flex:0 0 auto}
-/* the movers run along the strip as chips rather than down a column */
-/* ---- the movers are one strip, and they stay one strip ----
-   Four chips wrapped onto a second line below about 1700px, and that second
-   line cost the dashboard 29px, which came straight off the sheet: at 1600
-   the grid started 66px lower and the cards had to shrink from 153 to 125 to
-   keep the second row. A strip that changes height depending on how many
-   cards moved and how long their names are makes the whole page below it
-   move, which is the wrong thing to spend height on.
+/* ---- the dashboard stopped standing on the cards ----
+   It was a strip 110px tall sitting between the toolbar and the first row
+   of a binder, carrying a headline, a delta, a second total, a heading, a
+   scrolling rail of movers and a margin footnote. All of it true, almost
+   none of it the reason the app was opened - and on the Deals board, where
+   you are reading what a buyer has reserved, a running total of the
+   collection is simply something else in the way.
 
-   One line. If the chips do not fit they slide, and the strip's height is
-   the same whether there is one mover or six. */
-/* heading left, freshness right, one line */
+   So: Deals does not get one at all, and everywhere else it is one line.
+   The figure and whether it went up stay on the page, because that is the
+   part worth a glance. Everything behind it - what moved, what the
+   wishlist did, what you are asking against the shop - is a window that
+   comes up over the cards when you want it and takes none of their room
+   when you do not. */
+.dash{position:relative;display:flex;align-items:baseline;gap:var(--sp-2) var(--sp-4);
+  padding:0 2px var(--sp-2);margin-bottom:var(--sp-2);
+  border-bottom:1px solid var(--line-soft)}
+.dash .cap{font-size:var(--fs-3xs);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+/* the trigger is the figure itself: a button shaped like a line of text,
+   so nothing new appears on the page to be understood */
+/* One line, and it gives ground in the order the facts matter. The strip
+   is the one thing on this page whose height the card grid pays for, so it
+   must not grow a second row when a card name or a delta runs long: what is
+   kept against what is listed ellipses away first, then the delta. */
+.dash-mini{display:flex;align-items:baseline;flex-wrap:nowrap;gap:var(--sp-3);
+  min-width:0;flex:0 1 auto;text-align:left;background:none;border:0;
+  padding:4px 7px;margin:-4px -7px;border-radius:var(--r-sm);cursor:pointer;
+  transition:background var(--fast) var(--ease)}
+.dash-mini>*{flex:0 0 auto}
+.dash-mini .sub2{flex:0 1 auto;min-width:0}
+.dash-mini .delta{flex:0 1 auto;min-width:0;overflow:hidden}
+.dm-flat{cursor:default}
+.dash-mini:hover,.dash-mini[aria-expanded="true"]{background:var(--surface-2)}
+.dash-mini:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dash .big{font-size:var(--fs-xl);line-height:1.05;font-family:var(--mono);font-weight:700;
+  color:var(--text)}
+.dash .delta{font-family:var(--mono);font-size:var(--fs-xs)}
+.dash .sub2{font-family:var(--mono);font-size:var(--fs-3xs);color:var(--faint)}
+/* how many things are waiting behind the line, so the window is worth
+   opening before you have opened it once */
+.dm-n{flex:0 0 auto;font-family:var(--mono);font-size:var(--fs-3xs);color:var(--faint);
+  border:1px solid var(--line);border-radius:var(--r-pill);padding:1px 7px;
+  transition:color var(--fast) var(--ease),border-color var(--fast) var(--ease)}
+.dash-mini:hover .dm-n,.dash-mini[aria-expanded="true"] .dm-n{color:var(--text);border-color:var(--text)}
+/* ---- the window ----
+   Over the cards, not above them. 180ms up from 4px and 0.985, which is the
+   popover this app already uses elsewhere; out is quicker than in, because
+   a thing leaving does not need to be watched. */
+.dash-pop{position:absolute;z-index:45;top:calc(100% + 7px);left:0;
+  width:min(560px,calc(100vw - 28px));max-height:min(62vh,420px);overflow:auto;
+  background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);
+  box-shadow:var(--sh-3);padding:var(--sp-3) var(--sp-4) var(--sp-4);
+  display:flex;flex-direction:column;gap:9px}
+.dash-pop[hidden]{display:none}
+.dash-pop.in{animation:dpop .18s var(--ease)}
+@keyframes dpop{from{opacity:0;transform:translate3d(0,-4px,0) scale(.985)}}
+.dash-moves{display:flex;align-items:flex-start;flex-wrap:wrap;gap:9px var(--sp-3);min-width:0}
+.dash-moves .cap{flex:0 0 auto}
+@media (prefers-reduced-motion:reduce){.dash-pop.in{animation:none}}
+/* ---- the movers have room now ----
+   On the strip these had to stay on one line or the whole page below them
+   moved, so four chips scrolled sideways and the fifth was a rumour. In a
+   window they wrap, and all of them show: the constraint that made a
+   sideways rail the right answer is the constraint that went away. */
 .mv-top{display:flex;align-items:baseline;gap:var(--sp-3);flex:1 1 100%;min-width:0}
 .mv-top .cap{flex:0 0 auto}
-.mv-top .sync-line{margin-left:auto;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mv-list{display:flex;flex-wrap:nowrap;gap:6px;min-width:0;flex:1 1 auto;
-  overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
-.mv-list::-webkit-scrollbar{display:none}
+.mv-list{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:1 1 100%}
 .mv-list>*{flex:0 0 auto}
 /* a mover is a chip on the strip: name, then how far it went */
 .mv-row{display:inline-flex;align-items:center;gap:7px;max-width:230px;
@@ -1970,6 +1949,12 @@ html.sp-on{overflow:hidden}
 /* binder first and biggest; settings fills the last row */
 .mt-big{grid-column:span 2}
 [data-go="settings"]{grid-column:span 2}
+/* ---- two things, not one with a slash in it ----
+   Buying and Selling were one tile because they are one pile switch
+   underneath. They are not one job: selling is a shelf with prices on it
+   that a buyer is standing in front of, buying is a list of what you are
+   hunting, and the only thing they share is that neither is the binder.
+   Two tiles, each with its own figure and its own rows. */
 
 /* ---- the previews ---- */
 .mt-top{display:flex;flex-direction:column}
@@ -2006,7 +1991,16 @@ html.sp-on{overflow:hidden}
    the one preview worth its height at any size. This sits after the rules
    it overrides: the first attempt was written above them and lost on
    source order, which is a thing a same-specificity override always will. */
-@media (max-width:759px){ .mt-rows{display:none} }
+@media (max-width:759px){
+  .mt-rows{display:none}
+  /* ---- six tiles have to fit the same screen five did ----
+     Splitting Buying out of Selling added a tile, and on a 375x812 phone the
+     last one finished 10px under the fold - which on a springboard is the
+     whole point missed: you should see every door without scrolling. The
+     20px came off the air above the grid, where it was doing the least. */
+  #sec-menu{padding-top:clamp(10px,2vh,22px)}
+  .menu-head{margin-bottom:11px}
+}
 
 @media (min-width:760px){
   /* ---- four columns, because there is room for four ----
@@ -2019,12 +2013,18 @@ html.sp-on{overflow:hidden}
   .mt{padding:18px 20px}
   .mt-big{grid-column:span 2;grid-row:span 2}
   .mt-big .mt-v{font-size:46px}
-  .mt-market{grid-column:span 2}
-  .mt-deals{grid-column:span 1}
-  .mt-trade{grid-column:span 1}
-  [data-go="settings"]{grid-column:span 4;min-height:0}
+  /* Three rows, not four. Binder holds the left half for two of them and
+     the two lists stack beside it; the row underneath carries the three
+     small ones. A fourth row for Settings alone would have put the menu
+     below the fold on a laptop to give a strip 132px it does not need.
+       r1: binder | selling
+       r2: binder | buying
+       r3: deals  | trade | settings */
+  .mt-selling,.mt-buying{grid-column:span 2}
+  .mt-deals,.mt-trade{grid-column:span 1}
+  [data-go="settings"]{grid-column:span 2;min-height:0;
+    flex-direction:row;align-items:center;gap:18px}
   [data-go="settings"] .mt-chips{margin-top:0;padding-top:0;margin-left:auto;align-self:center}
-  [data-go="settings"]{flex-direction:row;align-items:center;gap:18px}
   .mt-art{grid-template-columns:repeat(6,1fr)}
   .mt-art i:nth-child(n+7){display:block}
   .mt-art i:nth-child(n+13){display:none}
@@ -2046,6 +2046,7 @@ html.sp-on{overflow:hidden}
 .menu-grid.in .mt:nth-child(3){animation-delay:.09s}
 .menu-grid.in .mt:nth-child(4){animation-delay:.13s}
 .menu-grid.in .mt:nth-child(5){animation-delay:.17s}
+.menu-grid.in .mt:nth-child(6){animation-delay:.21s}
 @keyframes mt-rise{from{opacity:0;transform:translateY(12px) scale(.985)}}
 .mt-go{transform:scale(1.015)!important;box-shadow:var(--mc-sh-up)!important;z-index:2}
 .mt-away{opacity:.18;transform:scale(.985)!important}
@@ -2056,17 +2057,81 @@ html.sp-on{overflow:hidden}
   .mt-away{opacity:1}
   .menu-grid.in .mt{animation:none}
 }
-/* the sidebar menu */
-.conav{display:flex;flex-direction:column;gap:2px;margin-bottom:var(--sp-4)}
-.co-item{text-align:left;padding:8px 10px;min-height:38px;
+/* ---- the sidebar, which is now only the sidebar menu ----
+   Everything else that stood in this column has gone to where it belongs:
+   the switches to the bar over the cards they govern, the once-a-year ones
+   and the key to Settings. What is left is a list of places, so it is
+   drawn as one and nothing else competes with it.
+
+   The current section is marked by a rule down its left edge and ink
+   instead of grey, not by a filled accent block. A solid bar of colour in
+   a column this short shouts, and colour in this app means rarity; weight
+   and a 2px edge say "you are here" quietly enough to live beside the
+   cards all day. The marker slides between items, because the two things
+   it can be are a row apart and a jump between them reads as a repaint. */
+.conav{display:flex;flex-direction:column;gap:1px;position:relative}
+.co-item{position:relative;text-align:left;padding:9px 10px 9px 13px;min-height:38px;
   font-size:var(--fs-sm);color:var(--muted);background:transparent;
-  border:1px solid transparent;border-radius:var(--r-sm);cursor:pointer;
-  transition:background var(--fast) var(--ease),color var(--fast) var(--ease)}
+  border:0;border-radius:var(--r-sm);cursor:pointer;
+  transition:color var(--fast) var(--ease),background var(--fast) var(--ease)}
 .co-item:hover{background:var(--surface-2);color:var(--text)}
-.co-item[aria-current="page"]{background:var(--accent);color:var(--on-accent);font-weight:500}
-.co-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.co-menu{font-family:var(--mono);font-size:var(--fs-3xs);letter-spacing:.14em;
-  text-transform:uppercase;color:var(--faint);min-height:32px}
+.co-item[aria-current="page"]{color:var(--text);font-weight:600}
+.co-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* the rule that travels: one element, moved and resized, so there is never
+   more than one "here" on screen even for a frame */
+.co-mark{position:absolute;left:0;width:2px;border-radius:2px;background:var(--text);
+  transition:transform .32s var(--ease),height .32s var(--ease),opacity .18s ease;
+  top:0;height:0;opacity:0;pointer-events:none}
+.co-mark.on{opacity:1}
+/* Menu is a way back, not one of the five, so it reads as a return: the
+   chevron belongs to it and it sits above the rule they share. */
+.co-menu{display:flex;align-items:center;gap:7px;font-family:var(--mono);
+  font-size:var(--fs-3xs);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);min-height:34px;padding-left:10px;margin-bottom:5px;
+  border-bottom:1px solid var(--line-soft);border-radius:0;padding-bottom:9px}
+.co-menu:hover{background:none;color:var(--text)}
+.co-menu::before{content:'\2039';font-size:var(--fs-base);line-height:1;
+  transition:transform var(--fast) var(--ease)}
+.co-menu:hover::before{transform:translateX(-2px)}
+
+/* ---- arriving somewhere should look like arriving ----
+   Every section change was a swap with no moment to it: the old screen
+   vanished, the new one was simply there, and going from Deals to Settings
+   looked exactly like the page failing to move. There was a fade, but it
+   was three pixels on one element for 220ms, which is a fade nobody has
+   ever seen.
+
+   It is the whole of main now, and it has a direction. Going into a
+   section the content rises from below, the way a page you chose comes
+   towards you; coming back out to the menu it settles from slightly too
+   large, the way a thing you closed falls back into the grid of things.
+   300ms on the same curve the menu tiles use, composited, and never in
+   front of a tap: the repaint is not delayed by a frame - the animation
+   runs on what is already there. */
+/* No fill-mode. .rt-in is never taken off again, and a held final keyframe
+    means a transform stays applied for ever - which turns main into the
+    containing block for anything position:fixed inside it. The end state is
+    the natural state, so there is nothing worth holding. */
+main.rt-in{animation:rt-fwd .3s var(--ease)}
+main.rt-in.rt-back{animation-name:rt-back}
+@keyframes rt-fwd{from{opacity:0;transform:translate3d(0,14px,0) scale(.994)}}
+@keyframes rt-back{from{opacity:0;transform:scale(1.022)}}
+/* ---- the column, only where there is a column ----
+   It animates in on the way out of the menu; between two sections it is
+   already standing there, so the rule only fires when #rail starts being
+   displayed again. Above 920px only: below that the rail is not a sidebar
+   at all but the sheet the Menu button raises, and that sheet slides on a
+   transform of its own. An animation beats a transition on the same
+   property, so running this at phone width would take the sheet's slide
+   away from it for 340ms every time you changed section. */
+@media (min-width:921px){
+  :root:not([data-route="menu"]) #rail{animation:rail-in .34s var(--ease)}
+  @keyframes rail-in{from{opacity:0;transform:translate3d(-14px,0,0)}}
+}
+@media (prefers-reduced-motion:reduce){
+  main.rt-in,#rail{animation:none}
+  .co-mark{transition:none}
+}
 /* a panel that is a place, not an interruption */
 #sec-pane{max-width:860px;margin:0 auto;padding:var(--sp-4) 0 var(--sp-6)}
 .pane-head h2{font-family:var(--display);font-size:var(--fs-xl);font-weight:800;
@@ -2074,12 +2139,8 @@ html.sp-on{overflow:hidden}
 .pane-body{padding:0}
 /* Deals, the calculator and Settings are sections now, so the sidebar does
    not offer them a second time as buttons. */
-#grp-table,#open-settings{display:none}
 /* The collapsed legend and the info button share one line: both are things
    you open when you want them, neither earns a row of its own. */
-.ref-row{display:flex;align-items:flex-start;gap:8px}
-.ref-row>.sub-filters{flex:1 1 auto;min-width:0}
-.ref-row>.infob{flex:0 0 auto}
 .sp-cap{font-size:var(--fs-3xs);letter-spacing:.16em;text-transform:uppercase;
   color:var(--faint);flex:0 0 auto;margin-right:2px}
 .sp-chk{display:inline-flex;align-items:center;gap:7px;font-size:var(--fs-xs);
@@ -2237,27 +2298,29 @@ html.sp-on{overflow:hidden}
 .mv-want.ok b{background:var(--text);color:var(--on-accent);padding:0 5px}
 .mv-foot .mv-want{font-size:var(--fs-3xs)}
 .mv-foot{font-size:var(--fs-3xs);color:var(--muted);font-family:var(--mono);
-  flex:0 0 auto;margin-left:auto;white-space:nowrap}
-/* what is current and what is not, in one place, because two of the three
-   things that come over the network used to be entirely invisible */
-.sync-line{flex:1 1 100%;font-family:var(--mono);font-size:var(--fs-3xs);
-  color:var(--faint);border-top:1px solid var(--line-soft);padding-top:5px;margin-top:2px}
-/* On a phone the dashboard is the number and nothing else.
-   What it is worth is the one thing worth a headline standing in a shop. The
-   change since last session, what is kept against what is listed, the movers
-   and the SRP footnote are all desk-sized reading, and here they cost 90px of
-   a screen that has to show cards. The freshness line stays: a price you
-   cannot date is a price you cannot trust. */
+  flex:1 1 100%;padding-top:8px;border-top:1px solid var(--line-soft)}
+/* ---- what is current, and what is not ----
+   Two of the three things that come over the network used to be entirely
+   invisible. It stays on the page rather than going into the window with
+   the rest, because it is the one line here you need without asking for
+   it: a price you cannot date is a price you cannot trust. */
+.sync-line{margin-left:auto;flex:0 1 auto;min-width:0;font-family:var(--mono);
+  font-size:var(--fs-3xs);color:var(--faint);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;align-self:baseline}
+/* On a phone the line is the figure and the date, and nothing else. What it
+   is worth is the one thing worth a headline standing in a shop; the change
+   since last session and what is kept against what is listed are desk-sized
+   reading. They are not lost - they are in the window behind it, which a
+   thumb opens by tapping the figure. The freshness line stays on the page:
+   a price you cannot date is a price you cannot trust. */
 @media (max-width:759px){
-  .dash{padding:var(--sp-2) var(--sp-3);gap:2px var(--sp-3)}
-  .dash .big{font-size:var(--fs-xl);line-height:1.1}
-  .dash-head{flex:1 1 100%;align-items:baseline;gap:var(--sp-2)}
-  .dash-head .cap{flex:0 0 auto;margin-bottom:0}
-  .dash-head .delta,.dash-head .sub2{display:none}
-  .dash-moves{border-left:none;padding-left:0;flex:1 1 100%;gap:0}
-  .dash-moves .cap,.dash-moves .mv-list,
-  .dash-moves .mv-foot,.dash-moves .mv-empty{display:none}
-  .sync-line{border-top:none;padding-top:0;margin-top:0}
+  .dash{flex-wrap:wrap;gap:1px var(--sp-3);padding-bottom:7px}
+  .dash .big{font-size:var(--fs-lg)}
+  .dash .delta,.dash .sub2{display:none}
+  .dash-pop{width:calc(100vw - 20px);left:50%;transform:translateX(-50%);
+    max-height:min(58vh,360px)}
+  .dash-pop.in{animation-name:dpop-m}
+  @keyframes dpop-m{from{opacity:0;transform:translate(-50%,-4px) scale(.985)}}
 }
 
 /* ---- search in the header ----
@@ -2317,26 +2380,10 @@ html.sp-on{overflow:hidden}
 .tag.drill .sep{color:var(--faint);margin:0 7px}
 .tag.drill .here{color:var(--text);font-weight:600}
 
-/* ---- sidebar: primary and secondary stop looking alike ----
-   A drawer holds secondary navigation. What sat here was four identical
-   buttons for two different jobs, so nothing said which to reach for.  */
-.acts-grp{display:flex;flex-direction:column;gap:6px;margin-top:var(--sp-3)}
-/* These were h3 under an h1, with the Key panel's h2 after them - so a screen
-   reader heard the outline jump a level and then go back up. They are
-   siblings of Key, so they are h2 like it; the size stays theirs. */
-.acts-grp h2{font-size:var(--fs-3xs);font-weight:500;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--faint);margin:0 0 2px;
-  display:flex;align-items:center;gap:8px}
-.acts-grp h2::after{content:'';flex:1;height:1px;background:var(--line-soft)}
-/* Both groups get the same room. The difference between them is weight, not
-   size - a secondary action is still a real control and must not read as a
-   disabled one. */
-.acts-grp .btn{width:100%;justify-content:flex-start;text-align:left;
-  min-height:44px;padding:9px 12px}
-/* what you press mid-deal */
-.act-primary{border-color:var(--text);color:var(--text);font-weight:500}
-.act-primary:hover{background:var(--text);color:var(--on-accent)}
-/* What you press once a month. It was bordered in --line-soft, which is the
+/* The two sidebar button groups are gone: everything in them was either a
+   section or housekeeping, and both found a better home. What is kept is
+   the quiet treatment, which the search panel and the card panel use. */
+/* It was bordered in --line-soft, which is the
    faintest rule in the file and on the dark rendition sat a few percent off
    the panel it was drawn on - the button read as switched off rather than as
    secondary. A full --line border and a filled ground give it an edge you
@@ -2632,112 +2679,49 @@ provenance
     Filters<span class="badge" id="filt-n" hidden>0</span>
   </button>
   <aside class="rail" id="rail">
-    <!-- ---- the menu, kept where you can always reach it ----
-         The landing is the menu, but a console that made you go back to it
-         to change section would be a worse binder than the one before. So
-         the same five live down the side, and the sidebar stops being a
-         drawer of loose actions: Deals, the calculator and Settings were
-         buttons here and are destinations now, so they are not repeated.
-         What stays below is what is genuinely an action - pasting a list -
-         and the legend. -->
+    <!-- ---- the sidebar is the menu, and only the menu ----
+         It was the console's navigation plus a drawer of everything that
+         had ever needed a home: two switches, a three-way pile strip, four
+         buttons, a rarity key and an i that explained them - stacked under
+         the five sections, in the one column you reach into while a buyer
+         is standing in front of you.
+
+         All of it went where it is used. Show owned is on the bar above the
+         cards it governs. The pile strip is gone outright: Buying and
+         Selling are their own sections now, so each one stands on its own
+         pile and a global three-way switch was answering a question the
+         section had already answered. Paste a list and the key are in
+         Settings; the i explained three controls that are no longer here.
+
+         What is left is a list of places. That is what a sidebar in a
+         console is, and it is why there is no handle to fold it away: the
+         thing it would hide is the way between the sections. -->
     <nav class="conav" id="conav" aria-label="Sections"></nav>
-    <section class="grp">
-      <div class="switch-row">
-        <label class="switch">
-          <input type="checkbox" id="owned-only" checked>
-          <span class="track"></span>
-          <span class="lbl">Show owned</span>
-        </label>
-        <button class="rail-tog" id="rail-tog" aria-expanded="true" title="Hide the sidebar">&laquo;</button>
-      </div>
-      <!-- Collection, Selling and Wishlist are three answers to the same
-           question - where does this card sit for me - so they are one
-           control. Wishlist used to sit beside Binder and Sets, which are
-           not piles at all but ways of looking at one.               -->
-      <div class="tabs" id="binder-tabs" style="margin-top:9px">
+    <!-- ---- the attic ----
+         Three controls that nothing draws. placePiles lifts the owned switch
+         out of here onto the toolbar at every width and puts the pile strip
+         back in front of #legacy-row when the window widens; applyPiles, the
+         Settings pre-2018 row and the paste importer all address these by
+         id. Keeping the nodes is cheaper than rewriting a dozen call sites
+         for controls nobody will see, and the box around them is hidden so
+         none of them can reappear by accident. -->
+    <div class="rail-attic" id="rail-attic" hidden>
+      <label class="switch">
+        <input type="checkbox" id="owned-only" checked>
+        <span class="track"></span>
+        <span class="lbl">Show owned</span>
+      </label>
+      <div class="tabs" id="binder-tabs">
         <button data-b="b-main" class="on">Collection</button>
         <button data-b="b-sell">Selling</button>
         <button data-b="b-want">Wishlist</button>
       </div>
-      <!-- ---- a once-a-year switch does not earn a permanent 44px ----
-           This decides whether the Sets board shows pre-2018 Asian-English
-           sets. It is a thing you settle once and then never touch, and it
-           was sitting above Deals, in the column you reach into while a
-           buyer waits. It lives in Settings now, with the other decisions
-           of its kind.
-
-           The element stays here, permanently hidden, because placePiles
-           uses it as the anchor it puts the pile tabs back in front of, and
-           because applyPiles and the paste importer address it by id. The
-           Settings control drives the same checkbox, so there is still only
-           one of it. -->
       <label class="switch" id="legacy-row" hidden>
         <input type="checkbox" id="legacy-sets">
         <span class="track"></span>
         <span class="lbl">Include pre-2018 sets</span>
       </label>
-      <!-- Four identical grey buttons said these were four equal things.
-           They are not: two are what you reach for mid-deal with a buyer
-           standing in front of you, two are housekeeping you touch once a
-           month. Primary and secondary now look different, which is the
-           whole job of a sidebar group. -->
-      <div class="acts-grp" id="grp-table" role="group" aria-label="While you are dealing">
-        <h2>At the table</h2>
-        <button class="btn btn-sm act-primary" id="open-deals">Deals</button>
-        <button class="btn btn-sm act-primary" id="open-trade">Trade calculator</button>
-      </div>
-      <div class="acts-grp" role="group" aria-label="Managing the binder">
-        <h2>Manage</h2>
-        <button class="btn btn-sm act-quiet" id="open-paste">Paste a list</button>
-        <button class="btn btn-sm act-quiet" id="open-settings">Settings</button>
-      </div>
-    </section>
-
-    <section class="grp">
-      <!-- ---- the reference matter, together and out of the way ----
-           This was an h2 reading "Key" above a collapsed "How to read this",
-           and above that a sentence saying "Two binders, kept separate."
-           beside an i button. Three stacked lines of explanation, pinned
-           open in a column you reach into mid-deal, for an app with one
-           user who wrote the notation himself.
-
-           The heading went - the summary underneath it already says what
-           the thing is - and the i joined it on the same line. The sentence
-           went entirely; the panel behind the i still explains the piles,
-           which is where that belonged. -->
-      <div class="ref-row">
-      <!-- ---- retired ----
-           Category, sub-type, attribute, type, level and scale were a second
-           filtering system living behind the results they filtered, and with
-           search now owning finding, they were a sidebar you had to remember
-           existed. Type and rarity earned their place and moved into the
-           search panel beside the query; the rest are gone.
-
-           The nodes stay in the document because the paste importer and the
-           clear-filters handler still address them by id, and a hidden input
-           is cheaper than rewriting five call sites for controls nobody
-           will see. They are inert: nothing renders them. -->
-      <div class="sub-filters" id="rar-wrap" style="border-top:none;padding-top:0;margin-top:0">
-        <!-- The legend. A notation only works if the reader learns it, and
-             this app cannot teach - so the key that used to list rarities
-             now also names what each visual channel means. Four channels,
-             four lines, then the rarity ladder underneath. -->
-        <details class="rkey"><summary>How to read this</summary>
-          <div class="legend">
-            <div class="lg-row"><span class="lg-s lg-colour"></span><span><b>Colour</b> is rarity, and nothing else on the page is coloured.</span></div>
-            <div class="lg-row"><span class="lg-s lg-fill"></span><span><b>Fill</b> is condition — plain, hatched, dense for A, B, C.</span></div>
-            <div class="lg-row"><span class="lg-s lg-inv"></span><span><b>Inverted</b> is selected or active.</span></div>
-            <div class="lg-row"><span class="lg-s lg-band"></span><span><b>The band</b> marks the row you are on.</span></div>
-          </div>
-          <div class="lg-h">Rarities</div>
-          <div id="rkey-list"></div>
-        </details>
-      </div>
-        <button class="infob" id="i-binders" aria-label="What these switches do" title="What these switches do">i</button>
-      </div>
-    </section>
-
-
+    </div>
   </aside>
 
   <main>
@@ -2745,7 +2729,7 @@ provenance
          Opening the app used to put every control it has in front of you at
          once: a dashboard, three piles, three views, a sort, a rarity, a
          pager and a sidebar of actions, before you had said what you came
-         to do. This is the five things you come to do, and nothing else.
+         to do. This is the six things you come to do, and nothing else.
          Everything behind them is unchanged; it is just no longer all on
          screen at the same time. -->
     <section id="sec-menu" hidden>
@@ -5137,7 +5121,13 @@ function paintDash(){
      total, and "Collection value P0" over an empty movers list is a broken
      dashboard rather than a light one. The headline becomes the one figure
      that means something here: what the list would cost to clear. */
-  const wo=wantsOnly(), wt=wo?wantTotals():null;
+  /* ---- the headline answers the section you are in ----
+     This asked whether the wishlist was the ONLY thing switched on, which
+     was the only way to be looking at one before Buying became a section
+     of its own. Standing on the want list with a collection as well, it
+     printed "Collection value" over a figure from the other pile. Being
+     on the list is the question now, not being left with nothing else. */
+  const wo=wantsOnly()||F.binder==='b-want', wt=wo?wantTotals():null;
   const keep=binderValue('b-main'), sell=binderValue('b-sell');
   const selling=F.binder==='b-sell';
   const val=wo?wt.now:(selling?sell:keep);
@@ -5255,37 +5245,35 @@ function paintDash(){
      things that could have given it something to say. */
   const quiet=!M2.length&&!wantLine;
 
-  d.innerHTML=`
-    <div class="dash-head">
-      <div class="cap">${wo?'To clear the wishlist':(selling?'Selling value':'Collection value')}</div>
-      <div class="big">${esc(peso(val))}</div>
-      <div class="delta ${wo?(wt.met?'up':'flat'):cls}">${esc(wo?(wt.lines?(wt.met?wt.met+' of '+wt.lines+' at or under target':wt.lines+' on the list, none at target yet'):'nothing on the list yet'):arrow)}</div>
-      <div class="sub2">${esc(wo?'':dashSub(selling,keep,sell,rsv))}</div>
-    </div>
-    <div class="dash-moves${quiet&&!footer?' quiet':''}">
-      <!-- The heading and the freshness line are both small grey metadata
-           and each had a row of its own, which cost the sheet 31px of the
-           height it lays cards out in. They share one.
+  /* ---- one line on the page, the rest in a window ----
+     What moved, what the wishlist did and what you are asking against the
+     shop are all worth knowing and none of them are worth 90px of a screen
+     that has to show cards. They go behind the figure: hover it on a
+     desk, tap it on a phone. With nothing behind it there is no window and
+     no handle for one - the line is just the line. */
+  const inner=(quiet?'':
+      `<div class="mv-top"><div class="cap">${wo?'Your list':'Since last session'}${
+        MVS.length?` <span class="mv-more">${MVS.length} moved</span>`:''}</div></div>`+
+      `<div class="mv-list">${moveRows}</div>`)+footer;
+  const hasPop=!!inner;
+  const head=
+      `<span class="cap">${wo?'To clear the wishlist':(selling?'Selling value':'Collection value')}</span>`+
+      `<span class="big">${esc(peso(val))}</span>`+
+      `<span class="delta ${wo?(wt.met?'up':'flat'):cls}">${esc(wo?(wt.lines?(wt.met?wt.met+' of '+wt.lines+' at or under target':wt.lines+' on the list, none at target yet'):'nothing on the list yet'):arrow)}</span>`+
+      `<span class="sub2">${esc(wo?'':dashSub(selling,keep,sell,rsv))}</span>`+
+      (hasPop?`<span class="dm-n">${MVS.length?MVS.length+' moved':'more'}</span>`:'');
 
-           And when there is nothing to report, the block says so at full
-           size: a heading, plus a paragraph explaining that syncing twice
-           will eventually put something here. On a 375px phone that is a
-           third of the first screen spent on an empty state, above the
-           cards, in the one place worth the most. A new binder shows it
-           every time it is opened. So with no movers, no wishlist line and
-           no margin, the block is the freshness line alone - the one part
-           of it that is true on day one. -->
-      <div class="mv-top">
-        ${quiet?'':`<div class="cap">${wo?'Your list':'Since last session'}${MVS.length?` <span class="mv-more">${MVS.length} moved</span>`:''}</div>`}
-        <div class="sync-line">${esc(syncStatus())}</div>
-      </div>
-      ${quiet?'':`<div class="mv-list">${moveRows}</div>`}
-      ${footer}
-    </div>
-`;
+  d.innerHTML=
+    (hasPop
+      ? `<button type="button" class="dash-mini" id="dash-mini" aria-expanded="false" aria-controls="dash-pop">${head}</button>`
+      : `<div class="dash-mini dm-flat">${head}</div>`)+
+    `<span class="sync-line">${esc(syncStatus())}</span>`+
+    (hasPop?`<div class="dash-pop" id="dash-pop" hidden><div class="dash-moves">${inner}</div></div>`:'');
+
   d.querySelectorAll('.mv-row').forEach(b=>{
     b.onclick=()=>openDetail(b.dataset.id);
   });
+  wireDash(d);
   const big=d.querySelector('.big');
   if(big)rollTo(big,'headline:'+(wo?'want':F.binder),val,peso);
   DASH_VAL=val;
@@ -5296,6 +5284,58 @@ function paintDash(){
      dashboard, and at 1600x778 it simply never ran. One mechanism, in the
      place that cannot be raced. */
 }
+/* ---- the window over the cards ----
+   Hover opens it on a pointer, a tap opens it on a thumb, and both close it
+   the same three ways: leave, press Escape, or touch anything else. The
+   hover is deliberately slow to open (140ms) and slower to shut (260ms),
+   because a window that flickers as the pointer crosses the line on its way
+   somewhere else is worse than one that is a fraction late - and because
+   the 260ms is what lets you travel from the figure down into the window
+   without it closing underneath you.
+
+   It is never the only way to anything: every figure in it is also in the
+   section it belongs to. This is a glance, not a route. */
+let DASH_T=null;
+function dashOpen(d,on){
+  const btn=d.querySelector('#dash-mini'),pop=d.querySelector('#dash-pop');
+  if(!btn||!pop)return;
+  if(pop.hidden===!on)return;
+  pop.hidden=!on;
+  btn.setAttribute('aria-expanded',String(!!on));
+  if(on&&!REDUCED){pop.classList.remove('in');void pop.offsetWidth;pop.classList.add('in');}
+}
+function wireDash(d){
+  const btn=d.querySelector('#dash-mini'),pop=d.querySelector('#dash-pop');
+  clearTimeout(DASH_T);
+  if(!btn||!pop)return;
+  const later=(on,ms)=>{clearTimeout(DASH_T);DASH_T=setTimeout(()=>dashOpen(d,on),ms);};
+  /* A thumb has no hover, and a touch that fires one is a tap arriving
+     twice. The pointer behaviour is asked for rather than assumed. */
+  if(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+    d.onmouseenter=()=>later(true,140);
+    d.onmouseleave=()=>later(false,260);
+  }
+  btn.onclick=()=>{clearTimeout(DASH_T);dashOpen(d,pop.hidden);};
+  /* tabbing out of the last thing in the window is leaving it */
+  d.addEventListener('focusout',e=>{
+    if(!d.contains(e.relatedTarget))dashOpen(d,false);
+  });
+}
+/* One listener for the page, not one per repaint: Escape and a press
+   anywhere else both mean the same thing, and paintDash runs often enough
+   that binding these inside it would stack them up. */
+addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const d=document.getElementById('dash');
+  if(d&&!(d.querySelector('#dash-pop')||{hidden:true}).hidden){
+    dashOpen(d,false);
+    const b=d.querySelector('#dash-mini');if(b)b.focus();
+  }
+},true);
+addEventListener('pointerdown',e=>{
+  const d=document.getElementById('dash');
+  if(d&&!d.contains(e.target))dashOpen(d,false);
+},true);
 /* The number the dashboard headline is currently showing, so the bar below
    can tell whether it would be repeating it. */
 let DASH_VAL=null;
@@ -5306,24 +5346,32 @@ let DASH_VAL=null;
 const countValue=sum=>
   (DASH_VAL!=null&&Math.round(sum)===Math.round(DASH_VAL))?'':' · '+peso(sum);
 /* ---- the console ----
-   Five things you might be doing, and one of them on screen at a time.
+   Six things you might be doing, and one of them on screen at a time.
 
-   Nothing underneath has changed. Binder, Buying & Selling and Deals are
-   the same grid the app has always drawn, standing on a different pile and
-   a different view; Trade and Settings are the same panels, rendered into
-   the page instead of over it. What is new is that you say which one first,
-   so the other four are not in front of you while you work.
+   Nothing underneath has changed. Binder, Selling, Buying and Deals are the
+   same grid the app has always drawn, standing on a different pile and a
+   different view; Trade and Settings are the same panels, rendered into the
+   page instead of over it. What is new is that you say which one first, so
+   the other five are not in front of you while you work.
 
-   The piles stop being a global switch for this reason. Collection is what
-   Binder means; Selling and Wishlist are the two halves of Buying & Selling
-   - one is what you are moving out, the other what you are looking for -
-   and they are a local choice inside it rather than a third tab strip above
-   everything.                                                            */
+   The piles stop being a global switch for this reason - and with Buying
+   and Selling split apart there is nothing left for one to switch. Each of
+   the three grid sections stands on its pile when you arrive, which is the
+   question the tab strip above the cards used to ask after you had already
+   answered it by being there.                                             */
+/* ---- buying and selling are two jobs, not one with a slash in it ----
+   They were one section because underneath they are one pile switch, which
+   is a fact about the data and not about you. Selling is a shelf with
+   prices on it that somebody is standing in front of; buying is a list of
+   what you are still hunting and what it would cost. The only thing they
+   share is that neither of them is the binder. */
 const ROUTES=[
   ['binder',  'Binder',
    'What you keep \u2014 the grid, the sets and the archetype cores.'],
-  ['market',  'Buying & Selling',
-   'Your selling shelf, and the list of what you are still hunting.'],
+  ['selling', 'Selling',
+   'The shelf: what you are moving out, and what you are asking for it.'],
+  ['buying',  'Buying',
+   'The want list: what you are still hunting, and what it would cost.'],
   ['deals',   'Deals',
    'What a buyer has reserved, and what has already gone.'],
   ['trade',   'Trade calculator',
@@ -5335,7 +5383,8 @@ let ROUTE='menu';
 /* A section with nothing behind it is not offered: switch the Selling pile
    off and there is no shelf to show and no deal to reserve against. */
 function routeOffered(id){
-  if(id==='market')  return pileOn('b-sell')||pileOn('b-want');
+  if(id==='selling') return pileOn('b-sell');
+  if(id==='buying')  return pileOn('b-want');
   if(id==='deals')   return pileOn('b-sell');
   if(id==='trade')   return !wantsOnly();
   return true;
@@ -5343,7 +5392,8 @@ function routeOffered(id){
 /* A link shared from the binder carries v/b/set/q and no section, so the
    section is read back off them rather than demanded. Only the three that
    are not the grid have to name themselves. */
-const derivedRoute=()=>VIEW==='deals'?'deals':(F.binder==='b-main'?'binder':'market');
+const derivedRoute=()=>VIEW==='deals'?'deals'
+  :F.binder==='b-sell'?'selling':F.binder==='b-want'?'buying':'binder';
 const PANE_ROUTES=new Set(['trade','settings']);
 
 function countIn(b){
@@ -5352,24 +5402,8 @@ function countIn(b){
     if((c.b||'b-main')===b)n+=(+c.qty||0);});});}catch(e){}
   return n;
 }
-function routeNote(id){
-  try{
-    if(id==='binder'){const n=countIn('b-main');return n?n.toLocaleString()+' '+(n===1?'copy':'copies'):'nothing filed yet';}
-    if(id==='market'){
-      const s=countIn('b-sell'),w=(DB.want?Object.keys(DB.want).length:0);
-      const bits=[];
-      if(pileOn('b-sell'))bits.push(s+' on the shelf');
-      if(pileOn('b-want'))bits.push(w+' wanted');
-      return bits.join(' \u00b7 ')||'nothing yet';
-    }
-    if(id==='deals'){
-      const open=(DB.deals2||[]).filter(d=>!d.closed).length;
-      return open?open+' open':'none open';
-    }
-    if(id==='settings')return regionsOn().map(r=>r.short).join(' + ');
-  }catch(e){}
-  return '';
-}
+/* routeNote() lived here and said the same thing tileFacts() says on the
+   tile itself. Nothing called it after the tiles grew their own figures. */
 /* ---- what each tile says about itself ----
    Every figure here is read off the collection rather than written down, so
    the menu is worth looking at before you have clicked anything: it is the
@@ -5385,13 +5419,20 @@ function tileFacts(id){
       out.big=peso(binderValue('b-main'));
       out.line=n.toLocaleString()+' '+(n===1?'copy':'copies')+(sets?' \u00b7 '+sets+' sets':'');
       out.cap='Collection value';
-    }else if(id==='market'){
+    }else if(id==='selling'){
       const M=sellMargin();
-      const w=DB.want?Object.keys(DB.want).length:0;
-      const bits=[];
-      if(pileOn('b-sell'))bits.push(M.n+' on the shelf'+(M.ask?' \u00b7 '+peso(M.ask):''));
-      if(pileOn('b-want'))bits.push(w+' wanted');
-      out.line=bits.join(' \u00b7 ')||'nothing listed yet';
+      out.line=M.n
+        ? M.n+' on the shelf'+(M.ask?' \u00b7 '+peso(M.ask)+' asked':'')
+        : 'nothing listed yet';
+    }else if(id==='buying'){
+      /* Two facts, and the better one wins: what it would cost to clear
+         the list matters until something on it reaches your price, and
+         then that is the thing you came to find out. */
+      const W=wantTotals();
+      out.line=W.lines
+        ? W.lines+' wanted'+(W.met?' \u00b7 '+W.met+' at your price'
+                            :W.now?' \u00b7 '+peso(W.now)+' to clear':'')
+        : 'nothing wanted yet';
     }else if(id==='deals'){
       const open=(DB.deals2||[]).filter(d=>!d.closed).length;
       const rv=reservedValue();
@@ -5439,6 +5480,25 @@ function shelfRows(cap){
   }catch(e){}
   return out;
 }
+/* The want list is lines, not cards - one card can be wanted in three
+   printings at three prices - so this walks the lines, and shows what the
+   shops are asking where they are asking anything. */
+function huntRows(cap){
+  const out=[];
+  try{
+    const ids=Object.keys(DB.want||{});
+    for(let i=0;i<ids.length&&out.length<cap;i++){
+      const c=cardById(ids[i]); if(!c)continue;
+      const rows=wantRows(ids[i]);
+      for(let j=0;j<rows.length&&out.length<cap;j++){
+        const q=rowQuote(ids[i],rows[j]);
+        out.push({n:cardName(c),
+          v:q?peso(q.peso):(rows[j].target!=null?peso(+rows[j].target):'\u2014')});
+      }
+    }
+  }catch(e){}
+  return out;
+}
 function dealRows(cap){
   const out=[];
   try{
@@ -5459,6 +5519,7 @@ function menuPaint(){
   stopAllPreviews();
   const art=pileArt('b-main',40);
   const shelf=shelfRows(12);
+  const hunt=huntRows(12);
   const deals=dealRows(6);
   g.innerHTML=ROUTES.filter(r=>routeOffered(r[0])).map(([id,label])=>{
     const f=tileFacts(id);
@@ -5472,10 +5533,11 @@ function menuPaint(){
         Array.from({length:16},(_,i)=>art[i]
           ? '<i style="background-image:url('+encodeURI(art[i]).replace(/\(|\)/g,c=>c==='('?'%28':'%29')+')"></i>'
           : '<i class="mt-empty"></i>').join('')+'</span>';
-    }else if(id==='market'){
+    }else if(id==='selling'||id==='buying'){
       /* the stat line above already says when there is nothing, so an empty
          list here would be the same sentence twice */
-      prev=shelf.length?'<span class="mt-rows" aria-hidden="true">'+rowsHTML(shelf.slice(0,3))+'</span>':'';
+      const src=id==='selling'?shelf:hunt;
+      prev=src.length?'<span class="mt-rows" aria-hidden="true">'+rowsHTML(src.slice(0,3))+'</span>':'';
     }else if(id==='deals'){
       prev=deals.length?'<span class="mt-rows" aria-hidden="true">'+rowsHTML(deals.slice(0,2))+'</span>':'';
     }else if(id==='trade'){
@@ -5498,9 +5560,9 @@ function menuPaint(){
   g.querySelectorAll('[data-go]').forEach(b=>{
     b.onclick=()=>pickTile(b);
     /* the preview only moves while you are looking at it */
-    b.onmouseenter=()=>startPreview(b,{art,shelf,deals});
+    b.onmouseenter=()=>startPreview(b,{art,shelf,hunt,deals});
     b.onmouseleave=()=>stopPreview(b);
-    b.onfocus=()=>startPreview(b,{art,shelf,deals});
+    b.onfocus=()=>startPreview(b,{art,shelf,hunt,deals});
     b.onblur=()=>stopPreview(b);
   });
   const sub=document.getElementById('menu-sub');
@@ -5538,9 +5600,9 @@ function startPreview(b,data){
           cell.style.opacity='1';
         },170);
       },i*34));
-    }else if(go==='market'||go==='deals'){
-      const src=go==='market'?data.shelf:data.deals;
-      const show=go==='market'?3:2;
+    }else if(go==='selling'||go==='buying'||go==='deals'){
+      const src=go==='selling'?data.shelf:go==='buying'?data.hunt:data.deals;
+      const show=go==='deals'?2:3;
       if(src.length<=show)return;
       const host=b.querySelector('.mt-rows');
       if(!host)return;
@@ -5576,8 +5638,28 @@ function conavPaint(){
   n.innerHTML='<button type="button" class="co-item co-menu" data-go="menu">Menu</button>'+
     ROUTES.filter(r=>routeOffered(r[0])).map(([id,label])=>
       '<button type="button" class="co-item" data-go="'+esc(id)+'"'+
-      (ROUTE===id?' aria-current="page"':'')+'>'+esc(label)+'</button>').join('');
+      (ROUTE===id?' aria-current="page"':'')+'>'+esc(label)+'</button>').join('')+
+    '<span class="co-mark" aria-hidden="true"></span>';
   n.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goRoute(b.dataset.go));
+  markNav();
+}
+/* ---- one "here", and it travels ----
+   The current item used to be a filled accent block, which in a column this
+   short shouts, and in this app says rarity. It is a rule down the left
+   edge instead - and because the rule is one element that moves rather than
+   a border that appears on whichever item has it, going from Deals to
+   Settings is a thing sliding two rows rather than a light going out here
+   and another coming on there. */
+function markNav(){
+  const n=document.getElementById('conav');
+  if(!n)return;
+  const m=n.querySelector('.co-mark');
+  const cur=n.querySelector('[aria-current="page"]');
+  if(!m)return;
+  if(!cur){m.classList.remove('on');return;}
+  m.style.height=(cur.offsetHeight-10)+'px';
+  m.style.transform='translateY('+(cur.offsetTop+5)+'px)';
+  m.classList.add('on');
 }
 /* One section visible, and the chrome that belongs to the grid goes with it:
    the dashboard and the toolbar mean nothing on a panel or on the menu. */
@@ -5587,7 +5669,11 @@ function showSection(){
   const set=(sel,on)=>{const e=document.querySelector(sel);if(e)e.hidden=!on;};
   set('#sec-menu',menu);
   set('#sec-pane',pane);
-  set('#dash',grid);
+  /* ---- the Deals board is not a place for a running total ----
+     You open it to read what a buyer has reserved. What the whole
+     collection is worth is a different question, asked at a different
+     moment, and on that board it is only something else in the way. */
+  set('#dash',grid&&ROUTE!=='deals');
   set('.binder',grid);
   /* ---- the sidebar carries the menu, not the binder's furniture ----
      Pasting a list and the rarity legend belong to the grid; on the menu or
@@ -5598,19 +5684,14 @@ function showSection(){
      has already answered. It shows in that one section and reads as its
      own, which is also what stops its sliding marker being measured while
      it is hidden - the bug that had it printing over itself. */
-  const railBits=document.querySelector('#rail .grp');
-  if(railBits)railBits.hidden=!grid;
-  const ref=document.querySelectorAll('#rail .grp')[1];
-  if(ref)ref.hidden=!grid;
+  /* The pile strip is retired. Collection is what Binder means, Selling and
+     Buying are sections of their own, and every one of the three stands the
+     binder on its pile when you arrive - so a three-way switch above the
+     cards was asking a question you had already answered by being here. The
+     node survives as placePiles' anchor and nothing draws it. */
   const tabs=document.getElementById('binder-tabs');
-  if(tabs){
-    tabs.hidden=ROUTE!=='market';
-    /* Collection is not one of the two halves of this section - it is the
-       other section - so it is not offered as a third choice here. */
-    tabs.querySelectorAll('button').forEach(b=>{
-      b.hidden=(ROUTE==='market'&&b.dataset.b==='b-main')||!pileOn(b.dataset.b||'');
-    });
-  }
+  if(tabs)tabs.hidden=true;
+  if(typeof paintPilebar==='function')paintPilebar();
   /* The phone's two thumb buttons belong to the grid. Filters has nothing
      to filter on the menu or inside a panel; Menu still opens the sidebar,
      which is how you leave a panel - but on the menu screen the cards are
@@ -5621,16 +5702,6 @@ function showSection(){
   if(fab)fab.hidden=menu;
   if(flt)flt.hidden=!grid;
   document.documentElement.setAttribute('data-route',ROUTE);
-  /* ---- arriving somewhere should be visible ----
-     Every section change used to be a swap with no moment to it, so going
-     from Deals to Settings looked the same as the page not having moved.
-     Whichever one is now on screen lifts the few pixels the rest of this
-     app already uses when a view changes - the same .vfade the binder's own
-     page turns use, and already silenced under reduced motion. */
-  const shown=menu?document.getElementById('sec-menu')
-             :pane?document.getElementById('sec-pane')
-                  :document.querySelector('.binder');
-  if(shown){shown.classList.remove('vfade');void shown.offsetWidth;shown.classList.add('vfade');}
 }
 function goRoute(id,fromUrl){
   if(!routeOk(id))id='menu';
@@ -5640,8 +5711,8 @@ function goRoute(id,fromUrl){
      Binder while drilled into a set keeps the drill - it is still the binder
      - but moving between sections never leaves the other one's pile behind. */
   if(id==='binder'){ if(VIEW==='deals'||VIEW==='wants')VIEW='binder'; F.binder='b-main'; }
-  if(id==='market'){ if(VIEW==='deals')VIEW='binder';
-                     if(F.binder==='b-main')F.binder=pileOn('b-sell')?'b-sell':'b-want'; }
+  if(id==='selling'){ if(VIEW==='deals'||VIEW==='wants')VIEW='binder'; F.binder='b-sell'; }
+  if(id==='buying'){ if(VIEW==='deals'||VIEW==='wants')VIEW='binder'; F.binder='b-want'; }
   if(id==='deals'){ VIEW='deals'; F.binder='b-sell'; }
   if(!fromUrl)page=0;
   paintConsole(!fromUrl);
@@ -5669,6 +5740,27 @@ function paintConsole(write){
   if(write!==false)writeUrl();
   const t=document.getElementById('mark-title');
   if(t)t.title=ROUTE==='menu'?'Menu':(ROUTES.find(r=>r[0]===ROUTE)||[])[1]||'';
+  routeMotion();
+}
+/* ---- the move between sections ----
+   Restarted by reflow rather than by a timer, so tapping the section you
+   are already in still settles - and applied to the whole of main rather
+   than to one element inside it, which is why the old three-pixel fade on
+   .binder was invisible: the toolbar, the strip and the sidebar all
+   arrived without it and the page read as a repaint.
+
+   Nothing waits for it. The repaint has already happened by the time this
+   runs; the animation is on what is standing there. A binder is used one
+   handed in a shop and motion that delays a tap being answered is worse
+   than no motion at all. */
+function routeMotion(){
+  if(REDUCED)return;
+  const m=document.querySelector('main');
+  if(!m)return;
+  m.classList.remove('rt-in','rt-back');
+  void m.offsetWidth;
+  if(ROUTE==='menu')m.classList.add('rt-back');
+  m.classList.add('rt-in');
 }
 let FITTING=false,SETTLE=0;
 /* The sidebar folds away so the cards get the full width. Remembered in the
@@ -6756,7 +6848,30 @@ function openSettings(){
     '<div class="set-row"><div><div class="set-lbl">Move to another device</div>'+
     '<div class="set-hint">Sends the whole binder across, or brings one in. '+
     'Nothing leaves the two devices.</div></div>'+
-    '<button class="btn btn-sm" id="set-transfer">Transfer</button></div>';
+    '<button class="btn btn-sm" id="set-transfer">Transfer</button></div>'+
+    /* Where Paste a list went when the sidebar became navigation. It makes
+       copies, so with only a wishlist there is nowhere for them to land and
+       the row is not offered at all. */
+    (wantsOnly()?'':
+      '<div class="set-row"><div><div class="set-lbl">Add cards from a list</div>'+
+      '<div class="set-hint">Paste set codes or card names - a decklist, a seller\'s '+
+      'post, a photo you typed out - and they are filed in one go.</div></div>'+
+      '<button class="btn btn-sm" id="set-paste">Paste a list</button></div>')+
+    /* ---- the key, where you go to look something up ----
+       This was pinned open at the bottom of the sidebar: four lines of
+       notation plus the rarity ladder, in the column you reach into while a
+       buyer is standing in front of you, for an app with one user who wrote
+       the notation himself. It is reference matter. It lives where you go
+       when you want to be told something. */
+    '<div class="set-row set-key"><div class="set-key-in">'+
+    '<div class="set-lbl">How to read the binder</div>'+
+    '<div class="legend">'+
+    '<div class="lg-row"><span class="lg-s lg-colour"></span><span><b>Colour</b> is rarity, and nothing else on the page is coloured.</span></div>'+
+    '<div class="lg-row"><span class="lg-s lg-fill"></span><span><b>Fill</b> is condition \u2014 plain, hatched, dense for A, B, C.</span></div>'+
+    '<div class="lg-row"><span class="lg-s lg-inv"></span><span><b>Inverted</b> is selected or active.</span></div>'+
+    '<div class="lg-row"><span class="lg-s lg-band"></span><span><b>The band</b> marks the row you are on.</span></div>'+
+    '</div><div class="lg-h">Rarities</div><div id="rkey-list"></div>'+
+    '</div></div>';
   /* Where the binder actually lives, and whether the browser has agreed to
      keep it. Worth showing: it is the difference between a collection that
      survives a low-disk moment and one that does not.                   */
@@ -6895,6 +7010,13 @@ function openSettings(){
   if(tr)tr.onclick=()=>{closeModal();openTransfer();};
   const pp=body.querySelector('#set-prices');
   if(pp)pp.onclick=()=>{closeModal();pricePanel();};
+  const ps=body.querySelector('#set-paste');
+  if(ps)ps.onclick=()=>{closeModal();openPaste();};
+  /* The ladder is built from RARITIES itself and is per region, so it is
+     drawn here rather than carried over from a panel that no longer
+     exists. The guard inside it keys on REGION, and this box is new, so it
+     always paints. */
+  if(body.querySelector('#rkey-list'))paintRarityKey();
   const lg2=body.querySelector('#set-legacy');
   if(lg2)lg2.onchange=e=>{
     const src=document.getElementById('legacy-sets');
@@ -6959,15 +7081,12 @@ function applyPiles(){
      shareable list is made of it, and the seller name and contact only
      exist so a buyer can reach you.                                     */
   const sell=pileOn('b-sell');
-  const dl=document.getElementById('open-deals'); if(dl)dl.hidden=!sell;
   const sl=document.getElementById('do-sale');    if(sl&&!sell)sl.hidden=true;
-  /* Both of these can only act on copies you hold: the trade calculator
-     prices your side from them, and Paste a list creates them. With only a
-     wishlist there are none, and nowhere for new ones to go.            */
-  const tr=document.getElementById('open-trade'); if(tr)tr.hidden=wantsOnly();
-  const pa=document.getElementById('open-paste'); if(pa)pa.hidden=wantsOnly();
-  const grp=document.getElementById('grp-table');
-  if(grp)grp.hidden=!sell&&wantsOnly();
+  /* Deals, the calculator and Paste a list used to be sidebar buttons that
+     had to be hidden one by one when the pile behind them was switched
+     off. routeOffered() does that job now for the three that are sections,
+     and openSettings() leaves the Paste row out when there is nowhere for
+     a pasted card to go. */
   /* Every bulk action moves a card from one pile to another, so with one
      pile there is nothing for a selection to do. */
   const sb=document.getElementById('t-select');
@@ -7001,29 +7120,21 @@ function pileCount(id){
   return n;
 }
 function applyRail(){
-  /* ---- fold the sidebar, where there is a sidebar to fold ----
-     Below 920px the rail is not a column beside the cards, it is a sheet
-     that slides up over them. Folding it there stripped the panels out of
-     the open Menu and dropped the sheet out of its fixed frame - so the
-     handle is not offered at this width, and the class is not applied even
-     if the saved preference says folded. The preference itself is left
-     alone: a desktop that was folded opens folded again.               */
-  const side=!RAIL_STACKED.matches;
-  const hidden=!!DB.railHidden&&side;
+  /* ---- there is no fold any more ----
+     The sidebar used to be filters, switches and four buttons under the
+     navigation, and a handle that cleared all of it out of the card grid's
+     light earned its keep. What is down there now is the sections, and a
+     control whose only job is to hide the way between them is a control
+     that should not exist.
+
+     A device that saved the folded state before this is unfolded once,
+     here, and forgets it - otherwise it opens to a 34px strip holding
+     nothing, with no handle left to bring the column back. */
   const shell=document.querySelector('.shell');
-  if(shell)shell.classList.toggle('no-rail',hidden);
-  const b=$('#rail-tog');
-  if(b){
-    b.hidden=!side;
-    b.innerHTML=hidden?'&raquo;':'&laquo;';
-    b.title=hidden?'Show the sidebar':'Hide the sidebar';
-    b.setAttribute('aria-label',b.title);
-    b.setAttribute('aria-expanded',String(!hidden));
-    /* The row exists to carry the handle and the owned switch. On a phone
-       the switch has moved up into the toolbar, so with the handle gone as
-       well the row is an empty box holding a gap open. */
-    const row=b.closest('.switch-row');
-    if(row)row.hidden=!side&&!row.querySelector('.switch');
+  if(shell)shell.classList.remove('no-rail');
+  if(DB&&DB.railHidden){
+    DB.railHidden=false;
+    try{savePrefs();}catch(e){}
   }
 }
 /* Measure the chosen option and hand its width and offset to the pill. Called
@@ -7065,24 +7176,13 @@ function watchFoil(){
   document.querySelectorAll(FOIL_SEL).forEach(el=>FOIL_IO.observe(el));
 }
 const slideAllTabs=()=>document.querySelectorAll('.tabs').forEach(slideTabs);
-/* The sidebar button is the only way in and out of the Deals board, so it has
-   to say which of the two it is about to do.                            */
-function paintDealsBtn(){
-  const b=$('#open-deals'); if(!b)return;
-  const inDeals=VIEW==='deals';
-  const open=dealsPending().length;
-  /* A count buried in the label as "Deals · 3" reads as part of the word.
-     A badge is a separate object, so a waiting deal is visible without
-     reading anything.                                                   */
-  b.innerHTML=inDeals?'Back to binder'
-    :('Deals'+(open?'<span class="badge" aria-label="'+open+' waiting">'+open+'</span>':''));
-  b.classList.toggle('btn-a',inDeals);
-  b.classList.toggle('has-badge',!inDeals&&open>0);
-  b.title=inDeals?'Leave the deals board'
-    :(open?open+' deal'+(open===1?'':'s')+' waiting on you':'Pending deals and sales history');
-}
+/* ---- the deals button was the only door, and now it is a section ----
+   It lived in the sidebar and had to say which of two things it was about
+   to do, because it was both the way in and the way out. Deals has its own
+   place in the menu and its own line in the sidebar, so the button is
+   gone - and with it the badge, which the menu tile says better: "3 open
+   · P4,200 reserved" on the card you are already looking at. */
 function paintBinders(){
-  paintDealsBtn();
   const on=VIEW==='wants'?'b-want':F.binder;
   document.querySelectorAll('#binder-tabs button').forEach(b=>b.classList.toggle('on',(b.dataset.b||'')===on));
   /* the view can change without the piles changing, so this is decided on
@@ -23700,20 +23800,10 @@ $('#t-clear').onclick=()=>{
   F.rar='';F.sort='price';DB.setSort='old';DB.coreSort='name';savePrefs();save();
   $('#t-rar').value='';page=0;renderBinder();
 };
-$('#i-binders').onclick=()=>{
-  const b=el('div');
-  const p='<p class="note" style="font-size:var(--fs-sm);line-height:1.7;margin-top:11px">';
-  b.innerHTML=
-    '<p class="note" style="font-size:var(--fs-sm);line-height:1.7">'+
-    '<b>1 &middot; Show owned</b><br>On, you see only the cards you have. '+
-    'Off, you page through the whole Asian-English pool and mark copies as you find them.</p>'+
-    p+'<b>2 &middot; Collection or Selling</b><br>Every copy sits in one or the other, never both. '+
-    '<b>Collection</b> is what you keep. <b>Selling</b> adds an asking price and a condition, '+
-    'and shows that price against what TCG Corner asks.</p>'+
-    p+'<b>3 &middot; Include pre-2018 sets</b><br>Brings in Asian-English printings from 2004 to 2017. '+
-    'Real cards, but long out of print and rarely stocked, so they stay hidden by default.</p>';
-  modal('The two binders',b);
-};
+/* The i beside the key explained three sidebar controls: Show owned, the
+   Collection/Selling strip and the pre-2018 switch. The strip is retired,
+   and the other two now sit next to the words that explain them - one on
+   the toolbar, one in Settings with its own hint. */
 $('#legacy-sets').onchange=e=>{
   DB.legacy=e.target.checked;save();refilterPool();page=0;renderBinder();
   toast(DB.legacy?'Showing sets back to 2004':'Hiding sets from before 2018');
@@ -23830,21 +23920,12 @@ if(window.ResizeObserver)new ResizeObserver(reflow).observe(document.documentEle
   if(mq.addEventListener)mq.addEventListener('change',reflow);
   else if(mq.addListener)mq.addListener(reflow);
 });
-$('#rail-tog').onclick=()=>{DB.railHidden=!DB.railHidden;savePrefs();save();applyRail();renderBinder();};
 $('#prev').onclick=()=>{if(page>0){page--;renderBinder('tl');bmFlip('back');}};
 $('#next').onclick=()=>{page++;renderBinder('tr');bmFlip('fwd');};
-$('#open-deals').onclick=()=>{
-  if(VIEW==='deals'){
-    document.querySelector('#view-tabs button[data-v="binder"]').click();
-  }else{
-    VIEW='deals';page=0;F.arch='';F.set='';
-    document.querySelectorAll('#view-tabs button').forEach(x=>x.classList.remove('on'));
-    slideAllTabs();renderBinder();
-  }
-};
-$('#open-trade').onclick=openTrade;
-$('#open-paste').onclick=openPaste;
-$('#open-settings').onclick=openSettings;
+/* Deals, the calculator, Settings and Paste a list were four buttons in the
+   sidebar. The first three are sections with addresses now and are reached
+   from the menu or the column of links; the fourth is housekeeping and sits
+   in Settings with the rest of it. */
 $('#bm-exit').onclick=exitBinderMode;
 /* Leaving fullscreen by any route - Esc, the browser's own chrome - has to
    put the furniture back, or the app is left with no header and no way out. */
