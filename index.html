@@ -571,9 +571,34 @@ body.compact .setcard{padding:var(--sp-2) var(--sp-3)}
 .set-key-in{min-width:0}
 .set-key .legend{margin-top:9px}
 .set-key .lg-h{margin-top:var(--sp-3)}
+/* ---- settings in pages ----
+   The strip sticks to the top of the panel so the way between pages is
+   where you left it however far down one of them you have scrolled. The
+   page itself does not slide in from a side: a horizontal slide implies
+   the pages are laid out in a row and that you can swipe between them,
+   which is a promise the strip does not keep. A short rise and a fade is
+   the same information without the lie. */
+.set-tabs{position:sticky;top:0;z-index:3;flex-wrap:wrap;margin:0 0 var(--sp-3)}
+/* Taller than the rail's tabs: this is the way between five pages of
+   settings and it is reached with a thumb, where those are a filter on a
+   grid reached with a cursor.
+
+   On a phone the five labels want 323px of a 305px strip, so they take an
+   equal fifth each instead. Wrapping was the alternative and it is worse:
+   "Key" alone on a second row reads as an afterthought rather than a
+   section, and 94px of chrome above a 16-row panel is the control
+   out-ranking the content. */
+.set-tabs button{padding:8px 12px}
+@media (max-width:480px){
+  .set-tabs button{flex:1 1 0;min-width:0;padding:8px 4px;text-align:center}
+}
+.set-tabs button[hidden]{display:none}
+.set-pane[hidden]{display:none}
+.set-pane.in{animation:set-pane .2s var(--ease)}
+@keyframes set-pane{from{opacity:0;transform:translate3d(0,6px,0)}}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);
   padding:var(--sp-3) 0;border-bottom:1px solid var(--line-soft)}
-.set-row:last-of-type{border-bottom:none}
+.set-pane>*:last-child{border-bottom:none}
 .set-lbl{font-size:var(--fs-md)}
 .set-hint{font-size:var(--fs-xs);color:var(--faint);margin-top:3px;max-width:34ch}
 .set-seg{flex:none}
@@ -1851,6 +1876,39 @@ body.selmode .filt-fab{display:none}
 :root[data-theme="dark"] .sp{box-shadow:0 24px 64px rgba(0,0,0,.6)}
 .sp[hidden]{display:none}
 html.sp-on{overflow:hidden}
+/* ---- a search that arrives, rather than one that is suddenly there ----
+   The panel was a hidden attribute being toggled: no entrance, no exit, and
+   a list that replaced itself on every keystroke with nothing to say which
+   part was new. It rises a little as it fades in - the translateX stays in
+   every keyframe, because the panel is centred with it and dropping it
+   from one frame throws the panel half a window to the right.
+
+   Leaving is faster than arriving, as leaving should be: you have already
+   decided, and the card you picked is opening behind it. */
+.sp-veil.sp-in{animation:spv-in .2s ease}
+.sp-veil.sp-out{animation:spv-in .13s ease reverse forwards}
+.sp.sp-in{animation:spp-in .26s var(--ease)}
+.sp.sp-out{animation:spp-out .13s ease forwards}
+@keyframes spv-in{from{opacity:0}}
+@keyframes spp-in{from{opacity:0;transform:translate(-50%,-12px) scale(.986)}}
+@keyframes spp-out{to{opacity:0;transform:translate(-50%,-6px) scale(.99)}}
+/* The stagger runs when answers appear, not on every letter: typing is a
+   continuous act and re-staggering forty rows per keystroke is a strobe,
+   not an animation. One pass when the list fills, nothing after. */
+.sp-body.fresh>*{animation:sp-row .26s var(--ease) backwards}
+.sp-body.fresh>*:nth-child(1){animation-delay:.01s}
+.sp-body.fresh>*:nth-child(2){animation-delay:.03s}
+.sp-body.fresh>*:nth-child(3){animation-delay:.05s}
+.sp-body.fresh>*:nth-child(4){animation-delay:.07s}
+.sp-body.fresh>*:nth-child(5){animation-delay:.09s}
+.sp-body.fresh>*:nth-child(6){animation-delay:.11s}
+.sp-body.fresh>*:nth-child(7){animation-delay:.13s}
+.sp-body.fresh>*:nth-child(n+8){animation-delay:.15s}
+@keyframes sp-row{from{opacity:0;transform:translate3d(0,7px,0)}}
+@media (prefers-reduced-motion:reduce){
+  .sp-veil.sp-in,.sp-veil.sp-out,.sp.sp-in,.sp.sp-out,
+  .sp-body.fresh>*{animation:none}
+}
 /* the query line carries no box of its own - the panel edge is the box */
 .sp-top{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-4) var(--sp-4) var(--sp-3);
   position:relative}
@@ -1908,7 +1966,7 @@ html.sp-on{overflow:hidden}
   --mc-pocket:rgba(60,60,67,.11);
   --mc-pocket-2:rgba(60,60,67,.055);
   --mc-ease:cubic-bezier(.23,1,.32,1);
-  max-width:1240px;margin:0 auto;padding:clamp(20px,5vh,56px) 0 60px}
+  max-width:1500px;margin:0 auto;padding:clamp(20px,5vh,56px) 0 60px}
 :root[data-theme="dark"] #sec-menu{
   --mc-card:#1C1C1E;
   --mc-ink:#F5F5F7;
@@ -1961,13 +2019,57 @@ html.sp-on{overflow:hidden}
 /* Sixteen cells are built; how many are shown is the stylesheet's call, so
    the binder tile always ends on a whole row: six across on a phone, two
    rows of six on a desk, two rows of eight once there is width for it.
-   That is what closes the gap the single row left under the figure. */
-.mt-art{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:auto;padding-top:16px}
-.mt-art i{aspect-ratio:.686;border-radius:5px;background:var(--mc-pocket) center/cover no-repeat;
-  transition:opacity .2s ease}
-.mt-art i.mt-empty{background:var(--mc-pocket-2)}
-.mt-art i:nth-child(n+7){display:none}
-.mt-rows{display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:14px;
+   That is what closes the gap the single row left under the figure.
+
+   ---- and the page turns, because a binder's pages turn ----
+   Cross-fading the pockets one by one said "these cells are changing". It
+   did not say "this is a binder". What is on screen is an open spread, so
+   the spine is down the middle and only the right-hand leaf moves: it
+   hinges on the centre, lifts a little toward you as it comes up, goes
+   past edge-on, and lands on the left showing its own back - which is the
+   next left-hand page. Underneath it the next right-hand page is already
+   lying there, so what you see is a book being read rather than a grid
+   being redrawn.
+
+   Two faces on one hinged element, backface-visibility retiring whichever
+   is turned away: one transform on one element, which is the cheap way to
+   do it. 1.25s, eased in on the lift and out on the landing so there is no
+   hitch at the vertical, because a page has weight and a page that snaps
+   reads as a glitch. */
+/* --wall-rows is the stylesheet telling the script how to size the wall:
+   a number on the springboard, where the tile is short and one row is the
+   whole budget, and "auto" in the hero, where it should take whatever
+   height the column beside it leaves. The breakpoint stays here rather
+   than being repeated in the script. */
+.mt-book{position:relative;margin-top:auto;padding-top:16px;perspective:1100px;
+  overflow:hidden;--wall-rows:1;--wall-cell:46}
+.mt-art{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;position:relative;width:100%}
+.mt-art i,.pg-face i{aspect-ratio:.686;border-radius:5px;
+  background:var(--mc-pocket) center/cover no-repeat}
+.mt-art i.mt-empty,.pg-face i.mt-empty{background:var(--mc-pocket-2)}
+/* the leaf: the right-hand page, hinged on the spine. Its box is measured
+   from the grid itself, so it lines up whatever the column count is. */
+.pg-leaf{position:absolute;z-index:2;pointer-events:none;
+  transform-style:preserve-3d;transform-origin:left center;
+  will-change:transform;animation:pg-turn 1.4s forwards}
+.pg-face{position:absolute;inset:0;display:grid;gap:7px;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden}
+.pg-back{transform:rotateY(180deg)}
+/* the shade a lifted page casts across itself, heaviest at the spine and
+   gone again by the time it lies flat */
+.pg-face::after{content:'';position:absolute;inset:0;pointer-events:none;
+  opacity:0;will-change:opacity;animation:pg-shade 1.4s forwards}
+.pg-front::after{background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(0,0,0,0) 76%)}
+.pg-back::after{background:linear-gradient(270deg,rgba(0,0,0,.4),rgba(0,0,0,0) 76%)}
+@keyframes pg-turn{
+  0%{transform:translateZ(0) rotateY(0deg);
+     animation-timing-function:cubic-bezier(.42,0,.72,.46)}
+  50%{transform:translateZ(18px) rotateY(-90deg);
+     animation-timing-function:cubic-bezier(.28,.54,.58,1)}
+  100%{transform:translateZ(0) rotateY(-180deg)}
+}
+@keyframes pg-shade{0%{opacity:0}48%{opacity:1}100%{opacity:0}}
+.mt-rows{display:none;flex-direction:column;gap:7px;margin-top:auto;padding-top:14px;
   transition:opacity .2s ease}
 .mt-rows i{display:flex;align-items:baseline;gap:10px;font-style:normal;
   border-top:.5px solid var(--mc-sep);padding-top:7px}
@@ -1980,19 +2082,50 @@ html.sp-on{overflow:hidden}
 .mt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:14px}
 .mt-chips i{font-style:normal;font-size:11.5px;color:var(--mc-ink-2);
   border:.5px solid var(--mc-sep);border-radius:999px;padding:3px 10px}
-.mt-scale{display:flex;align-items:flex-end;gap:8px;margin-top:auto;padding-top:14px;height:38px}
-.mt-scale u{text-decoration:none;flex:1;border-radius:4px;background:var(--mc-pocket);
-  height:16px;transition:height .55s var(--mc-ease)}
-.mt-scale.tip u:first-child{height:34px}
-.mt-scale.tip u:last-child{height:12px}
-/* The listing previews are a desktop affordance. On a phone they are 80px
-   of detail that pushes the last tile off the screen, and the stat line
-   above each already carries the count. The card art stays, because it is
-   the one preview worth its height at any size. This sits after the rules
-   it overrides: the first attempt was written above them and lost on
-   source order, which is a thing a same-specificity override always will. */
+/* ---- the trade tile draws the thing it is for ----
+   Two grey rectangles that grew and shrank is what a loading skeleton looks
+   like, and it was overflowing its own box besides. The tile's subtitle
+   already says "weigh both sides", so the preview is a balance: the beam
+   tips, the pans counter-rotate because a hanging pan stays level, and the
+   loaded side carries the taller stack. At rest it is level - which is the
+   honest state for a calculator nobody has put anything into yet. */
+.mt-scale{position:relative;margin-top:auto;padding-top:12px;height:50px;
+  --tsc-e:cubic-bezier(.34,1.26,.5,1)}
+.tsc-stand{position:absolute;left:50%;top:22px;width:1.5px;height:23px;margin-left:-.75px;
+  border-radius:1px;background:var(--mc-ink-2);opacity:.26}
+.tsc-stand::after{content:'';position:absolute;left:-10.25px;bottom:0;width:22px;height:1.5px;
+  border-radius:1px;background:inherit}
+/* the beam is a zero-height rail so the arms hang from its centreline; the
+   hairline is drawn by the pseudo-element, which keeps its alpha off the
+   arms that would otherwise inherit it */
+.tsc-beam{position:absolute;left:0;right:0;top:22px;margin:0 auto;height:0;
+  width:min(152px,calc(100% - 24px));
+  transform-origin:50% 50%;transition:transform .8s var(--tsc-e)}
+.tsc-beam::before{content:'';position:absolute;left:0;right:0;top:-.75px;height:1.5px;
+  border-radius:1px;background:var(--mc-ink-2);opacity:.42}
+.tsc-arm{position:absolute;top:0;width:24px;height:14px;margin-left:-12px;
+  transform-origin:50% 0;transition:transform .8s var(--tsc-e)}
+.tsc-arm.tsc-l{left:0}
+.tsc-arm.tsc-r{left:100%}
+.tsc-arm::before{content:'';position:absolute;left:50%;top:0;width:1px;height:11px;
+  margin-left:-.5px;background:var(--mc-ink-2);opacity:.28}
+.tsc-arm::after{content:'';position:absolute;left:0;right:0;top:11px;height:3px;
+  border-radius:2px;background:var(--mc-pocket)}
+.tsc-arm b{position:absolute;left:50%;bottom:3px;width:13px;margin-left:-6.5px;height:5px;
+  border-radius:2px;background:var(--mc-ink-2);opacity:.38;
+  transition:height .8s var(--tsc-e),opacity .8s ease}
+.mt-scale.tip-l .tsc-beam{transform:rotate(-5.5deg)}
+.mt-scale.tip-r .tsc-beam{transform:rotate(5.5deg)}
+.mt-scale.tip-l .tsc-arm{transform:rotate(5.5deg)}
+.mt-scale.tip-r .tsc-arm{transform:rotate(-5.5deg)}
+.mt-scale.tip-l .tsc-l b,.mt-scale.tip-r .tsc-r b{height:9px;opacity:.58}
+/* The listing previews are off unless there is room for them. On a phone
+   they are 80px of detail that pushes the last tile off the screen; in the
+   hero's right-hand column they are a quarter of the width and a fifth of
+   the height, where a card name cut to "Altergeist Me..." says less than
+   the count line above it already did. The card art stays, because it is
+   the one preview worth its height at any size. */
 @media (max-width:759px){
-  .mt-rows{display:none}
   /* ---- six tiles have to fit the same screen five did ----
      Splitting Buying out of Selling added a tile, and on a 375x812 phone the
      last one finished 10px under the fold - which on a springboard is the
@@ -2003,38 +2136,48 @@ html.sp-on{overflow:hidden}
 }
 
 @media (min-width:760px){
-  /* ---- four columns, because there is room for four ----
-     The three-column version left a third of a wide screen empty and still
-     had tiles with nothing in them. The binder takes a quarter of the grid
-     and fills it with its own cards; the shelf and the deals board take
-     rows they actually hold; settings is a strip rather than a block,
-     because it is the thing you open least. */
-  .menu-grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(132px,auto);gap:13px}
-  .mt{padding:18px 20px}
-  .mt-big{grid-column:span 2;grid-row:span 2}
+  /* ---- the binder is the hero ----
+     Four columns, of which the binder takes three and every row there is;
+     the five sections stand in a column down the right. Two earlier passes
+     tried to fill a wide screen by making six tiles bigger, and both ended
+     with a menu that stopped two thirds of the way down the window. This
+     one gives the space to the only tile that has something to put in it:
+     a wall of your own cards, as many rows as the height allows.
+
+     The right-hand column is a quarter of the width and a fifth of the
+     height. A label and the line that carries the number fit there; three
+     lines of listing do not, and the stat line above them was saying the
+     same thing anyway. They come back on a tall window, lower down. */
+  #sec-menu{display:flex;flex-direction:column;
+    min-height:min(calc(100vh - 70px),900px)}
+  .menu-grid{flex:1 1 auto;align-content:stretch;
+    grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+  .mt{padding:18px 20px;min-height:92px}
   .mt-big .mt-v{font-size:46px}
-  /* Three rows, not four. Binder holds the left half for two of them and
-     the two lists stack beside it; the row underneath carries the three
-     small ones. A fourth row for Settings alone would have put the menu
-     below the fold on a laptop to give a strip 132px it does not need.
-       r1: binder | selling
-       r2: binder | buying
-       r3: deals  | trade | settings */
-  .mt-selling,.mt-buying{grid-column:span 2}
-  .mt-deals,.mt-trade{grid-column:span 1}
-  [data-go="settings"]{grid-column:span 2;min-height:0;
-    flex-direction:row;align-items:center;gap:18px}
-  [data-go="settings"] .mt-chips{margin-top:0;padding-top:0;margin-left:auto;align-self:center}
-  .mt-art{grid-template-columns:repeat(6,1fr)}
-  .mt-art i:nth-child(n+7){display:block}
-  .mt-art i:nth-child(n+13){display:none}
+  .mt-big{grid-column:span 3}
+  .mt-selling,.mt-buying,.mt-deals,.mt-trade,
+  .menu-grid>[data-go="settings"]{grid-column:4}
+  /* How many rows the hero spans is how many tiles stand beside it, and
+     that is a question of how many piles are switched on. */
+  .menu-grid>.mt-big:first-child:nth-last-child(6){grid-row:span 5}
+  .menu-grid>.mt-big:first-child:nth-last-child(5){grid-row:span 4}
+  .menu-grid>.mt-big:first-child:nth-last-child(4){grid-row:span 3}
+  .menu-grid>.mt-big:first-child:nth-last-child(3){grid-row:span 2}
+  /* the hero's wall takes whatever the column beside it leaves */
+  .mt-big .mt-book{flex:1 1 auto;min-height:0;display:flex;align-items:flex-end;
+    --wall-rows:auto;--wall-cell:108}
+  /* a short block centred in a tall tile, rather than parked at the top
+     with the slack under it */
+  .mt:not(.mt-big){justify-content:center}
+  .mt:not(.mt-big) .mt-s{margin-top:2px;padding-top:0}
+  .mt-scale,.mt-chips{margin-top:12px;padding-top:0}
   .mt:hover{transform:translateY(-3px);box-shadow:var(--mc-sh-up)}
 }
-@media (min-width:1180px){
-  .menu-grid{grid-auto-rows:minmax(148px,auto)}
-  .mt-art{grid-template-columns:repeat(8,1fr)}
-  .mt-art i:nth-child(n+13){display:block}
-  .mt-art i:nth-child(n+17){display:none}
+/* A window tall enough to carry them gets the listings back: two lines of
+   what is actually on the shelf, under the count. */
+@media (min-width:760px) and (min-height:900px){
+  .mt-rows{display:flex;margin-top:12px;padding-top:0}
+  .mt-rows i:nth-child(n+3){display:none}
 }
 /* a thumb gets a press, a pointer gets a lift */
 .mt:active{transform:scale(.978);transition-duration:.09s}
@@ -2052,10 +2195,13 @@ html.sp-on{overflow:hidden}
 .mt-away{opacity:.18;transform:scale(.985)!important}
 
 @media (prefers-reduced-motion:reduce){
+  .set-pane.in{animation:none}
   .mt{transition:box-shadow .2s ease}
   .mt:hover,.mt:active,.mt-go,.mt-away{transform:none!important}
   .mt-away{opacity:1}
   .menu-grid.in .mt{animation:none}
+  .pg-leaf,.pg-face::after{animation:none}
+  .tsc-beam,.tsc-arm,.tsc-arm b{transition:none}
 }
 /* ---- the sidebar, which is now only the sidebar menu ----
    Everything else that stood in this column has gone to where it belongs:
@@ -5512,12 +5658,97 @@ function dealRows(cap){
 const rowsHTML=rows=>rows.length
   ? rows.map(r=>'<i><b>'+esc(r.n)+'</b><s>'+esc(r.v)+'</s></i>').join('')
   : '<i class="mt-none"><b>Nothing here yet</b></i>';
+/* ---- the spread, and the halves it is made of ----
+   Sixteen pockets are always built; the stylesheet decides how many of them
+   this width shows, and whatever that number is, half of it is a page.
+   Spread 0 is the binder as it stands, blanks and all, so an empty binder
+   still reads as a binder; every spread after it is the next run of cards
+   along, which is what a turn carries you to. */
+const cssUrl=s=>encodeURI(s).replace(/\(|\)/g,c=>c==='('?'%28':'%29');
+const artCell=src=>src
+  ? '<i data-src="'+esc(src)+'" style="background-image:url('+cssUrl(src)+')"></i>'
+  : '<i class="mt-empty" data-src=""></i>';
+/* left half from one spread, right half from another - which is what the
+   book shows while a leaf is in the air */
+const spreadSrc=(art,ls,rs,per,cols,i)=>{
+  const sp=(i%cols)>=cols/2?rs:ls;
+  return sp?art[(sp*per+i)%art.length]:art[i];
+};
+/* Written pocket by pocket rather than as innerHTML. The ones that are not
+   changing are not touched, and the ones that are never cost a rebuild of
+   the grid - which was happening twice per turn, once as the leaf lifted
+   and once as it landed, and both spikes landed inside the animation. */
+function fillCells(cells,art,ls,rs,per,cols){
+  for(let i=0;i<cells.length;i++){
+    const c=cells[i],src=spreadSrc(art,ls,rs,per,cols,i)||'';
+    if(c.dataset.src===src)continue;
+    c.dataset.src=src;
+    c.classList.toggle('mt-empty',!src);
+    c.style.backgroundImage=src?'url('+cssUrl(src)+')':'';
+  }
+}
+/* The next run of cards, fetched and decoded while the page is still lying
+   flat. Without it the first frames of a turn are waiting on the network
+   for art that has never been on screen, which is most of what "not smooth"
+   was. Warmed after each landing, so there is a whole rest between. */
+function warmSpread(art,sp,per){
+  for(let i=0;i<per;i++){
+    const u=art[(sp*per+i)%art.length];
+    if(!u)continue;
+    const im=new Image();
+    im.decoding='async';
+    im.src=u;
+  }
+}
+/* ---- how much binder fits ----
+   The wall is not a fixed sixteen pockets any more: the hero takes whatever
+   height the column beside it leaves, and that depends on the window. So
+   the columns come from the width, the rows from the height, and the cell
+   count from the two - capped, because a wall of card art is a wall of
+   requests and thirty-six is already a lot of binder. */
+let MENU_ART=[];
+function fitWall(){
+  const book=document.querySelector('.menu-grid .mt-big .mt-book');
+  const pg=book&&book.querySelector('.mt-art');
+  if(!pg)return;
+  const w=book.clientWidth;
+  if(!w)return;
+  const cs=getComputedStyle(book),G=7;
+  const want=cs.getPropertyValue('--wall-rows').trim();
+  const target=parseFloat(cs.getPropertyValue('--wall-cell'))||46;
+  let cols=Math.round((w+G)/(target+G));
+  if(cols%2)cols++;                       /* the spine needs two halves */
+  if(cols<4)cols=4;
+  const cw=(w-(cols-1)*G)/cols,ch=cw/.686;
+  let rows=want==='auto'
+    ? Math.floor((book.clientHeight-(parseFloat(cs.paddingTop)||0)+G)/(ch+G))
+    : (+want||1);
+  if(rows<1)rows=1;
+  while(cols*rows>40&&rows>1)rows--;
+  pg.style.gridTemplateColumns='repeat('+cols+',1fr)';
+  const n=cols*rows;
+  if(+pg.dataset.n===n)return;
+  pg.dataset.n=n;
+  book.dataset.sp=0;
+  const leaf=book.querySelector('.pg-leaf');
+  if(leaf)leaf.remove();
+  pg.innerHTML=Array.from({length:n},(_,i)=>artCell(MENU_ART[i])).join('');
+}
+function halfHTML(art,sp,per,cols,right){
+  const rows=per/cols,half=cols/2,out=[];
+  for(let r=0;r<rows;r++)
+    for(let c=right?half:0;c<(right?cols:half);c++){
+      const i=r*cols+c;
+      out.push(artCell(sp?art[(sp*per+i)%art.length]:art[i]));
+    }
+  return out.join('');
+}
 
 function menuPaint(){
   const g=document.getElementById('menu-grid');
   if(!g)return;
   stopAllPreviews();
-  const art=pileArt('b-main',40);
+  const art=pileArt('b-main',96);
   const shelf=shelfRows(12);
   const hunt=huntRows(12);
   const deals=dealRows(6);
@@ -5526,13 +5757,8 @@ function menuPaint(){
     const big=id==='binder';
     let prev='';
     if(big){
-      /* Sixteen cells, of which the stylesheet shows one row on a phone and
-         two on a desk. Real pockets where there are cards, blanks where
-         there are not, so an empty binder still reads as a binder. */
-      prev='<span class="mt-art" aria-hidden="true">'+
-        Array.from({length:16},(_,i)=>art[i]
-          ? '<i style="background-image:url('+encodeURI(art[i]).replace(/\(|\)/g,c=>c==='('?'%28':'%29')+')"></i>'
-          : '<i class="mt-empty"></i>').join('')+'</span>';
+      prev='<span class="mt-book" aria-hidden="true"><span class="mt-art" data-n="6">'+
+        Array.from({length:6},(_,i)=>artCell(art[i])).join('')+'</span></span>';
     }else if(id==='selling'||id==='buying'){
       /* the stat line above already says when there is nothing, so an empty
          list here would be the same sentence twice */
@@ -5541,7 +5767,9 @@ function menuPaint(){
     }else if(id==='deals'){
       prev=deals.length?'<span class="mt-rows" aria-hidden="true">'+rowsHTML(deals.slice(0,2))+'</span>':'';
     }else if(id==='trade'){
-      prev='<span class="mt-scale" aria-hidden="true"><u></u><u></u></span>';
+      prev='<span class="mt-scale" aria-hidden="true"><i class="tsc-stand"></i>'+
+        '<u class="tsc-beam"><s class="tsc-arm tsc-l"><b></b></s>'+
+        '<s class="tsc-arm tsc-r"><b></b></s></u></span>';
     }else if(id==='settings'){
       prev='<span class="mt-chips" aria-hidden="true">'+
         [regionsOn().map(r=>r.short).join(' + '),
@@ -5565,20 +5793,83 @@ function menuPaint(){
     b.onfocus=()=>startPreview(b,{art,shelf,hunt,deals});
     b.onblur=()=>stopPreview(b);
   });
+  /* The wall is sized against a grid that does not exist until this markup
+     is in the document - but it is in it now, and visible, so the first
+     call is the one that counts and the hero is full in the frame the menu
+     appears in. The second covers a width the media queries had not
+     settled on yet. Doing it on the frame alone was a trap: a tab that is
+     not being painted suspends rAF, and the hero would sit there showing
+     the springboard's six cards until something else moved. */
+  MENU_ART=art;
+  fitWall();
+  requestAnimationFrame(fitWall);
   const sub=document.getElementById('menu-sub');
   if(sub)sub.textContent=syncStatus();
   /* restart the stagger each time the menu is entered */
   g.classList.remove('in'); void g.offsetWidth; g.classList.add('in');
 }
 /* ---- the preview moves only under the pointer ----
-   A menu of five things all animating at once is a slot machine. Each tile
+   A menu of six things all animating at once is a slot machine. Each tile
    is still until you are on it, and then it shows you more of what it
-   holds: the binder deals the next cards into its pockets, the shelf and
-   the deals board scroll their next rows, the scales tip. One timer, on
-   one tile, cleared the moment you leave - and never started at all for
-   anyone who has asked for less motion. */
+   holds: the binder turns a page, the shelf and the want list and the
+   deals board scroll their next rows, the balance tips and settles. One
+   timer, on one tile, cleared the moment you leave - and never started at
+   all for anyone who has asked for less motion. */
+/* ---- turning one leaf of the spread ----
+   How many pockets this width shows, and how many columns they sit in, are
+   the stylesheet's answers rather than breakpoints repeated in here, so the
+   spine lands exactly on the gap and a turn carries exactly the run of
+   cards you can see. The leaf's box is measured off the grid for the same
+   reason. Which spread is open lives on the book, not in the tick counter,
+   so a turn that is skipped - because one is already in the air - cannot
+   walk the two out of step. */
+function turnLeaf(b,art){
+  const book=b.querySelector('.mt-book');
+  const pg=book&&book.querySelector('.mt-art');
+  if(!pg||book.querySelector('.pg-leaf'))return;
+  const cells=pg.children,per=cells.length;
+  const cols=getComputedStyle(pg).gridTemplateColumns.split(' ').filter(Boolean).length;
+  if(!per||!cols||cols%2||per%cols||art.length<=per)return;
+  const half=cols/2,rows=per/cols,spreads=Math.ceil(art.length/per);
+  const ls=(+book.dataset.sp||0)%spreads,rs=(ls+1)%spreads;
+  /* Sub-pixel, because offsetLeft and offsetHeight round to whole numbers
+     and half a pixel at the spine is a seam that shimmers for the length of
+     the turn. The spine is wherever the first pocket of the right-hand page
+     actually starts. */
+  const bb=book.getBoundingClientRect(),pb=pg.getBoundingClientRect();
+  const x=cells[half].getBoundingClientRect().left-bb.left;
+  const y=pb.top-bb.top,h=pb.height;
+  /* the next right-hand page is already lying there when the leaf lifts */
+  fillCells(cells,art,ls,rs,per,cols);
+  const gt='grid-template-columns:repeat('+half+',1fr);'+
+           'grid-template-rows:repeat('+rows+',1fr)';
+  const leaf=document.createElement('span');
+  leaf.className='pg-leaf';
+  leaf.style.cssText='left:'+x+'px;right:0;top:'+y+'px;height:'+h+'px';
+  leaf.innerHTML=
+    '<span class="pg-face pg-front" style="'+gt+'">'+halfHTML(art,ls,per,cols,1)+'</span>'+
+    '<span class="pg-face pg-back" style="'+gt+'">'+halfHTML(art,rs,per,cols,0)+'</span>';
+  book.appendChild(leaf);
+  let done=false;
+  const land=e=>{
+    if(done||(e&&e.animationName!=='pg-turn'))return;
+    done=true;
+    leaf.removeEventListener('animationend',land);
+    fillCells(cells,art,rs,rs,per,cols);
+    leaf.remove();
+    book.dataset.sp=rs;
+    warmSpread(art,(rs+1)%spreads,per);
+  };
+  leaf.addEventListener('animationend',land);
+  setTimeout(()=>land(),1700);                  /* if the tab was asleep */
+}
 const PREV_T=new Map();
-function stopPreview(b){ const t=PREV_T.get(b); if(t){clearInterval(t);PREV_T.delete(b);} }
+function stopPreview(b){
+  const t=PREV_T.get(b); if(t){clearInterval(t);PREV_T.delete(b);}
+  /* a scale left tipped reads as a verdict, so it settles when you leave */
+  const sc=b.querySelector('.mt-scale');
+  if(sc)sc.classList.remove('tip-l','tip-r');
+}
 function stopAllPreviews(){ PREV_T.forEach(t=>clearInterval(t)); PREV_T.clear(); }
 function startPreview(b,data){
   if(PREV_T.has(b))return;
@@ -5589,23 +5880,13 @@ function startPreview(b,data){
   const tick=()=>{
     step++;
     if(go==='binder'){
-      const cells=b.querySelectorAll('.mt-art i');
-      if(!data.art.length||data.art.length<=cells.length)return;
-      cells.forEach((cell,i)=>setTimeout(()=>{
-        cell.style.opacity='0';
-        setTimeout(()=>{
-          const src=data.art[(step*cells.length+i)%data.art.length];
-          cell.classList.remove('mt-empty');
-          cell.style.backgroundImage='url('+encodeURI(src).replace(/\(|\)/g,c=>c==='('?'%28':'%29')+')';
-          cell.style.opacity='1';
-        },170);
-      },i*34));
+      turnLeaf(b,data.art);
     }else if(go==='selling'||go==='buying'||go==='deals'){
       const src=go==='selling'?data.shelf:go==='buying'?data.hunt:data.deals;
       const show=go==='deals'?2:3;
       if(src.length<=show)return;
       const host=b.querySelector('.mt-rows');
-      if(!host)return;
+      if(!host||!host.offsetParent)return;   /* hidden under 900: nothing to rotate */
       host.style.opacity='0';
       setTimeout(()=>{
         const w=[];for(let i=0;i<show;i++)w.push(src[(step*show+i)%src.length]);
@@ -5613,11 +5894,24 @@ function startPreview(b,data){
         host.style.opacity='1';
       },170);
     }else if(go==='trade'){
-      b.querySelector('.mt-scale')?.classList.toggle('tip');
+      const sc=b.querySelector('.mt-scale');
+      if(!sc)return;
+      sc.classList.toggle('tip-l',step%2===1);
+      sc.classList.toggle('tip-r',step%2===0);
     }
   };
-  tick();
-  PREV_T.set(b,setInterval(tick,go==='trade'?1100:1500));
+  const ms=go==='trade'?1300:go==='binder'?3400:1500;
+  const start=()=>{tick();PREV_T.set(b,setInterval(tick,ms));};
+  if(go==='binder'){
+    /* The tile itself is still rising on its 450ms hover transition. Starting
+       the turn inside that was two motions at once on the same box, which is
+       most of what read as rough. It waits, and warms the next run of cards
+       while it does. */
+    const book=b.querySelector('.mt-book'),pg=book&&book.querySelector('.mt-art');
+    if(pg&&pg.children.length)warmSpread(data.art,1,pg.children.length);
+    const t=setTimeout(()=>{if(PREV_T.get(b)===t)start();},460);
+    PREV_T.set(b,t);
+  }else start();
 }
 /* ---- going somewhere should look like going somewhere ----
    The tile you chose steps forward and the rest fall back, so the change of
@@ -6769,33 +7063,96 @@ function openSetup(){
   };
   paint();
 }
+/* ---- Settings is five short pages, not one long one ----
+   Sixteen rows in a single column meant the thing you came for was usually
+   below the fold behind five things you did not. They are grouped by what
+   you came to do: how it looks, what is in the binder, the two fields a
+   buyer sees, what this device holds, and the key. The group you were last
+   in is where it opens, because settings is a place you come back to.
+
+   A tab onto nothing is worse than no tab, so a page whose every row is
+   hidden - Selling, with the shelf switched off - loses its tab too. */
+let SET_TAB='look';
+const SET_TABS=[['look','Look'],['binder','Binder'],['selling','Selling'],
+                ['device','Device'],['key','Key']];
+function tabifySettings(box){
+  const panes={};
+  SET_TABS.forEach(([id])=>{
+    const p=el('div','set-pane');
+    p.dataset.pane=id;p.hidden=true;
+    panes[id]=p;
+  });
+  Array.prototype.slice.call(box.children).forEach(r=>{
+    (panes[r.dataset.tab]||panes.device).appendChild(r);
+  });
+  const nav=el('div','tabs set-tabs');
+  nav.id='set-nav';
+  nav.setAttribute('role','tablist');
+  nav.innerHTML=SET_TABS.map(([id,label])=>
+    '<button type="button" data-t="'+esc(id)+'">'+esc(label)+'</button>').join('');
+  box.innerHTML='';
+  box.appendChild(nav);
+  SET_TABS.forEach(([id])=>box.appendChild(panes[id]));
+}
+function showSetTab(host,id){
+  const nav=host.querySelector('#set-nav');
+  if(!nav)return;
+  const btn=nav.querySelector('[data-t="'+id+'"]');
+  if(!btn||btn.hidden)return;
+  SET_TAB=id;
+  nav.querySelectorAll('button').forEach(b=>{
+    const on=b===btn;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-selected',String(on));
+  });
+  host.querySelectorAll('.set-pane').forEach(p=>{
+    const on=p.dataset.pane===id;
+    p.hidden=!on;
+    if(on&&!REDUCED){p.classList.remove('in');void p.offsetWidth;p.classList.add('in');}
+  });
+  slideTabs(nav);
+}
+function syncSetTabs(host){
+  const nav=host.querySelector('#set-nav');
+  if(!nav)return;
+  let first='';
+  nav.querySelectorAll('button').forEach(b=>{
+    const p=host.querySelector('.set-pane[data-pane="'+b.dataset.t+'"]');
+    const live=!!p&&Array.prototype.some.call(p.children,r=>!r.hidden);
+    b.hidden=!live;
+    if(live&&!first)first=b.dataset.t;
+  });
+  const cur=nav.querySelector('[data-t="'+SET_TAB+'"]');
+  showSetTab(host,(cur&&!cur.hidden)?SET_TAB:first);
+  requestAnimationFrame(()=>slideTabs(nav));
+}
 function openSettings(){
   const box=el('div');
-  const seg=(id,label,opts,cur,hint)=>
-    '<div class="set-row"><div><div class="set-lbl">'+esc(label)+'</div>'+
+  const seg=(id,label,opts,cur,hint,tab)=>
+    '<div class="set-row" data-tab="'+esc(tab||'device')+'"><div><div class="set-lbl">'+esc(label)+'</div>'+
     (hint?'<div class="set-hint">'+esc(hint)+'</div>':'')+'</div>'+
     '<div class="tabs set-seg" id="'+id+'">'+
     opts.map(([v,n])=>'<button data-v="'+esc(v)+'"'+(v===cur?' class="on"':'')+'>'+esc(n)+'</button>').join('')+
     '</div></div>';
   box.innerHTML=
     seg('set-theme','Theme',THEMES,DB.theme==='dark'?'dark':'light',
-        'Rarity colours stay the same in both.')+
+        'Rarity colours stay the same in both.','look')+
     seg('set-density','Card size',[['cosy','Comfortable'],['compact','Compact']],
         DB.density==='compact'?'compact':'cosy',
-        'Compact fits one more column at every width.')+
+        'Compact fits one more column at every width.','look')+
     /* Facing pages needs 760px and a phone does not have it, so the control
        is not shown there rather than shown and silently ignored. A setting
        that cannot take effect is a setting you can only get wrong. */
     (isPhone()?'':
       seg('set-spread','Facing pages',[['off','Off'],['on','On']],DB.spread?'on':'off',
-          'Draws the sheet as two leaves with a spine. Needs a window at least 760px wide.'))+
+          'Draws the sheet as two leaves with a spine. Needs a window at least 760px wide.','look'))+
     /* ---- what this binder is for ----
        Three switches rather than an Only Collection / Only Selling / Only
        Wishlist menu, because the three are not exclusive: most people keep
        and hunt, some also sell. Switch two off and you have the "only" the
        menu would have offered, and you can also have the pair the menu had
        no room for. It sits directly above the two fields it governs.   */
-    '<div class="set-row"><div><div class="set-lbl">What this binder is for</div>'+
+    '<div class="set-row" data-tab="binder"><div><div class="set-lbl">What this binder is for</div>'+
     '<div class="set-hint">Switch off what you do not do and it leaves the app — tabs, '+
     'buttons, boards and all. Nothing is deleted: cards filed under a pile you hide '+
     'stay where they are and come back with it.</div></div>'+
@@ -6807,7 +7164,7 @@ function openSettings(){
     '</div></div>'+
     /* Moved out of the sidebar, where a switch you set once a year was
        holding 44px above the buttons you reach for mid-deal. */
-    '<div class="set-row" id="set-legacy-row"'+(ocgOn()?' hidden':'')+'>'+
+    '<div class="set-row" data-tab="binder" id="set-legacy-row"'+(ocgOn()?' hidden':'')+'>'+
     '<div><div class="set-lbl">Include pre-2018 sets</div>'+
     '<div class="set-hint">The Sets board lists Asian-English sets from 2018 on. '+
     'Switch this on to see the older ones too.</div></div>'+
@@ -6818,7 +7175,7 @@ function openSettings(){
     /* The same question the setup asks, in the same shape as the piles above
        it, because it does the same kind of thing: it takes a whole half of
        the app away. */
-    '<div class="set-row"><div><div class="set-lbl">Which printings you collect</div>'+
+    '<div class="set-row" data-tab="binder"><div><div class="set-lbl">Which printings you collect</div>'+
     '<div class="set-hint">Switch one off and it leaves the app, AE / JP switch included. '+
     'The other binder stays on the device and comes back with it.</div></div>'+
     '<div class="pile-switches" id="set-regions">'+REGIONS.map(r=>
@@ -6826,13 +7183,13 @@ function openSettings(){
       (regionOn(r.id)?' checked':'')+'><span class="track"></span>'+
       '<span class="lbl">'+esc(r.name)+'<span class="pile-n">'+esc(r.short)+'</span></span></label>').join('')+
     '</div></div>'+
-    '<div class="set-row set-sell"><div><div class="set-lbl">Your name on shared binders</div>'+
+    '<div class="set-row set-sell" data-tab="selling"><div><div class="set-lbl">Your name on shared binders</div>'+
     '<div class="set-hint">Shown to anyone you send a binder to, with a way to reach you.</div></div>'+
     '<input class="inp set-in" id="set-name" placeholder="Your name"></div>'+
-    '<div class="set-row set-sell"><div><div class="set-lbl">How buyers reach you</div>'+
+    '<div class="set-row set-sell" data-tab="selling"><div><div class="set-lbl">How buyers reach you</div>'+
     '<div class="set-hint">Messenger, Discord or a mobile number.</div></div>'+
     '<input class="inp set-in" id="set-contact" placeholder="e.g. m.me/yourname"></div>'+
-    '<div class="set-foot">'+
+    '<div class="set-foot" data-tab="look">'+
     '<button class="btn btn-sm" id="set-binder">View as a binder</button>'+
     '<span class="set-hint" id="set-binder-note"></span></div>'+
     /* Moving a binder to another device is a once-a-year job, and it was
@@ -6841,11 +7198,11 @@ function openSettings(){
        times as often as the other. It sits with the housekeeping now. */
     /* Where Price options went when it left the Sync sheet. It is the only
        way to type your own rate or bring a .json in, so it keeps a door. */
-    '<div class="set-row"><div><div class="set-lbl">Prices and the rate</div>'+
+    '<div class="set-row" data-tab="device"><div><div class="set-lbl">Prices and the rate</div>'+
     '<div class="set-hint">Type your own pesos-per-dollar, choose the currency the '+
     'shop list is in, or bring a price file in.</div></div>'+
     '<button class="btn btn-sm" id="set-prices">Price options</button></div>'+
-    '<div class="set-row"><div><div class="set-lbl">Move to another device</div>'+
+    '<div class="set-row" data-tab="device"><div><div class="set-lbl">Move to another device</div>'+
     '<div class="set-hint">Sends the whole binder across, or brings one in. '+
     'Nothing leaves the two devices.</div></div>'+
     '<button class="btn btn-sm" id="set-transfer">Transfer</button></div>'+
@@ -6853,7 +7210,7 @@ function openSettings(){
        copies, so with only a wishlist there is nowhere for them to land and
        the row is not offered at all. */
     (wantsOnly()?'':
-      '<div class="set-row"><div><div class="set-lbl">Add cards from a list</div>'+
+      '<div class="set-row" data-tab="binder"><div><div class="set-lbl">Add cards from a list</div>'+
       '<div class="set-hint">Paste set codes or card names - a decklist, a seller\'s '+
       'post, a photo you typed out - and they are filed in one go.</div></div>'+
       '<button class="btn btn-sm" id="set-paste">Paste a list</button></div>')+
@@ -6863,7 +7220,7 @@ function openSettings(){
        buyer is standing in front of you, for an app with one user who wrote
        the notation himself. It is reference matter. It lives where you go
        when you want to be told something. */
-    '<div class="set-row set-key"><div class="set-key-in">'+
+    '<div class="set-row set-key" data-tab="key"><div class="set-key-in">'+
     '<div class="set-lbl">How to read the binder</div>'+
     '<div class="legend">'+
     '<div class="lg-row"><span class="lg-s lg-colour"></span><span><b>Colour</b> is rarity, and nothing else on the page is coloured.</span></div>'+
@@ -6876,6 +7233,7 @@ function openSettings(){
      keep it. Worth showing: it is the difference between a collection that
      survives a low-disk moment and one that does not.                   */
   const store=el('div','set-row');
+  store.dataset.tab='device';
   store.innerHTML='<div><div class="set-lbl">Saved on this device</div>'+
     '<div class="set-hint" id="set-store">checking…</div></div>'+
     '<button class="btn btn-sm" id="set-keep">Keep offline</button>';
@@ -6884,6 +7242,7 @@ function openSettings(){
      signal, but it also means a new version arrives one open late. On a
      phone there is no obvious way to force it, so there is one here.   */
   const upd=el('div','set-row');
+  upd.dataset.tab='device';
   upd.innerHTML='<div><div class="set-lbl">App version</div>'+
     '<div class="set-hint">Throws away the saved copy and fetches the newest one. '+
     'Your binder, wishlist and deals are not touched.</div></div>'+
@@ -6893,12 +7252,18 @@ function openSettings(){
      reason for each one beside it - which is worth being able to get back to
      rather than only ever seeing once. */
   const again=el('div','set-row');
+  again.dataset.tab='device';
   again.innerHTML='<div><div class="set-lbl">Run the setup again</div>'+
     '<div class="set-hint">The four questions from the first run: what you do with '+
     'cards, which printings, and how it looks. Nothing is reset by opening it.</div></div>'+
     '<button class="btn btn-sm" id="set-wiz">Open setup</button>';
   box.appendChild(again);
+  tabifySettings(box);
   const body=modal('Settings',box);
+  body.querySelector('#set-nav').onclick=e=>{
+    const t=e.target.closest('button[data-t]');
+    if(t)showSetTab(body,t.dataset.t);
+  };
   const wz=body.querySelector('#set-wiz');
   if(wz)wz.onclick=()=>{closeModal();openSetup();};
   /* The count is the whole reason this is safe to touch: "48 cards" under a
@@ -6914,6 +7279,7 @@ function openSettings(){
                      :(on?'nothing here yet':'off');
     });
     body.querySelectorAll('.set-sell').forEach(r=>{r.hidden=!pileOn('b-sell');});
+    syncSetTabs(body);
   };
   paintPileCounts();
   body.querySelectorAll('#set-piles input[data-p]').forEach(cb=>{
@@ -23587,10 +23953,33 @@ function openSheet(on){
    they filtered; the two that earn their place - type and rarity - moved in
    here beside the query, and the rest are gone rather than hidden.      */
 let SP_ROWS=[];
+let SP_OUT=null,SP_FRESH=true,SP_HAD=false;
+function spMotion(p,v,want){
+  clearTimeout(SP_OUT);
+  [p,v].forEach(n=>n.classList.remove('sp-in','sp-out'));
+  if(REDUCED)return want?undefined:0;
+  void p.offsetWidth;
+  [p,v].forEach(n=>n.classList.add(want?'sp-in':'sp-out'));
+  return want?undefined:140;
+}
 function spOpen(on){
   const p=$('#sp'),v=$('#sp-veil');if(!p)return;
   const want=on===undefined?p.hidden:!!on;
-  p.hidden=!want;v.hidden=!want;
+  /* Hiding is deferred by exactly the length of the leaving animation, and
+     a reopen inside that window cancels it rather than racing it. */
+  if(!want&&!p.hidden){
+    const ms=spMotion(p,v,false);
+    if(ms){
+      SP_OUT=setTimeout(()=>{
+        p.hidden=true;v.hidden=true;
+        p.classList.remove('sp-out');v.classList.remove('sp-out');
+      },ms);
+    }else{p.hidden=true;v.hidden=true;}
+  }else if(want){
+    p.hidden=false;v.hidden=false;
+    SP_FRESH=true;SP_HAD=false;
+    spMotion(p,v,true);
+  }
   document.documentElement.classList.toggle('sp-on',want);
   /* Closing used to leave focus sitting in the header box, which is the
      control that opens the panel - so the next stray focus event reopened
@@ -23680,6 +24069,14 @@ function spResults(q){
     (a.c.name||'').length-(b.c.name||'').length);
   return {cards:scored.slice(0,40).map(x=>x.c),sets:sets.slice(0,8)};
 }
+/* Fresh means "this list is arriving", which is true when the panel has
+   just opened and when answers replace an empty state - and false for the
+   next letter you type, because that is the same list getting shorter. */
+function spFresh(body,had){
+  const fresh=(SP_FRESH||!SP_HAD)&&!REDUCED;
+  SP_FRESH=false;SP_HAD=had;
+  body.className='sp-body'+(fresh?' fresh':'');
+}
 function spRender(){
   const body=$('#sp-body');if(!body)return;
   const q=$('#sp-q').value;
@@ -23693,6 +24090,7 @@ function spRender(){
         RECENT.map(r=>
           `<button type="button" class="sp-row sp-recent" data-q="${esc(r)}"><span class="sp-code">↺</span><span class="sp-nm">${esc(r)}</span></button>`).join('')
       : '<p class="sp-empty">Type a card name, a word from its text, or a set code like DOOD.</p>';
+    spFresh(body,false);
     const rc=body.querySelector('#sp-rec-clear');
     if(rc)rc.onclick=e=>{
       e.stopPropagation();
@@ -23703,7 +24101,8 @@ function spRender(){
   }
   const {cards,sets}=spResults(q);
   if(!cards.length&&!sets.length){
-    body.innerHTML=`<p class="sp-empty">Nothing matches “${esc(q.trim())}”.</p>`;return;
+    body.innerHTML=`<p class="sp-empty">Nothing matches “${esc(q.trim())}”.</p>`;
+    spFresh(body,false);return;
   }
   let html='';
   if(sets.length){
@@ -23726,7 +24125,9 @@ function spRender(){
         </button>`;
       }).join('');
   }
-  body.innerHTML=html;bindSp();
+  body.innerHTML=html;
+  spFresh(body,true);
+  bindSp();
 }
 function bindSp(){
   $('#sp-body').querySelectorAll('.sp-row').forEach(b=>{
@@ -23909,7 +24310,9 @@ function placePiles(){
    A plain resize listener misses some cases (mobile chrome collapsing, split
    screen, devtools emulation), so a ResizeObserver watches the root as well. */
 let rzT;
-function reflow(){clearTimeout(rzT);rzT=setTimeout(()=>{placePiles();applyRail();slideAllTabs();if(autoLayout(true))renderBinder();},140);}
+function reflow(){clearTimeout(rzT);rzT=setTimeout(()=>{placePiles();applyRail();slideAllTabs();
+  if(ROUTE==='menu')fitWall();
+  if(autoLayout(true))renderBinder();},140);}
 addEventListener('resize',reflow);
 addEventListener('orientationchange',reflow);
 if(window.ResizeObserver)new ResizeObserver(reflow).observe(document.documentElement);
