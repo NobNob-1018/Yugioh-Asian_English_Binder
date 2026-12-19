@@ -1900,24 +1900,73 @@ html.sp-on{overflow:hidden}
    a hairline box that inverts when you are on it; the sidebar item is the
    same idea at one line tall. Nothing is coloured, because colour is
    rarity and this is navigation. */
-#sec-menu{max-width:720px;margin:0 auto;padding:var(--sp-5) 0 var(--sp-6)}
-.menu-head{margin:0 0 var(--sp-5)}
-.menu-head h2{font-family:var(--display);font-size:var(--fs-2xl);font-weight:800;
-  letter-spacing:.01em;margin:0 0 6px}
-.menu-head .hint{margin:0}
-.menu-grid{display:grid;gap:10px}
-.menu-card{display:grid;gap:3px;text-align:left;width:100%;
-  padding:16px 18px;min-height:76px;
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
-  cursor:pointer;transition:border-color var(--fast) var(--ease),
-    background var(--fast) var(--ease),transform var(--fast) var(--ease)}
-.menu-card:hover{border-color:var(--text);background:var(--surface-2)}
-.menu-card:active{transform:translateY(1px)}
-.menu-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.mc-t{font-size:var(--fs-md);font-weight:600;color:var(--text)}
-.mc-d{font-size:var(--fs-xs);color:var(--muted);line-height:1.5}
-.mc-n{font-family:var(--mono);font-size:var(--fs-3xs);letter-spacing:.06em;
-  text-transform:uppercase;color:var(--faint);margin-top:3px}
+/* ---- the menu is a room of its own ----
+   No sidebar: a console's front page is the whole screen, and a column of
+   navigation beside a page that is only navigation is the thing this was
+   built to stop. The rail comes back the moment you are inside a section.
+
+   The look follows Spendly, which is the same hand: an off-white ground,
+   white cards at an 18px radius, a half-pixel hairline rather than a full
+   one, and a wide shadow at low opacity instead of a border doing the
+   lifting. Type is the system face the app already loads - on these
+   devices that is SF - set tight and dark, with the negative tracking a
+   large Apple title carries and the supporting line two steps down in
+   weight and colour rather than in size alone.
+
+   What does NOT come across from Spendly is its blue. Colour in this app
+   means rarity and nothing else, which is product truth rather than
+   taste, so the menu stays monochrome and earns its hierarchy from
+   weight, space and elevation. */
+:root[data-route="menu"] .shell{grid-template-columns:minmax(0,1fr)}
+:root[data-route="menu"] #rail{display:none}
+#sec-menu{
+  --mc-card:#FFFFFF;
+  --mc-ink:#1D1D1F;
+  --mc-ink-2:#6E6E73;
+  --mc-sep:rgba(60,60,67,.13);
+  --mc-sh:0 1px 2px rgba(0,0,0,.04),0 10px 28px rgba(0,0,0,.06);
+  --mc-sh-up:0 2px 6px rgba(0,0,0,.06),0 18px 44px rgba(0,0,0,.10);
+  --mc-ease:cubic-bezier(.23,1,.32,1);
+  max-width:600px;margin:0 auto;padding:clamp(24px,7vh,72px) 0 64px}
+:root[data-theme="dark"] #sec-menu{
+  --mc-card:#1C1C1E;
+  --mc-ink:#F5F5F7;
+  --mc-ink-2:#9E9EA5;
+  --mc-sep:rgba(84,84,88,.55);
+  --mc-sh:0 1px 2px rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.35);
+  --mc-sh-up:0 2px 6px rgba(0,0,0,.55),0 18px 44px rgba(0,0,0,.45)}
+.menu-head{margin:0 0 28px}
+.menu-head h2{font-family:var(--display);font-size:clamp(30px,4.4vw,40px);
+  font-weight:700;letter-spacing:-.022em;line-height:1.08;
+  color:var(--mc-ink);margin:0 0 7px}
+.menu-head .hint{margin:0;font-size:var(--fs-sm);color:var(--mc-ink-2);letter-spacing:0}
+.menu-grid{display:grid;gap:12px}
+.menu-card{display:grid;grid-template-columns:1fr auto;align-items:center;
+  column-gap:16px;row-gap:3px;text-align:left;width:100%;
+  padding:17px 20px;min-height:72px;
+  background:var(--mc-card);border:.5px solid var(--mc-sep);border-radius:18px;
+  box-shadow:var(--mc-sh);cursor:pointer;
+  transition:transform .42s var(--mc-ease),box-shadow .42s var(--mc-ease)}
+.menu-card>.mc-chev{grid-row:1/4;grid-column:2;color:var(--mc-ink-2);
+  display:flex;align-items:center;transition:transform .42s var(--mc-ease)}
+.menu-card:hover{transform:translateY(-2px);box-shadow:var(--mc-sh-up)}
+.menu-card:hover .mc-chev{transform:translateX(2px);color:var(--mc-ink)}
+.menu-card:active{transform:translateY(0);transition-duration:.08s}
+.menu-card:focus-visible{outline:2px solid var(--mc-ink);outline-offset:3px}
+.mc-t{grid-column:1;font-size:17px;font-weight:600;letter-spacing:-.012em;color:var(--mc-ink)}
+.mc-d{grid-column:1;font-size:14px;line-height:1.42;color:var(--mc-ink-2);letter-spacing:-.004em}
+/* No opacity on this one. Knocking it back to .78 to sit it below the line
+   above took it to 3.26:1 on white and 4.39:1 on the dark card, and every
+   piece of text here has to clear 4.5:1. It is already a step down in size
+   and weight; that is the separation, and it costs no contrast. */
+.mc-n{grid-column:1;font-size:12px;font-weight:500;color:var(--mc-ink-2);
+  margin-top:2px;letter-spacing:0}
+.mc-n:empty{display:none}
+@media (prefers-reduced-motion:reduce){
+  .menu-card,.menu-card .mc-chev{transition:box-shadow .2s ease}
+  .menu-card:hover{transform:none}
+  .menu-card:hover .mc-chev{transform:none}
+}
 /* the sidebar menu */
 .conav{display:flex;flex-direction:column;gap:2px;margin-bottom:var(--sp-4)}
 .co-item{text-align:left;padding:8px 10px;min-height:38px;
@@ -5240,6 +5289,11 @@ function menuPaint(){
       '<span class="mc-t">'+esc(label)+'</span>'+
       '<span class="mc-d">'+esc(blurb)+'</span>'+
       '<span class="mc-n">'+esc(routeNote(id))+'</span>'+
+      /* the one thing a row like this always has, and the only reason it
+         reads as somewhere to go rather than a box of text */
+      '<span class="mc-chev" aria-hidden="true"><svg width="9" height="15" viewBox="0 0 9 15" fill="none">'+
+        '<path d="M1.5 1.5 7 7.5l-5.5 6" stroke="currentColor" stroke-width="1.9" '+
+        'stroke-linecap="round" stroke-linejoin="round"/></svg></span>'+
     '</button>').join('');
   g.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goRoute(b.dataset.go));
   const sub=document.getElementById('menu-sub');
