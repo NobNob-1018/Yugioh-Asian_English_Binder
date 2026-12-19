@@ -1929,7 +1929,7 @@ html.sp-on{overflow:hidden}
   --mc-pocket:rgba(60,60,67,.11);
   --mc-pocket-2:rgba(60,60,67,.055);
   --mc-ease:cubic-bezier(.23,1,.32,1);
-  max-width:860px;margin:0 auto;padding:clamp(20px,5vh,56px) 0 60px}
+  max-width:1240px;margin:0 auto;padding:clamp(20px,5vh,56px) 0 60px}
 :root[data-theme="dark"] #sec-menu{
   --mc-card:#1C1C1E;
   --mc-ink:#F5F5F7;
@@ -1967,23 +1967,74 @@ html.sp-on{overflow:hidden}
    sitting on the floor. With both at the top the tile is a label with a
    hole under it, which is what the first pass looked like. */
 .mt:not(.mt-big) .mt-s{margin-top:auto;padding-top:10px}
-.mt-sheet{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:auto;padding-top:14px}
-.mt-sheet i{aspect-ratio:.72;border-radius:3px;background:var(--mc-pocket)}
-.mt-sheet i:nth-child(n+7){background:var(--mc-pocket-2)}
-/* One row of pockets on a phone. Two put the last tile 30px below the fold,
-   and a springboard whose bottom row you have to scroll for is not one. */
-@media (max-width:759px){ .mt-sheet i:nth-child(n+7){display:none} }
 /* binder first and biggest; settings fills the last row */
 .mt-big{grid-column:span 2}
 [data-go="settings"]{grid-column:span 2}
 
+/* ---- the previews ---- */
+.mt-top{display:flex;flex-direction:column}
+/* Sixteen cells are built; how many are shown is the stylesheet's call, so
+   the binder tile always ends on a whole row: six across on a phone, two
+   rows of six on a desk, two rows of eight once there is width for it.
+   That is what closes the gap the single row left under the figure. */
+.mt-art{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:auto;padding-top:16px}
+.mt-art i{aspect-ratio:.686;border-radius:5px;background:var(--mc-pocket) center/cover no-repeat;
+  transition:opacity .2s ease}
+.mt-art i.mt-empty{background:var(--mc-pocket-2)}
+.mt-art i:nth-child(n+7){display:none}
+.mt-rows{display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:14px;
+  transition:opacity .2s ease}
+.mt-rows i{display:flex;align-items:baseline;gap:10px;font-style:normal;
+  border-top:.5px solid var(--mc-sep);padding-top:7px}
+.mt-rows i:first-child{border-top:0;padding-top:0}
+.mt-rows b{font-weight:500;font-size:12.5px;color:var(--mc-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+.mt-rows s{text-decoration:none;font-size:12px;color:var(--mc-ink-2);
+  font-variant-numeric:tabular-nums;flex:0 0 auto}
+.mt-rows .mt-none b{color:var(--mc-ink-2);font-weight:400}
+.mt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:14px}
+.mt-chips i{font-style:normal;font-size:11.5px;color:var(--mc-ink-2);
+  border:.5px solid var(--mc-sep);border-radius:999px;padding:3px 10px}
+.mt-scale{display:flex;align-items:flex-end;gap:8px;margin-top:auto;padding-top:14px;height:38px}
+.mt-scale u{text-decoration:none;flex:1;border-radius:4px;background:var(--mc-pocket);
+  height:16px;transition:height .55s var(--mc-ease)}
+.mt-scale.tip u:first-child{height:34px}
+.mt-scale.tip u:last-child{height:12px}
+/* The listing previews are a desktop affordance. On a phone they are 80px
+   of detail that pushes the last tile off the screen, and the stat line
+   above each already carries the count. The card art stays, because it is
+   the one preview worth its height at any size. This sits after the rules
+   it overrides: the first attempt was written above them and lost on
+   source order, which is a thing a same-specificity override always will. */
+@media (max-width:759px){ .mt-rows{display:none} }
+
 @media (min-width:760px){
-  .menu-grid{grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(118px,auto);gap:12px}
-  .mt{padding:17px 19px}
+  /* ---- four columns, because there is room for four ----
+     The three-column version left a third of a wide screen empty and still
+     had tiles with nothing in them. The binder takes a quarter of the grid
+     and fills it with its own cards; the shelf and the deals board take
+     rows they actually hold; settings is a strip rather than a block,
+     because it is the thing you open least. */
+  .menu-grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(132px,auto);gap:13px}
+  .mt{padding:18px 20px}
   .mt-big{grid-column:span 2;grid-row:span 2}
-  .mt-big .mt-v{font-size:42px}
-  [data-go="settings"]{grid-column:span 2}
+  .mt-big .mt-v{font-size:46px}
+  .mt-market{grid-column:span 2}
+  .mt-deals{grid-column:span 1}
+  .mt-trade{grid-column:span 1}
+  [data-go="settings"]{grid-column:span 4;min-height:0}
+  [data-go="settings"] .mt-chips{margin-top:0;padding-top:0;margin-left:auto;align-self:center}
+  [data-go="settings"]{flex-direction:row;align-items:center;gap:18px}
+  .mt-art{grid-template-columns:repeat(6,1fr)}
+  .mt-art i:nth-child(n+7){display:block}
+  .mt-art i:nth-child(n+13){display:none}
   .mt:hover{transform:translateY(-3px);box-shadow:var(--mc-sh-up)}
+}
+@media (min-width:1180px){
+  .menu-grid{grid-auto-rows:minmax(148px,auto)}
+  .mt-art{grid-template-columns:repeat(8,1fr)}
+  .mt-art i:nth-child(n+13){display:block}
+  .mt-art i:nth-child(n+17){display:none}
 }
 /* a thumb gets a press, a pointer gets a lift */
 .mt:active{transform:scale(.978);transition-duration:.09s}
@@ -5354,27 +5405,157 @@ function tileFacts(id){
   }catch(e){}
   return out;
 }
+/* ---- what is actually inside, shown on the outside ----
+   The tiles were boxes of text sitting in a lot of air. These read the
+   collection for something to show: the binder's own card art, the rows
+   actually on the shelf, the deals actually open. It is the same data the
+   section behind the tile would draw, which is what makes it a preview
+   rather than an illustration - and it is why the space is worth taking.
+   Capped, because a menu must not cost a scan of a large collection. */
+function pileArt(b,cap){
+  const out=[];
+  try{
+    const ids=Object.keys(DB.own);
+    for(let i=0;i<ids.length&&out.length<cap;i++){
+      const own=DB.own[ids[i]]; if(!own)continue;
+      if(!(own.copies||[]).some(c=>(c.b||'b-main')===b))continue;
+      const c=cardById(ids[i]);
+      if(c&&c.img)out.push(c.img);
+    }
+  }catch(e){}
+  return out;
+}
+function shelfRows(cap){
+  const out=[];
+  try{
+    const ids=Object.keys(DB.own);
+    for(let i=0;i<ids.length&&out.length<cap;i++){
+      const c=cardById(ids[i]); if(!c)continue;
+      (DB.own[ids[i]].copies||[]).forEach(cp=>{
+        if(cp.b!=='b-sell'||out.length>=cap)return;
+        out.push({n:cardName(c),v:peso(copyValue(cp,c))});
+      });
+    }
+  }catch(e){}
+  return out;
+}
+function dealRows(cap){
+  const out=[];
+  try{
+    (DB.deals2||[]).filter(d=>!d.closed).slice(0,cap).forEach(d=>
+      out.push({n:d.who||d.code||'Deal',v:peso(dealValue(d))}));
+    if(!out.length)(DB.deals2||[]).filter(d=>d.closed).slice(-cap).reverse().forEach(d=>
+      out.push({n:(d.who||d.code||'Deal'),v:'closed'}));
+  }catch(e){}
+  return out;
+}
+const rowsHTML=rows=>rows.length
+  ? rows.map(r=>'<i><b>'+esc(r.n)+'</b><s>'+esc(r.v)+'</s></i>').join('')
+  : '<i class="mt-none"><b>Nothing here yet</b></i>';
+
 function menuPaint(){
   const g=document.getElementById('menu-grid');
   if(!g)return;
+  stopAllPreviews();
+  const art=pileArt('b-main',40);
+  const shelf=shelfRows(12);
+  const deals=dealRows(6);
   g.innerHTML=ROUTES.filter(r=>routeOffered(r[0])).map(([id,label])=>{
     const f=tileFacts(id);
     const big=id==='binder';
-    return '<button type="button" class="mt'+(big?' mt-big':'')+'" data-go="'+esc(id)+'">'+
-      (big&&f.cap?'<span class="mt-k">'+esc(f.cap)+'</span>':'')+
-      (big&&f.big?'<span class="mt-v">'+esc(f.big)+'</span>':'')+
-      '<span class="mt-l">'+esc(label)+'</span>'+
-      '<span class="mt-s">'+esc(f.line)+'</span>'+
-      /* Twelve pockets, the shape of the thing this app is. Decoration, so
-         it is hidden from anything that reads the page aloud. */
-      (big?'<span class="mt-sheet" aria-hidden="true">'+Array(12).fill('<i></i>').join('')+'</span>':'')+
+    let prev='';
+    if(big){
+      /* Sixteen cells, of which the stylesheet shows one row on a phone and
+         two on a desk. Real pockets where there are cards, blanks where
+         there are not, so an empty binder still reads as a binder. */
+      prev='<span class="mt-art" aria-hidden="true">'+
+        Array.from({length:16},(_,i)=>art[i]
+          ? '<i style="background-image:url('+encodeURI(art[i]).replace(/\(|\)/g,c=>c==='('?'%28':'%29')+')"></i>'
+          : '<i class="mt-empty"></i>').join('')+'</span>';
+    }else if(id==='market'){
+      /* the stat line above already says when there is nothing, so an empty
+         list here would be the same sentence twice */
+      prev=shelf.length?'<span class="mt-rows" aria-hidden="true">'+rowsHTML(shelf.slice(0,3))+'</span>':'';
+    }else if(id==='deals'){
+      prev=deals.length?'<span class="mt-rows" aria-hidden="true">'+rowsHTML(deals.slice(0,2))+'</span>':'';
+    }else if(id==='trade'){
+      prev='<span class="mt-scale" aria-hidden="true"><u></u><u></u></span>';
+    }else if(id==='settings'){
+      prev='<span class="mt-chips" aria-hidden="true">'+
+        [regionsOn().map(r=>r.short).join(' + '),
+         (DB.theme==='dark'?'Dark':'Light'),
+         PILES.filter(p=>pileOn(p.id)).length+' piles'].map(t=>'<i>'+esc(t)+'</i>').join('')+'</span>';
+    }
+    return '<button type="button" class="mt mt-'+esc(id)+(big?' mt-big':'')+'" data-go="'+esc(id)+'">'+
+      '<span class="mt-top">'+
+        (big&&f.cap?'<span class="mt-k">'+esc(f.cap)+'</span>':'')+
+        (big&&f.big?'<span class="mt-v">'+esc(f.big)+'</span>':'')+
+        '<span class="mt-l">'+esc(label)+'</span>'+
+        '<span class="mt-s">'+esc(f.line)+'</span>'+
+      '</span>'+prev+
     '</button>';
   }).join('');
-  g.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>pickTile(b));
+  g.querySelectorAll('[data-go]').forEach(b=>{
+    b.onclick=()=>pickTile(b);
+    /* the preview only moves while you are looking at it */
+    b.onmouseenter=()=>startPreview(b,{art,shelf,deals});
+    b.onmouseleave=()=>stopPreview(b);
+    b.onfocus=()=>startPreview(b,{art,shelf,deals});
+    b.onblur=()=>stopPreview(b);
+  });
   const sub=document.getElementById('menu-sub');
   if(sub)sub.textContent=syncStatus();
   /* restart the stagger each time the menu is entered */
   g.classList.remove('in'); void g.offsetWidth; g.classList.add('in');
+}
+/* ---- the preview moves only under the pointer ----
+   A menu of five things all animating at once is a slot machine. Each tile
+   is still until you are on it, and then it shows you more of what it
+   holds: the binder deals the next cards into its pockets, the shelf and
+   the deals board scroll their next rows, the scales tip. One timer, on
+   one tile, cleared the moment you leave - and never started at all for
+   anyone who has asked for less motion. */
+const PREV_T=new Map();
+function stopPreview(b){ const t=PREV_T.get(b); if(t){clearInterval(t);PREV_T.delete(b);} }
+function stopAllPreviews(){ PREV_T.forEach(t=>clearInterval(t)); PREV_T.clear(); }
+function startPreview(b,data){
+  if(PREV_T.has(b))return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const go=b.dataset.go;
+  if(go==='settings')return;
+  let step=0;
+  const tick=()=>{
+    step++;
+    if(go==='binder'){
+      const cells=b.querySelectorAll('.mt-art i');
+      if(!data.art.length||data.art.length<=cells.length)return;
+      cells.forEach((cell,i)=>setTimeout(()=>{
+        cell.style.opacity='0';
+        setTimeout(()=>{
+          const src=data.art[(step*cells.length+i)%data.art.length];
+          cell.classList.remove('mt-empty');
+          cell.style.backgroundImage='url('+encodeURI(src).replace(/\(|\)/g,c=>c==='('?'%28':'%29')+')';
+          cell.style.opacity='1';
+        },170);
+      },i*34));
+    }else if(go==='market'||go==='deals'){
+      const src=go==='market'?data.shelf:data.deals;
+      const show=go==='market'?3:2;
+      if(src.length<=show)return;
+      const host=b.querySelector('.mt-rows');
+      if(!host)return;
+      host.style.opacity='0';
+      setTimeout(()=>{
+        const w=[];for(let i=0;i<show;i++)w.push(src[(step*show+i)%src.length]);
+        host.innerHTML=rowsHTML(w);
+        host.style.opacity='1';
+      },170);
+    }else if(go==='trade'){
+      b.querySelector('.mt-scale')?.classList.toggle('tip');
+    }
+  };
+  tick();
+  PREV_T.set(b,setInterval(tick,go==='trade'?1100:1500));
 }
 /* ---- going somewhere should look like going somewhere ----
    The tile you chose steps forward and the rest fall back, so the change of
@@ -5440,6 +5621,16 @@ function showSection(){
   if(fab)fab.hidden=menu;
   if(flt)flt.hidden=!grid;
   document.documentElement.setAttribute('data-route',ROUTE);
+  /* ---- arriving somewhere should be visible ----
+     Every section change used to be a swap with no moment to it, so going
+     from Deals to Settings looked the same as the page not having moved.
+     Whichever one is now on screen lifts the few pixels the rest of this
+     app already uses when a view changes - the same .vfade the binder's own
+     page turns use, and already silenced under reduced motion. */
+  const shown=menu?document.getElementById('sec-menu')
+             :pane?document.getElementById('sec-pane')
+                  :document.querySelector('.binder');
+  if(shown){shown.classList.remove('vfade');void shown.offsetWidth;shown.classList.add('vfade');}
 }
 function goRoute(id,fromUrl){
   if(!routeOk(id))id='menu';
