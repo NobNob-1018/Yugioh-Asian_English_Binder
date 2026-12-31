@@ -2,7 +2,7 @@
 #
 # Prices go stale because refreshing them meant running Perl on one particular
 # machine. This does it without that machine. It will not commit anything that
-# fails Tools/verify-harvest.pl, because the app's first rule is that no price
+# fails tools/verify-harvest.pl, because the app's first rule is that no price
 # beats a wrong price, and a half-failed harvest is the quiet way that rule
 # gets broken - a smaller but perfectly well-formed file lands in the binder
 # and nothing looks wrong until a number is quoted at a table.
@@ -47,13 +47,16 @@ jobs:
 
       # Perl and curl are already on ubuntu-latest; JSON::PP ships with core
       # Perl. Nothing to install, which is one less thing to break.
+      # Perl bakes the prices into the engine; Node builds the page that
+      # ships from it. Both are already on ubuntu-latest.
       - name: Check the toolchain
         run: |
           perl -v | head -2
           perl -MJSON::PP -e 'print "JSON::PP ", JSON::PP->VERSION, "\n"'
+          node -v
 
       - name: Record what is baked now
-        run: perl Tools/verify-harvest.pl --baked
+        run: perl tools/verify-harvest.pl --baked
 
       # Either shop may rate-limit us - Players Club answers 429 once it has
       # had enough, and a harvester that hits that writes no file at all
@@ -62,41 +65,47 @@ jobs:
       - name: Harvest Asian-English
         if: ${{ github.event.inputs.region != 'jp' }}
         run: |
-          perl Tools/ae-prices-tcgcorner.pl \
+          perl tools/ae-prices-tcgcorner.pl \
             || echo "::warning::TCG Corner harvest failed - its baked block will be left as it is"
-          perl Tools/pc-prices-playersclub.pl \
+          perl tools/pc-prices-playersclub.pl \
             || echo "::warning::Players Club harvest failed - its baked block will be left as it is"
           test -f tcgc-prices.json -o -f pc-prices.json \
             || { echo "::error::both harvests failed"; exit 1; }
 
-      # The gate. Runs before anything is written to index.html, so a bad
+      # The gate. Runs before anything is written to the engine, so a bad
       # harvest stops here rather than being discovered in the diff. --partial
       # allows the one-shop case above; the shop that did answer is still
       # checked in full, including that no set of its has vanished.
       - name: Verify the harvest
         if: ${{ github.event.inputs.region != 'jp' }}
-        run: perl Tools/verify-harvest.pl --partial
+        run: perl tools/verify-harvest.pl --partial
 
       - name: Bake Asian-English
         if: ${{ github.event.inputs.region != 'jp' }}
-        run: perl Tools/ae-bake.pl
+        run: perl tools/ae-bake.pl
+
+      # index.html is generated. The bake writes the engine; without this the
+      # new prices would sit in src/binder.html and never reach a visitor.
+      - name: Rebuild index.html
+        if: ${{ github.event.inputs.region != 'jp' }}
+        run: node src/build.js
 
       # Belt and braces: the same floors, now against what was actually
       # written. A bake that succeeds on good input can still write a bad
       # file if a marker moved.
       - name: Verify the result
-        run: perl Tools/verify-harvest.pl --baked
+        run: perl tools/verify-harvest.pl --baked
 
       - name: Commit if anything changed
         run: |
-          if git diff --quiet -- index.html; then
+          if git diff --quiet -- src/binder.html; then
             echo "prices unchanged - nothing to commit"
             exit 0
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          STAMP=$(grep -o "const BAKED_STAMP='[^']*'" index.html | head -1 | cut -d"'" -f2)
-          git add index.html
+          STAMP=$(grep -o "const BAKED_STAMP='[^']*'" src/binder.html | head -1 | cut -d"'" -f2)
+          git add src/binder.html index.html
           git commit -m "Prices refreshed ${STAMP}" \
                      -m "Harvested and verified by .github/workflows/prices.yml."
           git push
@@ -107,11 +116,11 @@ jobs:
       - name: Say what broke
         if: failure()
         run: |
-          echo "::error::Price refresh failed - index.html was NOT changed."
+          echo "::error::Price refresh failed - nothing was committed."
           echo "Most likely a shop changed its page shape. Run the harvest by hand:"
-          echo "  perl Tools/ae-prices-tcgcorner.pl"
-          echo "  perl Tools/pc-prices-playersclub.pl"
-          echo "  perl Tools/verify-harvest.pl"
+          echo "  perl tools/ae-prices-tcgcorner.pl"
+          echo "  perl tools/pc-prices-playersclub.pl"
+          echo "  perl tools/verify-harvest.pl"
 
   # OCG-JP is deliberately not on the schedule. Its four scripts scrape
   # Yugipedia and Yuyu-tei as HTML rather than reading a JSON endpoint, which
@@ -130,42 +139,45 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Record what is baked now
-        run: perl Tools/verify-harvest.pl --baked
+        run: perl tools/verify-harvest.pl --baked
 
       # In order: the set list feeds the price walk and the catalogue walk,
       # and the bake needs all three.
       - name: Harvest OCG-JP
         run: |
-          perl Tools/jp-sets.pl
-          perl Tools/jp-prices-yuyutei.pl
-          perl Tools/jp-catalogue-yugipedia.pl
+          perl tools/jp-sets.pl
+          perl tools/jp-prices-yuyutei.pl
+          perl tools/jp-catalogue-yugipedia.pl
 
       # jp-bake.pl stops at /tmp/jp_blocks.json and always has - the four
-      # blocks were pasted into index.html by hand. Without jp-write.pl this
+      # blocks were pasted in by hand. Without jp-write.pl this
       # job would harvest all four scripts and then change nothing at all.
       - name: Bake OCG-JP
-        run: perl Tools/jp-bake.pl
+        run: perl tools/jp-bake.pl
 
       # Says what it would change and writes nothing, so the log carries the
       # numbers even when the write is refused.
       - name: Check the blocks
-        run: perl Tools/jp-write.pl --dry-run
+        run: perl tools/jp-write.pl --dry-run
 
-      - name: Write OCG-JP into index.html
-        run: perl Tools/jp-write.pl
+      - name: Write OCG-JP into the engine
+        run: perl tools/jp-write.pl
+
+      - name: Rebuild index.html
+        run: node src/build.js
 
       - name: Verify the result
-        run: perl Tools/verify-harvest.pl --baked
+        run: perl tools/verify-harvest.pl --baked
 
       - name: Commit if anything changed
         run: |
-          if git diff --quiet -- index.html; then
+          if git diff --quiet -- src/binder.html; then
             echo "OCG-JP unchanged - nothing to commit"
             exit 0
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add src/binder.html index.html
           git commit -m "OCG-JP refreshed" \
                      -m "Harvested and verified by .github/workflows/prices.yml."
           git push
@@ -173,6 +185,6 @@ jobs:
       - name: Say what broke
         if: failure()
         run: |
-          echo "::error::OCG-JP refresh failed - index.html was NOT changed."
+          echo "::error::OCG-JP refresh failed - nothing was committed."
           echo "These are HTML scrapes, so a page layout change is the usual cause."
-          echo "Tools/README.md section 11 covers the four scripts and their order."
+          echo "TECHNICAL.md section 11 covers the four scripts and their order."

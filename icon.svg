@@ -1,14 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="96" fill="#0f1115"/>
-  <!-- three cards fanned, which is what a binder page looks like at a glance -->
-  <g transform="translate(256 268)">
-    <rect x="-150" y="-140" width="150" height="212" rx="14" fill="#2b3346"
-          transform="rotate(-14 -75 -34)"/>
-    <rect x="0" y="-140" width="150" height="212" rx="14" fill="#2b3346"
-          transform="rotate(14 75 -34)"/>
-    <rect x="-75" y="-156" width="150" height="212" rx="14" fill="#c9a227"/>
-    <rect x="-59" y="-140" width="118" height="118" rx="8" fill="#0f1115" opacity=".55"/>
-    <rect x="-59" y="-8" width="118" height="12" rx="6" fill="#0f1115" opacity=".35"/>
-    <rect x="-59" y="14" width="86" height="12" rx="6" fill="#0f1115" opacity=".35"/>
+  <!-- The DuelBinder mark: the same hex the wordmark carries, on the onyx
+       void. A maskable icon is cropped to a circle by Android, so nothing
+       that matters sits outside the middle 80%. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#A855F7"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="#070910"/>
+  <g fill="none" stroke="url(#g)" stroke-width="26" stroke-linejoin="round"
+     transform="translate(256 256) scale(9.4) translate(-12 -12)">
+    <path d="M12 2l8.5 5v10L12 22 3.5 17V7z"/>
+    <path d="M12 7.5l4.5 2.6v5.2L12 18l-4.5-2.7v-5.2z"/>
   </g>
 </svg>

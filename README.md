@@ -1,8 +1,8 @@
-# Yugioh Asian-English Binder
+# DuelBinder
 
 A collection tracker for **OCG Asian-English** and **OCG-JP** Yu-Gi-Oh cards.
-One HTML file, no build step, no server, no account. Installable to a phone
-and works with no signal.
+One HTML file, no server, no account. Installable to a phone and works with no
+signal.
 
 **Live:** https://nobnob-1018.github.io/Yugioh-Asian_English_Binder/
 
@@ -67,7 +67,17 @@ and the dashboard says how current each one is.
 
 ## Running it
 
-Open `index.html`. That is the whole thing.
+Open `index.html`. That is the whole thing — one file, no server, no account.
+
+`index.html` is **generated**. To change the app, edit `src/binder.html` (the
+engine and the baked card data) or `src/skin/` (the look and the shell), then:
+
+```bash
+node src/build.js
+```
+
+The harvest scripts in `tools/` write `src/binder.html` for the same reason:
+anything written straight into `index.html` is thrown away by the next build.
 
 For local work a plain static server avoids `file://` quirks — some hosts
 reject requests carrying a `null` origin, so price syncing behaves better over
@@ -77,8 +87,40 @@ http:
 python -m http.server 8787
 ```
 
+The service worker keys its cache on the path and ignores the query string, so
+`?v=…` will not bust it.
+
 Note the service worker serves the shell from cache, so an edit needs **two
 reloads** to appear, or clear the caches.
+
+## Where things are
+
+Four folders. The shipped app sits at the root because GitHub Pages serves
+from there — moving it would take the live site, and every installed copy,
+down with it.
+
+```
+index.html              the shipped app - GENERATED, never edit
+sw.js                   offline caching
+manifest.webmanifest    installability
+icon.svg                the app mark
+
+src/                    what you edit          -> src/README.md
+tools/                  harvest scripts        -> tools/README.md
+data/                   what they read & write -> data/README.md
+archive/                local rollback copies  -> archive/README.md
+```
+
+Each folder carries its own one-page index. The five documents at the root are
+each pinned there by something that looks for them:
+
+| File | Is |
+| --- | --- |
+| `README.md` | this - GitHub's front page |
+| `TECHNICAL.md` | the substantive log: 22 sections on price sources, both regions, storage, deals, the wishlist and the service worker |
+| `CLAUDE.md` | what an agent needs to know before editing |
+| `PRODUCT.md` | what the app is for, and for whom |
+| `DESIGN.md` | the design system and the direction contract |
 
 ## What is baked in
 
@@ -94,17 +136,17 @@ reloads** to appear, or clear the caches.
 | `AE_DATES` | real AE release dates from Yugipedia |
 | `AE_EXTRA` | art and text for cards the card database does not carry |
 
-`Tools/README.md` is the substantive technical log — 22 sections covering the
+`TECHNICAL.md` is the substantive technical log — 22 sections covering the
 price sources, both regions, storage, deals, the wishlist and the service
 worker. It documents how each table was gathered and how to rebuild it.
 
 ## Rebuilding the prices
 
 ```bash
-perl Tools/ae-prices-tcgcorner.pl
-perl Tools/pc-prices-playersclub.pl
-perl Tools/verify-harvest.pl
-perl Tools/ae-bake.pl
+perl tools/ae-prices-tcgcorner.pl
+perl tools/pc-prices-playersclub.pl
+perl tools/verify-harvest.pl
+perl tools/ae-bake.pl
 ```
 
 `verify-harvest.pl` refuses a harvest that looks wrong — row-count floors, a

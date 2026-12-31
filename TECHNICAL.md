@@ -7,18 +7,18 @@ the binder's price matching against it. No dependencies.
 
 **Easiest — no install.** Open <https://tcg-corner.com> in Chrome, press F12,
 open the **Console** tab, paste the whole of `get-prices-from-browser.js` and
-press Enter. It pages through their catalogue and downloads `tcgc-prices.json`.
+press Enter. It pages through their catalogue and downloads `data/tcgc-prices.json`.
 Running it on their own tab means nothing can block it.
 
 **Or from a terminal**, needing nothing beyond Perl and curl:
 
 ```bash
-perl Tools/ae-prices-tcgcorner.pl
+perl tools/ae-prices-tcgcorner.pl
 ```
 
 This replaced `fetch-tcgc-prices.js`, which needed Node and so could never run
 on this machine while the OCG-JP scripts beside it could. It writes the same
-file, plus `Tools/played-stock.json` for the graded copies.
+file, plus `data/played-stock.json` for the graded copies.
 
 **It reads every collection the shop publishes, not one shelf.** Both
 harvesters used to read a single collection each, and both were wrong about
@@ -68,10 +68,10 @@ rule to Asian-English until the harvest started recording it.
 ### The second shop
 
 ```bash
-perl Tools/pc-prices-playersclub.pl
+perl tools/pc-prices-playersclub.pl
 ```
 
-Writes `pc-prices.json` from Players Club HK, in the same shape minus the
+Writes `data/pc-prices.json` from Players Club HK, in the same shape minus the
 condition column: `[code, rarity, price, name, available]`. Section 9 has
 described this endpoint since the shop was added, but the harvester itself was
 never written and its rows were produced by hand — which is why the
@@ -106,9 +106,9 @@ Prices → **Import .json**.
 **Or bake it, the way OCG-JP always could:**
 
 ```bash
-perl Tools/ae-prices-tcgcorner.pl     # -> tcgc-prices.json
-perl Tools/pc-prices-playersclub.pl   # -> pc-prices.json
-perl Tools/ae-bake.pl                 # -> rewrites index.html
+perl tools/ae-prices-tcgcorner.pl     # -> data/tcgc-prices.json
+perl tools/pc-prices-playersclub.pl   # -> data/pc-prices.json
+perl tools/ae-bake.pl                 # -> rewrites src/binder.html
 ```
 
 `ae-bake.pl` writes both shops between their existing markers —
@@ -138,9 +138,9 @@ paste its `rows` over the `BAKED_PRICES` array between the markers.
 ### Refusing a bad harvest
 
 ```bash
-perl Tools/verify-harvest.pl            # the JSON the harvests wrote
-perl Tools/verify-harvest.pl --baked    # what is already in index.html
-perl Tools/verify-harvest.pl --partial  # one shop answered, the other did not
+perl tools/verify-harvest.pl            # the JSON the harvests wrote
+perl tools/verify-harvest.pl --baked    # what is already in src/binder.html
+perl tools/verify-harvest.pl --partial  # one shop answered, the other did not
 ```
 
 Exits non-zero on failure, so nothing downstream runs. It checks five things:
@@ -176,7 +176,7 @@ quoted at a table — or until a set you own is simply not there.
 `.github/workflows/prices.yml` does the Asian-English harvest weekly (Sunday
 19:00 UTC, so Monday morning in Manila) and can be run by hand from the
 Actions tab. It verifies before baking *and* after, and only commits when
-`index.html` actually changed. A failure changes nothing and says so — stale
+`src/binder.html` actually changed. A failure changes nothing and says so — stale
 prices you know about beat stale prices you do not.
 
 Nothing to install: Perl, curl and JSON::PP are all on `ubuntu-latest`.
@@ -235,13 +235,82 @@ Two notes. Yugipedia refuses cross-origin requests, so this cannot be fetched
 from the app itself; it has to be baked. And send a normal browser User-Agent —
 the default one is blocked.
 
-### This one has no harvester, and it shows
+### Half of this now has a harvester
 
-Everything above is a procedure, not a script. `Tools/` has
-`jp-catalogue-yugipedia.pl` for the OCG-JP side and **nothing for this one**,
-so `AE_CAT` is a snapshot someone took by hand: `AE_STAMP_SRC` still reads
-`yugipedia 2026-08-19`. The weekly workflow refreshes prices and never touches
-it.
+`tools/ae-lookup.pl --refresh` runs the procedure above and writes
+`data/ae-catalogue.json` — **76 sets, 6,890 printings**, against the 71 sets
+and 6,569 printings baked into `AE_CAT`. The 146 OCG-AE set-list pages include
+bonus packs and reprint listings that share a prefix with their main set, so
+rarities are merged across pages the way the JP harvester does it (353 repeat
+listings on the last run) and the main set wins the set name over its bonus
+pack.
+
+What it closes is **rarity**, and five sets.
+
+Rarity is the larger of the two. The encoding described above is out of date:
+there is no `AE_RARS` in `src/binder.html` at all, and `AE_CAT` is not
+`[setCode,[[num,nameIdx,rarIdx],…]]` — it is `["SOI",[1535,1536,…]]`, a flat
+list of name indices where **position implies the card number** and no rarity
+is carried. So the baked catalogue can say that `SOI-AE006` is Cyber Barrier
+Dragon, and cannot say it was printed Super Rare and Ultimate Rare. For a
+vintage card that is most of what you need to know, since the two sell for
+very different money. The harvest keeps the rarity list per printing.
+
+The five sets are the ones released since the `2026-08-19` snapshot:
+
+| | set | printings |
+|---|---|---|
+| `CR13` | Creation Pack 13 | 141 |
+| `TT02` | Tactical-Try Deck: Exosister | 64 |
+| `24OT` | Yu-Gi-Oh! Open Tournament Singapore 2024 prize card | 1 |
+| `25OT` | Yu-Gi-Oh! Open Tournament Hong Kong 2025 prize card | 1 |
+| `DA01` | Duel Arrival Box -Heroes Edition- | 1 |
+
+`CR13` is the same set section 9 caught the price harvester missing. It was
+absent from both halves.
+
+Vintage is **not** the gap. `AST`, `CRV`, `EEN`, `EOJ`, `FET`, `IOC`, `RDS`,
+`SOD`, `SOI` and `TLM` are all in the baked snapshot already, with full card
+lists. Grepping `src/binder.html` for a code like `SOI-AE006` finds nothing and
+suggests otherwise, but that is the positional encoding — no full code is ever
+stored as a literal.
+
+**It still does not bake.** `AE_CAT` remains the hand-taken snapshot
+(`AE_STAMP_SRC` reads `yugipedia 2026-08-19`) and the weekly workflow still
+never touches it. Writing `src/binder.html` means regenerating `AE_NAMES`, and
+`JP_NAMES_EXTRA` is appended to `AE_NAMES` at load, so every index baked into
+the OCG-JP catalogue depends on `AE_NAMES` keeping its present length and
+order — regenerating it in place silently repoints the whole JP side at the
+wrong cards. New names have to be appended after `JP_NAMES_EXTRA`, or both
+catalogues rebuilt together. That is the remaining half of
+`ae-catalogue-yugipedia.pl`, and it is deliberately not attempted here.
+
+### Looking a card up
+
+```bash
+perl tools/ae-lookup.pl --refresh              # rebuild the cache, ~30 s
+perl tools/ae-lookup.pl SOI-AE006              # resolve a code, show stock
+perl tools/ae-lookup.pl SOI-EN006              # a TCG code, translated to AE
+perl tools/ae-lookup.pl "Cyber Barrier Dragon" # every AE printing of a card
+perl tools/ae-lookup.pl --set SOI              # list a whole set
+```
+
+A `-EN` code (or `-FR`, `-DE`, `-IT`, `-SP`, `-PT`, `-JP`, `-KR`) is translated
+rather than rejected, because that is the code a search actually turns up — the
+TCG print is far better indexed than the Asian-English one. It resolves the same
+set and number in AE and says to check the name matches, since region numbering
+usually lines up but is not guaranteed to.
+
+A code lookup prints the card, the set, every rarity that printing exists in,
+and then what TCG Corner and Players Club hold today. **A shop miss is not an
+answer about the printing** — those feeds are current stock for modern sets, so
+the tool says so in place rather than letting an empty result read as "no such
+card", and falls back to eBay, Yahoo! Auctions and Carousell search URLs built
+from the card name plus the code. Sellers rarely type AE codes, and a bare code
+matches the TCG print far more often than the Asian-English one, which is why a
+plain search engine query for a code like `SOI-AE006` returns the wrong card.
+
+`data/ae-catalogue.json` is gitignored like every other harvest output.
 
 So a set that releases after that date is known to the app **only through the
 price feed**. That is enough to be useful and it is not nothing:
@@ -397,7 +466,7 @@ So two things changed. The gate now compares sets by name, not just row counts
 than by a hunch about naming**:
 
 - every collection whose title or handle mentions a set code that
-  `tcgc-prices.json` or the baked `AE_CAT` already knows about;
+  `data/tcgc-prices.json` or the baked `AE_CAT` already knows about;
 - plus anything matching `-AE`, plus `ygoae1`.
 
 That is ~130 collections instead of 1,709. CR13 is found because TCG Corner
@@ -581,16 +650,16 @@ names — about 340 KB raw, 100 KB gzipped.
 ### Re-harvesting
 
 ```bash
-perl Tools/jp-sets.pl                 # prefixes and dates -> /tmp/jp_sets.tsv
-perl Tools/jp-prices-yuyutei.pl       # walks Yuyu-tei     -> /tmp/yt_rows.tsv
-perl Tools/jp-catalogue-yugipedia.pl  # walks Yugipedia    -> /tmp/jp_cat.json
-perl Tools/jp-bake.pl                 # builds the blocks  -> /tmp/jp_blocks.json
-perl Tools/jp-write.pl --dry-run      # what would change, writes nothing
-perl Tools/jp-write.pl                # rewrites index.html
+perl tools/jp-sets.pl                 # prefixes and dates -> /tmp/jp_sets.tsv
+perl tools/jp-prices-yuyutei.pl       # walks Yuyu-tei     -> /tmp/yt_rows.tsv
+perl tools/jp-catalogue-yugipedia.pl  # walks Yugipedia    -> /tmp/jp_cat.json
+perl tools/jp-bake.pl                 # builds the blocks  -> /tmp/jp_blocks.json
+perl tools/jp-write.pl --dry-run      # what would change, writes nothing
+perl tools/jp-write.pl                # rewrites src/binder.html
 ```
 
 `jp-bake.pl` stops at `/tmp/jp_blocks.json` and always has; the four blocks
-were then pasted into `index.html` by hand, which is why OCG-JP could not be
+were then pasted into `src/binder.html` by hand, which is why OCG-JP could not be
 refreshed without a person. `jp-write.pl` is the missing step.
 
 **These are HTML scrapes, not JSON endpoints.** A layout change does not raise
@@ -601,7 +670,7 @@ writes anything, and a failure writes nothing:
   extra names. Yuyu-tei carries 257 of the 454 sets, not all of them; a first
   guess of 300 for that floor failed on perfectly good data, which is what a
   floor set by hope rather than measurement always does.
-- **A drop of more than 15%** against what is already in `index.html`.
+- **A drop of more than 15%** against what is already in `src/binder.html`.
 - **The rarity ladder is exactly 19.** A scrape that suddenly knows a
   different number has found a page it does not understand.
 - **Price lines still look like `PRE|num,rarIdx,yen,qty`**, and no more than a
@@ -614,7 +683,7 @@ writes anything, and a failure writes nothing:
   errors.
 
 Verified by damaging the blocks in each of those ways: all seven are refused
-and `index.html` is left untouched. On good data all four blocks round-trip
+and `src/binder.html` is left untouched. On good data all four blocks round-trip
 identically and the rewritten file boots, switches to OCG-JP and indexes
 22,164 priced codes.
 
@@ -824,7 +893,7 @@ and says which it is: *"No rarity on record for AST — the shops have never
 listed this printing, so every rarity is offered. Pick the one on your card."*
 
 Filling this in properly means harvesting rarities per printing from Yugipedia
-into `AE_CAT`, which is a `Tools/` job, not an app one.
+into `AE_CAT`, which is a `tools/` job, not an app one.
 
 ### The rate lost its refresh arrow
 
@@ -1358,7 +1427,7 @@ this check exists to catch.
 
 ## 22. Played stock
 
-`Tools/played-stock.json` holds the 255 listings TCG Corner grades A, B or C -
+`data/played-stock.json` holds the 255 listings TCG Corner grades A, B or C -
 cards someone has played with. The app never quotes them: a scratched copy at a
 third off is a different product, and quoting it would make a collection read
 as worth less than it is.

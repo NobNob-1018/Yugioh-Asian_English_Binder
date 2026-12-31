@@ -46,5 +46,5 @@
   a.href = URL.createObjectURL(blob);
   a.download = 'tcgc-prices.json';
   a.click();
-  console.log(`%c${rows.length} prices saved as tcgc-prices.json (${cur})`, 'color:#0a0;font-weight:bold');
+  console.log(`%c${rows.length} prices saved as tcgc-prices.json (${cur}) - move it into data/`, 'color:#0a0;font-weight:bold');
 })();

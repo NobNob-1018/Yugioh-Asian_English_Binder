@@ -2,11 +2,11 @@ use strict; use warnings;
 use JSON::PP;
 binmode(STDOUT, ':encoding(UTF-8)');
 
-# Write both Asian-English shops into index.html
+# Write both Asian-English shops into src/binder.html
 #
-#   perl Tools/ae-prices-tcgcorner.pl      -> tcgc-prices.json
-#   perl Tools/pc-prices-playersclub.pl    -> pc-prices.json
-#   perl Tools/ae-bake.pl                  -> rewrites index.html
+#   perl tools/ae-prices-tcgcorner.pl      -> data/tcgc-prices.json
+#   perl tools/pc-prices-playersclub.pl    -> data/pc-prices.json
+#   perl tools/ae-bake.pl                  -> rewrites src/binder.html
 #
 # The OCG-JP side has had jp-bake.pl since it was added; the Asian-English side
 # never did. Its harvest stopped at a JSON file and a person pasted rows over
@@ -19,7 +19,7 @@ binmode(STDOUT, ':encoding(UTF-8)');
 # shops use, and a second mapping in this file would be a second thing to
 # keep in step.
 
-my $HTML = 'index.html';
+my $HTML = 'src/binder.html';
 
 # ---- read what the harvests produced ----
 # ---- one shop at a time is a legitimate run ----
@@ -38,12 +38,12 @@ sub slurp_json {
   return JSON::PP->new->utf8->decode($s);
 }
 
-my $tc = slurp_json('tcgc-prices.json', 1);
-my $pc = slurp_json('pc-prices.json',   1);
-die "neither tcgc-prices.json nor pc-prices.json is here - run a harvester first\n"
+my $tc = slurp_json('data/tcgc-prices.json', 1);
+my $pc = slurp_json('data/pc-prices.json',   1);
+die "neither data/tcgc-prices.json nor data/pc-prices.json is here - run a harvester first\n"
   unless $tc || $pc;
-print "no tcgc-prices.json - leaving the TCG Corner block untouched\n"   unless $tc;
-print "no pc-prices.json - leaving the Players Club block untouched\n"   unless $pc;
+print "no data/tcgc-prices.json - leaving the TCG Corner block untouched\n"   unless $tc;
+print "no data/pc-prices.json - leaving the Players Club block untouched\n"   unless $pc;
 
 # ---- the shared name table ----
 # AE_NAMES already exists in the file. Names are stored as an index into it
@@ -72,7 +72,7 @@ my $packname = sub {
 # Grouped by code so each printing's rarities sit together:
 #   [code, nameIndexOrString, [[rarity, price, available], ...]]
 # Played copies are dropped: the app only ever quotes clean ones, and the
-# used prices live in Tools/played-stock.json instead.
+# used prices live in data/played-stock.json instead.
 my (%by_code, @order, $played, $unrar, $kept);
 $played = 0; $unrar = 0; $kept = 0;
 for my $r (@{ $tc ? $tc->{rows} : [] }) {
@@ -158,4 +158,4 @@ open my $O, '>:encoding(UTF-8)', $HTML or die "$HTML: $!\n";
 print $O $html; close $O;
 
 printf "\nwritten to %s  (%.1f KB)\n", $HTML, ( -s $HTML ) / 1024;
-print "run Tools/verify-harvest.pl before committing\n";
+print "run tools/verify-harvest.pl before committing\n";

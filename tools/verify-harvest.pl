@@ -4,8 +4,8 @@ binmode(STDOUT, ':encoding(UTF-8)');
 
 # Refuse to ship a harvest that looks wrong
 #
-#   perl Tools/verify-harvest.pl            # check the JSON the harvests wrote
-#   perl Tools/verify-harvest.pl --baked    # check what is already in index.html
+#   perl tools/verify-harvest.pl            # check the JSON the harvests wrote
+#   perl tools/verify-harvest.pl --baked    # check what is already in src/binder.html
 #
 # Exits non-zero on any failure, so a scheduled run stops before it commits.
 #
@@ -60,11 +60,11 @@ sub check_rows {
   return $n;
 }
 
-# ---- how many rows does index.html hold right now? ----
+# ---- how many rows does src/binder.html hold right now? ----
 # Used both as the "previous" figure for a fresh harvest and as the subject
 # of --baked.
 sub baked_counts {
-  open my $H, '<:encoding(UTF-8)', 'index.html' or die "index.html: $!\n";
+  open my $H, '<:encoding(UTF-8)', 'src/binder.html' or die "src/binder.html: $!\n";
   local $/; my $h = <$H>; close $H;
   my %c;
   # Bounded by the markers, not by a line ending. The array is written on one
@@ -107,7 +107,7 @@ sub prefixes_in {
 }
 
 sub baked_prefixes {
-  open my $H, '<:encoding(UTF-8)', 'index.html' or return {};
+  open my $H, '<:encoding(UTF-8)', 'src/binder.html' or return {};
   local $/; my $h = <$H>; close $H;
   my %out;
   for my $pair ( [ 'tcgc', 'BAKED_PRICES' ], [ 'pc', 'PC_PRICES' ] ) {
@@ -141,14 +141,14 @@ sub check_sets {
 my $baked = baked_counts();
 
 if ($baked_mode) {
-  print "checking what is already baked into index.html\n\n";
+  print "checking what is already baked into src/binder.html\n\n";
   check_rows('TCG Corner',   'tcgc', [ (1) x ($baked->{tcgc} // 0) ]);
   check_rows('Players Club', 'pc',   [ (1) x ($baked->{pc}   // 0) ]);
   check_rows('Yuyu-tei',     'jp',   [ (1) x ($baked->{jp}   // 0) ]);
 } else {
   print "checking the files the harvests wrote\n\n";
-  my $tc = slurp('tcgc-prices.json');
-  my $pc = slurp('pc-prices.json');
+  my $tc = slurp('data/tcgc-prices.json');
+  my $pc = slurp('data/pc-prices.json');
   check_rows('TCG Corner',   'tcgc', $tc ? $tc->{rows} : undef, $baked->{tcgc});
   check_rows('Players Club', 'pc',   $pc ? $pc->{rows} : undef, $baked->{pc});
 

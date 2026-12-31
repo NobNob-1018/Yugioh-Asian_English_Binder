@@ -7,7 +7,7 @@ sub nk { my $s=lc shift; $s=~s/\s*\((?:card|archetype|series|anime|manga)\)\s*$/
          $s=~s/[\x{2018}\x{2019}\x{201c}\x{201d}"']//g; $s=~s/\s+/ /g; $s=~s/^\s+|\s+$//g; $s }
 
 # ---- existing shared name table ----
-my $html; { local $/; open my $H,'<:encoding(UTF-8)',$FindBin::Bin.q{/../index.html} or die $!; $html=<$H>; }
+my $html; { local $/; open my $H,'<:encoding(UTF-8)',$FindBin::Bin.q{/../src/binder.html} or die $!; $html=<$H>; }
 my ($lit)=$html=~/const AE_NAMES=(\[.*?\]);/s or die "no AE_NAMES\n";
 my $ae=JSON::PP->new->decode($lit);
 my %idx; my $i=0; for(@$ae){ $idx{nk($_)}=$i++ }

@@ -22,7 +22,7 @@ Four rules from the source, applied:
 | **Symmetry** guides the eye | Holding on one side of the line, market on the other |
 | The **staff** is the structure | A hairline rules every column |
 
-The direction contract sits at the top of `<body>` in `index.html` and is the
+The direction contract sits at the top of `<body>` in `src/binder.html` and is the
 authority if this file and the build ever disagree.
 
 ## Colour
@@ -196,4 +196,4 @@ card shop.
 ## What this file is not
 
 It does not restate product truth — see `PRODUCT.md` — or the technical log,
-which is `Tools/README.md`.
+which is `TECHNICAL.md`.

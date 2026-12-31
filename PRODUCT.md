@@ -76,7 +76,7 @@ Real data throughout — no placeholders anywhere in this product:
 - 7,022 Asian-English prices and 22,164 OCG-JP prices, dated, from named shops.
 - 454 OCG-JP sets (2013 onward) and 71 Asian-English sets.
 - 255 played-stock listings graded A/B/C, kept but never quoted.
-- Ten prices verified by hand on the shop's own site (`Tools/README.md` §21).
+- Ten prices verified by hand on the shop's own site (`TECHNICAL.md` §21).
 - The user's own collection lives in the browser and is never uploaded.
 
 No testimonials, customers, benchmarks or press exist. Future work must not

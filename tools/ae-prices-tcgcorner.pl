@@ -2,9 +2,9 @@ use strict; use warnings;
 use JSON::PP;
 binmode(STDOUT, ':encoding(UTF-8)');
 
-# Pull the TCG Corner Asia-English singles list into tcgc-prices.json
+# Pull the TCG Corner Asia-English singles list into data/tcgc-prices.json
 #
-#   perl Tools/ae-prices-tcgcorner.pl
+#   perl tools/ae-prices-tcgcorner.pl
 #
 # A port of the old fetch-tcgc-prices.js. That one needed Node, which is not
 # installed here, so the Asian-English harvest could not actually be run - while
@@ -45,7 +45,7 @@ binmode(STDOUT, ':encoding(UTF-8)');
 # filed in no collection at all; a product seen twice is dropped by id.
 my $UA   = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36';
 my $SHOP = 'https://tcg-corner.com';
-my $OUT  = 'tcgc-prices.json';
+my $OUT  = 'data/tcgc-prices.json';
 
 # "CR12-AE097 Pressured Planet Wraitsoth (UL) (Status B)" ->
 #   code CR12-AE097, name Pressured Planet Wraitsoth, rarity UL, condition B
@@ -230,8 +230,8 @@ printf "%d repeat listings dropped (same product in several collections)\n", $du
 # of your own is worth.
 my @played = grep { $_->[4] } @rows;
 if (@played) {
-  open my $P, '>:raw', 'Tools/played-stock.json' or die $!;
+  open my $P, '>:raw', 'data/played-stock.json' or die $!;
   print $P JSON::PP->new->utf8->canonical->encode({ t => $date, cur => $cur, rows => \@played });
   close $P;
-  printf "%d played rows -> Tools/played-stock.json\n", scalar @played;
+  printf "%d played rows -> data/played-stock.json\n", scalar @played;
 }

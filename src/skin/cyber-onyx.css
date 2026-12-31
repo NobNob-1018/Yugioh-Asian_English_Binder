@@ -1,0 +1,2455 @@
+/* ============================================================
+   CYBER ONYX — a second rendition of the binder.
+
+   The monochrome app is a score: no hue, no radius, emphasis by
+   inversion. This is the opposite reading of the same data — a
+   lit console, hue-coded, glowing, round. Nothing here changes
+   what a number means or where it comes from; it is a skin and a
+   second shell over the same engine, generated into its own file
+   so the two can sit side by side.
+
+   Every figure on screen is one the engine already computes.
+   Panels the mockup showed with no source behind them — a
+   liquidity score, a collector rank, an auto-lister — are not
+   here, because a number that might be wrong is worse than a
+   panel that is missing.
+   ============================================================ */
+
+:root[data-skin="onyx"]{
+  color-scheme:dark;
+
+  /* ---- ground ---- */
+  --oz-void:#070910;        /* behind everything */
+  --oz-sf:#0E1320;          /* panel */
+  --oz-sf2:#141B2C;         /* panel, raised */
+  --oz-sf3:#1A2336;         /* control */
+  --oz-ln:#1E2740;          /* hairline */
+  --oz-ln2:#2A3652;         /* edge of a control you may press */
+
+  /* ---- ink ---- */
+  --oz-ink:#E8EDF7;
+  --oz-ink2:#9BA7C2;
+  /* 4.63:1 on the panel, 4.75:1 on a ring tile. It was #64708C, which
+     measured 3.74 and 3.47 - under AA for body text, and this token
+     carries the WAS label, the held line, the panel heading and the set
+     dates. The light theme already cleared the bar at #5B6780; dark had
+     never been measured against its own background, only against
+     light's. Muted is a relationship, not a hex code: it still reads as
+     the quietest text on the panel. */
+  --oz-ink3:#828DAE;
+
+  /* ---- hues. Each one means something, and only that thing. ---- */
+  --oz-cy:#22D3EE;          /* the binder, and the present */
+  --oz-vi:#A855F7;          /* buying, wants, the speculative */
+  --oz-gr:#34D399;          /* gain, in stock, complete */
+  --oz-rd:#FB7185;          /* loss, missing */
+  --oz-am:#FBBF24;          /* money */
+  --oz-pk:#F472B6;          /* selling */
+
+  --oz-glow-cy:0 0 0 1px rgba(34,211,238,.28), 0 0 22px -6px rgba(34,211,238,.55);
+  --oz-glow-vi:0 0 0 1px rgba(168,85,247,.28), 0 0 22px -6px rgba(168,85,247,.55);
+
+  --oz-r:14px;
+  --oz-r-sm:10px;
+  --oz-r-xs:7px;
+
+  /* The app's own tokens, re-pointed. Everything downstream — the
+     grid, the sheets, the modals, the settings pages — follows
+     these without knowing anything changed. */
+  --bg:var(--oz-void);
+  --surface:var(--oz-sf);
+  --surface-2:var(--oz-sf2);
+  --surface-3:var(--oz-sf3);
+  --line:var(--oz-ln);
+  --line-soft:#182034;
+  --line-strong:var(--oz-ln2);
+  --text:var(--oz-ink);
+  --muted:var(--oz-ink2);
+  --faint:var(--oz-ink3);
+  --accent:var(--oz-cy);
+  --accent-soft:rgba(34,211,238,.12);
+  --on-accent:#04121A;
+  --info:var(--oz-cy);
+  --danger:var(--oz-rd);
+  --band:#141B2C;
+  --oz-pie-track:rgba(255,255,255,.07);
+  --r-xs:var(--oz-r-xs);
+  --r-sm:var(--oz-r-sm);
+  --r:var(--oz-r);
+  --r-pill:999px;
+  --sh-1:0 1px 2px rgba(0,0,0,.6);
+  --sh-2:0 6px 20px -8px rgba(0,0,0,.8);
+  --sh-3:0 24px 60px -20px rgba(0,0,0,.9);
+}
+
+/* ---- Onyx by day ----
+   The project's rule is that light and dark are both real and a
+   hard-coded colour breaks one of them. This skin is a dark console by
+   intent, so the hues are the same six and only the ground turns over:
+   the panels become paper, the ink darkens, and every accent is
+   re-mixed against white so the contrast holds. Nothing downstream
+   knows, because all of it reads the tokens above. */
+:root[data-skin="onyx"][data-theme="light"]{
+  color-scheme:light;
+  --oz-void:#F2F4F9;
+  --oz-sf:#FFFFFF;
+  --oz-sf2:#F6F8FC;
+  --oz-sf3:#EDF1F7;
+  --oz-ln:#DCE2EC;
+  --oz-ln2:#C3CCDA;
+  --oz-ink:#111726;
+  --oz-ink2:#4B566E;
+  /* 5.2:1 on a white panel. The dark rendition's #64708C clears the same
+     bar against #0E1320; this is its counterpart, not a tint of it. */
+  --oz-ink3:#5B6780;
+  /* darkened until each clears 4.5:1 on white - neon on paper is a smear */
+  --oz-cy:#0E7490;
+  --oz-vi:#7E22CE;
+  --oz-gr:#047857;
+  --oz-rd:#BE123C;
+  --oz-am:#A16207;
+  --oz-pk:#BE185D;
+  --oz-glow-cy:0 0 0 1px rgba(14,116,144,.2);
+  --oz-glow-vi:0 0 0 1px rgba(126,34,206,.2);
+  --accent-soft:rgba(14,116,144,.1);
+  --oz-pie-track:rgba(17,23,38,.11);
+  --on-accent:#FFFFFF;
+  --band:#EDF1F7;
+  --sh-1:0 1px 2px rgba(16,24,40,.06);
+  --sh-2:0 6px 20px -8px rgba(16,24,40,.14);
+  --sh-3:0 24px 60px -20px rgba(16,24,40,.2);
+}
+:root[data-skin="onyx"][data-theme="light"] body{
+  background:
+    radial-gradient(1100px 620px at 14% -8%, rgba(14,116,144,.07), transparent 62%),
+    radial-gradient(980px 560px at 88% -4%, rgba(126,34,206,.07), transparent 60%),
+    var(--oz-void)}
+:root[data-skin="onyx"][data-theme="light"] .oz-brand,
+:root[data-skin="onyx"][data-theme="light"] .oz-nav{background:rgba(242,244,249,.86)}
+:root[data-skin="onyx"][data-theme="light"] .oz-logo{
+  background:linear-gradient(145deg,#FFFFFF,#EDF1F7)}
+:root[data-skin="onyx"][data-theme="light"] .oz-card{
+  box-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 30px -22px rgba(16,24,40,.35)}
+:root[data-skin="onyx"][data-theme="light"] .oz-worth{text-shadow:none}
+/* the binder case keeps its leather; a white binder is a ring folder */
+:root[data-skin="onyx"][data-theme="light"] .binder{
+  background:linear-gradient(160deg,#F7F2EA,#F1EDF2 40%,#EEF1F7);
+  border-color:#DED3C2;
+  box-shadow:0 0 0 1px rgba(161,98,7,.14) inset,0 20px 44px -30px rgba(16,24,40,.4)}
+:root[data-skin="onyx"][data-theme="light"] .binder::before{
+  border-color:rgba(161,98,7,.2)}
+
+:root[data-skin="onyx"] body{
+  background:
+    radial-gradient(1100px 620px at 14% -8%, rgba(34,211,238,.10), transparent 62%),
+    radial-gradient(980px 560px at 88% -4%, rgba(168,85,247,.10), transparent 60%),
+    var(--oz-void);
+  background-attachment:fixed;
+  color:var(--oz-ink);
+}
+
+/* The original header carries the search and the region switch and
+   the sync button, all of them wired. They are moved into the brand
+   bar rather than rebuilt, so every handler on them still holds. */
+:root[data-skin="onyx"] header.top{display:none}
+
+/* ============ brand bar ============ */
+.oz-brand{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:18px;
+  padding:9px 18px;background:rgba(7,9,16,.82);
+  backdrop-filter:blur(14px) saturate(1.3);
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);
+  border-bottom:1px solid var(--oz-ln)}
+.oz-logo{width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;
+  border-radius:11px;background:linear-gradient(145deg,#1b2740,#101728);
+  border:1px solid var(--oz-ln2);box-shadow:var(--oz-glow-cy)}
+.oz-logo svg{width:22px;height:22px}
+.oz-id{min-width:0;flex:0 0 auto}
+.oz-name{display:flex;align-items:baseline;gap:8px;font-size:17px;font-weight:700;
+  letter-spacing:.055em;line-height:1.1;white-space:nowrap}
+.oz-name b{font-weight:700;background:linear-gradient(92deg,var(--oz-cy),var(--oz-vi) 70%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.oz-name i{font-style:normal;color:var(--oz-ink3);font-weight:400}
+.oz-name em{font-style:normal;color:var(--oz-ink)}
+.oz-sub{display:flex;align-items:center;gap:8px;margin-top:3px;
+  font-size:10px;letter-spacing:.14em;color:var(--oz-ink3);text-transform:uppercase}
+.oz-dot{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border-radius:999px;
+  background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:var(--oz-gr)}
+.oz-dot::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--oz-gr);
+  box-shadow:0 0 8px var(--oz-gr);animation:oz-pulse 2.4s ease-in-out infinite}
+@keyframes oz-pulse{50%{opacity:.35}}
+
+/* the search keeps its own id and handlers; it only moves house */
+.oz-search{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:7px;
+  align-items:center}
+/* The search box carries flex:0 1 460px from the base app, where it sits in
+   a ROW. Dropped into a column that 460px becomes its HEIGHT, and with a
+   999px radius on it the search box renders as a circle half the window
+   tall. Both axes are pinned here rather than trusting the inherited one. */
+.oz-search .hdr-search{flex:0 0 auto;width:100%;max-width:620px;margin:0;height:38px}
+:root[data-skin="onyx"] .hdr-search{background:var(--oz-sf2);
+  border:1px solid var(--oz-ln2);border-radius:999px;padding:0 6px 0 14px;min-height:38px}
+:root[data-skin="onyx"] .hdr-search:focus-within{border-color:rgba(34,211,238,.55);
+  box-shadow:var(--oz-glow-cy)}
+:root[data-skin="onyx"] #f-text{background:none;border:none;color:var(--oz-ink);
+  font-size:13px}
+:root[data-skin="onyx"] .hdr-kbd{background:var(--oz-sf3);border:1px solid var(--oz-ln2);
+  border-radius:6px;color:var(--oz-ink3)}
+
+/* the quick chips under the search are real filters, not decoration:
+   each one sets something the engine already filters on */
+.oz-chips{display:flex;gap:7px;justify-content:center;overflow-x:auto;
+  scrollbar-width:none;max-width:100%}
+.oz-chips::-webkit-scrollbar{display:none}
+.oz-chip{flex:0 0 auto}
+.oz-chip{padding:3px 11px;border-radius:999px;font-size:11px;white-space:nowrap;
+  background:var(--oz-sf2);border:1px solid var(--oz-ln);color:var(--oz-ink2);
+  transition:color .16s,border-color .16s,background .16s}
+.oz-chip:hover{color:var(--oz-ink);border-color:var(--oz-ln2)}
+.oz-chip[aria-pressed="true"]{background:rgba(34,211,238,.14);
+  border-color:rgba(34,211,238,.45);color:var(--oz-cy)}
+
+.oz-brand-end{flex:0 0 auto;display:flex;align-items:center;gap:10px}
+/* .acts is flex:1 1 0 in the base header, where it is meant to take the
+   slack. Here the slack belongs to the search. */
+.oz-brand-end .acts{flex:0 0 auto}
+:root[data-skin="onyx"] .oz-brand-end .btn{border-radius:999px}
+
+/* ============ tab bar ============ */
+.oz-nav{position:sticky;top:60px;z-index:69;display:flex;align-items:center;gap:14px;
+  padding:0 18px;background:rgba(7,9,16,.74);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--oz-ln)}
+.oz-rate{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+  padding:4px 11px;border-radius:999px;font-size:11px;color:var(--oz-am);
+  background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.26)}
+.oz-rate b{font-weight:600;font-family:var(--mono)}
+/* Seven tabs do not fit 375px. They scroll sideways in one row rather
+   than wrapping into three, and the trailing edge fades so the row
+   visibly continues - a hard clip reads as the end of the list. The
+   mask is on a wrapper because the scroller itself must not be
+   clipped by its own fade. */
+.oz-tabwrap{flex:1 1 auto;min-width:0;position:relative}
+.oz-tabs{display:flex;gap:2px;justify-content:center;overflow-x:auto;
+  scrollbar-width:none;scroll-behavior:smooth}
+.oz-tabs::-webkit-scrollbar{display:none}
+.oz-tabwrap[data-more="1"]{
+  -webkit-mask-image:linear-gradient(90deg,#000 0 82%,transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0 82%,transparent 100%)}
+.oz-tabwrap[data-more="2"]{
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18% 82%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 18% 82%,transparent 100%)}
+.oz-tabwrap[data-more="3"]{
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 18%)}
+/* once they fit, nothing scrolls and the row centres itself again */
+.oz-tabs:not([data-scroll="1"]){justify-content:center}
+.oz-tabs[data-scroll="1"]{justify-content:flex-start}
+.oz-tab{position:relative;display:inline-flex;align-items:center;gap:7px;
+  padding:13px 14px;font-size:12.5px;white-space:nowrap;color:var(--oz-ink3);
+  border-bottom:2px solid transparent;transition:color .16s}
+.oz-tab svg{width:14px;height:14px;opacity:.85}
+.oz-tab:hover{color:var(--oz-ink2)}
+.oz-tab[aria-current="page"]{color:var(--oz-cy);border-bottom-color:var(--oz-cy)}
+.oz-tab[aria-current="page"]::after{content:'';position:absolute;left:14px;right:14px;
+  bottom:-2px;height:2px;background:var(--oz-cy);box-shadow:0 0 14px var(--oz-cy)}
+.oz-sync{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+  padding:4px 11px;border-radius:999px;font-size:11px;color:var(--oz-gr);
+  background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.26)}
+/* A pill that wraps stops being a pill and starts setting the height of
+   the bar it sits in: three lines of status text made the tab row 82px. */
+.oz-rate,.oz-sync{white-space:nowrap;max-width:34vw;overflow:hidden}
+.oz-rate b,.oz-sync span{overflow:hidden;text-overflow:ellipsis}
+.oz-rate svg,.oz-sync svg{width:12px;height:12px;flex:0 0 auto}
+
+/* ============ the two columns ============ */
+:root[data-skin="onyx"] .shell{max-width:none;padding:16px 18px 28px;gap:16px}
+@media (min-width:1620px){
+  :root[data-skin="onyx"] .binder{padding:14px 16px 16px}
+  :root[data-skin="onyx"] .binder::before{inset:8px}
+}
+/* ---- when the rail may stand beside the binder ----
+   Not "when it fits" - when it fits AND the binder still does. With
+   its groups held together the toolbar needs about 1,020px of binder
+   to keep its controls on one row. Add the case, the rail, the gap
+   and the shell's own padding and that is 1,360px of window - below
+   which the toolbar was running off the right-hand edge of the case.
+
+   So the rail stands beside from 1,360px, and reads as a strip under
+   the cards before that: the same panels in the same order, laid out
+   the way the width can actually carry. */
+@media (min-width:1360px){
+  :root[data-skin="onyx"] .shell{grid-template-columns:minmax(0,1fr) 300px}
+  :root[data-skin="onyx"] .oz-rail{grid-column:2;grid-row:1}
+  :root[data-skin="onyx"] .shell>main{grid-column:1;grid-row:1}
+}
+/* A wider screen gives the rail more, and only a wider screen. At 1360
+   the toolbar under the cards is already close to wrapping, so taking
+   another 64px off the main column there would break the thing the rail
+   is meant to sit beside. Above 1600 there is room for both. */
+@media (min-width:1600px){
+  :root[data-skin="onyx"] .shell{grid-template-columns:minmax(0,1fr) 364px}
+}
+@media (max-width:1359px){
+  :root[data-skin="onyx"] .shell{grid-template-columns:minmax(0,1fr)}
+  /* Stacked, the rail is a footer, not a header. It is appended to the
+     shell but the shell is a grid, and the cards it is about must come
+     first: a phone that opens on five summary panels has buried the
+     binder under its own commentary. */
+  :root[data-skin="onyx"] .shell>main{order:1}
+  :root[data-skin="onyx"] .oz-rail{order:9}
+}
+
+/* the sections list is a popover in the base app and stays one here —
+   the tab bar above is the primary way between places now */
+:root[data-skin="onyx"] .co-fab{background:var(--oz-sf2);border-color:var(--oz-ln2);
+  border-radius:999px}
+
+/* ============ panels ============ */
+.oz-card{position:relative;background:linear-gradient(170deg,rgba(255,255,255,.028),transparent 46%),
+  var(--oz-sf);border:1px solid var(--oz-ln);border-radius:var(--oz-r);
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 18px 40px -28px #000}
+.oz-card>h3{display:flex;align-items:center;gap:8px;margin:0;padding:13px 15px 0;
+  font-size:10.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--oz-ink3)}
+.oz-card>h3 .oz-tag{margin-left:auto;font-size:10px;letter-spacing:.06em;
+  text-transform:none;padding:2px 8px;border-radius:999px;
+  background:var(--oz-sf3);border:1px solid var(--oz-ln2);color:var(--oz-ink2)}
+.oz-body{padding:11px 15px 15px}
+
+/* ---- the three across the top ---- */
+.oz-top{display:grid;gap:14px;margin-bottom:14px}
+@media (min-width:980px){
+  /* The pulse used to take the widest column and had one card to put in
+     it, so it carried the row's empty space while the four rings next to
+     it were squeezed. Width goes where there is something to show. */
+  /* One card and three short lines does not need a third of the row. The
+     pulse takes the width it uses and the other two - a figure with a
+     chart behind it, and four rings - take the rest. */
+  /* The pulse carries five lines now - a price pair, the move, the pile
+     and the printings - and at 390px every one of them wrapped, which
+     made it the tallest panel in the row and cost the binder the height.
+     Width here is free: the other two had 56 and 71 pixels of nothing at
+     the bottom of them, because the row is as tall as its tallest card
+     whatever the other two do. */
+  /* Four ring tiles do not need as much width as a showcase card and a
+     chart. The third column gives back what it was not using. */
+  .oz-top{grid-template-columns:minmax(0,1.04fr) minmax(400px,1.2fr) minmax(0,.82fr)}
+  .oz-top.thin{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* The number IS the heading of this panel - the line above it is a
+   label for the number, not a title the number sits under. At 34 it was
+   the same weight in the eye as the three figures below it; at 44 the
+   order of reading is settled before you have read anything. */
+.oz-worth{font-family:var(--mono);font-size:44px;line-height:1;font-weight:650;
+  color:var(--oz-am);letter-spacing:-.028em;
+  text-shadow:0 0 38px rgba(251,191,36,.32)}
+/* and the supporting lines step down rather than keeping pace.
+   The ten points the figure gained are taken back out of the gaps
+   below it, not out of the binder: this panel is one of three in a row
+   that are all as tall as the tallest, and every point the row grows
+   comes straight off the sheet of cards underneath. */
+.oz-delta{display:inline-flex;align-items:center;gap:6px;margin-top:6px;
+  font-family:var(--mono);font-size:12px;letter-spacing:-.01em}
+.oz-delta.up{color:var(--oz-gr)} .oz-delta.dn{color:var(--oz-rd)}
+.oz-delta.flat{color:var(--oz-ink3)}
+.oz-facts{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;
+  padding-top:8px;border-top:1px solid var(--oz-ln);
+  font-size:11px;color:var(--oz-ink2)}
+.oz-facts b{font-family:var(--mono);color:var(--oz-ink);font-weight:500}
+.oz-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.oz-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;
+  border-radius:var(--oz-r-xs);font-size:11px;color:var(--oz-ink2);
+  background:var(--oz-sf2);border:1px solid var(--oz-ln);
+  transition:color .16s,border-color .16s,background .16s}
+.oz-btn:hover{color:var(--oz-ink);border-color:var(--oz-ln2);background:var(--oz-sf3)}
+.oz-btn svg{width:12px;height:12px;opacity:.8}
+
+/* the sparkline sits behind the figure, not beside it */
+/* Beside the figure, not under it. Anchored to the card's bottom it sat
+   straight over Export list / Deals / Wishlist - invisible on a profile
+   with no history to draw, and solid once there was. It is a backdrop,
+   so it also stays behind the content and out of the way of a tap. */
+/* Edge to edge, as asked. It runs behind the figure as well as beside it,
+   so it is masked away on the left: a line under six digits of currency
+   costs more legibility than it buys, and the shape of the last 30 days
+   is read from the right-hand end anyway. */
+/* The chart used to be an 82px band pinned 40px down, which left a
+   stripe of empty card under it once the row grew. It sits on the card's
+   floor instead, where the empty stripe was.
+
+   It keeps a HEIGHT. Stretching it to the card instead turned a 420x78
+   viewBox into 494x227 - the generator sets preserveAspectRatio="none",
+   so the line did not letterbox, it smeared, and the end cap came out as
+   a bright vertical bar. */
+.oz-spark{position:absolute;right:0;left:0;bottom:0;height:118px;opacity:.95;
+  -webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.25) 24%,#000 52%);
+  mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.25) 24%,#000 52%);
+  z-index:0;pointer-events:none;
+  pointer-events:none;border-bottom-right-radius:var(--oz-r)}
+.oz-spark svg{width:100%;height:100%;display:block}
+/* everything that is not the backdrop sits over it */
+.oz-card>*:not(.oz-spark){position:relative;z-index:1}
+
+/* ---- the pulse chart ---- */
+.oz-chart{width:100%;height:118px;display:block}
+.oz-movers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;
+  margin-top:10px;padding-top:10px;border-top:1px solid var(--oz-ln)}
+.oz-mv{min-width:0}
+.oz-mv .nm{display:block;font-size:10.5px;color:var(--oz-ink2);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.oz-mv .vl{font-family:var(--mono);font-size:12px;color:var(--oz-ink)}
+.oz-mv .dl{font-family:var(--mono);font-size:10.5px;margin-left:5px}
+.oz-mv.up .dl{color:var(--oz-gr)} .oz-mv.dn .dl{color:var(--oz-rd)}
+
+/* ---- telemetry rings ---- */
+.oz-rings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.oz-ring{display:flex;align-items:center;gap:11px;min-width:0}
+.oz-dial{position:relative;width:48px;height:48px;flex:0 0 auto;border-radius:50%;
+  display:grid;place-items:center}
+.oz-dial::after{content:'';position:absolute;inset:5px;border-radius:50%;
+  background:var(--oz-sf)}
+.oz-dial svg{position:relative;z-index:1;width:19px;height:19px}
+.oz-rtx{min-width:0}
+.oz-rtx .k{display:block;font-size:10px;color:var(--oz-ink3);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.oz-rtx .v{font-family:var(--mono);font-size:16px;color:var(--oz-ink);font-weight:600}
+.oz-rtx .n{font-size:10px;color:var(--oz-ink3);margin-left:4px}
+
+/* The strip under the toolbar says the collection value and the card
+   count, and so does the first card above it. The card is the fuller
+   statement, so the strip stands down while it is on screen. */
+:root[data-skin="onyx"] #oz-top:not([hidden]) ~ #dash{display:none}
+
+/* ============ the binder itself ============ */
+.oz-bindhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:11px}
+.oz-bindhead .lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--oz-ink3)}
+
+/* The board gets a case: a leather-and-brass frame around the sheet,
+   with the rings down the gutter. It is decoration and it is drawn
+   outside the grid, so it cannot change which cards land on a page. */
+:root[data-skin="onyx"] .binder{
+  background:
+    /* grain. Two offset dot screens at a few percent - enough that the
+       surface is not flat under a highlight, far too fine to read as
+       pattern or to cost anything to paint. */
+    radial-gradient(circle at 50% 50%,rgba(255,235,205,.030) .5px,transparent .6px) 0 0/3px 3px,
+    radial-gradient(circle at 50% 50%,rgba(0,0,0,.22) .5px,transparent .6px) 1px 2px/4px 4px,
+    /* the light falling across the cover from the top left */
+    linear-gradient(152deg,rgba(255,226,180,.07),transparent 38%),
+    linear-gradient(180deg,rgba(255,255,255,.05),transparent 140px),
+    linear-gradient(158deg,#2B2018,#1E1611 44%,#14110F);
+  border:1px solid #3A2C1E;border-radius:18px;
+  /* Tight by default. The toolbar inside this case needs about 1,020px
+     to stay on one row, and with a 300px rail beside it that is most of
+     a 1,400px window - so the case does not get to spend 32px on side
+     padding until there is a window wide enough to spare it. */
+  padding:10px 9px 12px;
+  box-shadow:0 0 0 1px rgba(201,162,77,.2) inset,
+             0 2px 0 rgba(255,236,208,.07) inset,
+             0 -1px 0 rgba(0,0,0,.5) inset,
+             0 34px 70px -34px #000}
+/* The brass line tooled a little inside the edge, the way a cover is. */
+:root[data-skin="onyx"] .binder::before{
+  content:'';position:absolute;inset:5px;border-radius:12px;pointer-events:none;
+  border:1px solid rgba(206,170,96,.3);
+  box-shadow:0 1px 0 rgba(0,0,0,.4),0 0 14px -6px rgba(206,170,96,.5)}
+:root[data-skin="onyx"] .binder>.bar{background:none;border-bottom-color:rgba(201,162,77,.14)}
+:root[data-skin="onyx"] #page.spread::before{
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.62) 36%,rgba(0,0,0,.8) 50%,
+    rgba(0,0,0,.62) 64%,transparent)}
+/* a gutter on paper is a crease, not a hole */
+:root[data-skin="onyx"][data-theme="light"] #page.spread::before{
+  background:linear-gradient(90deg,transparent,rgba(90,70,40,.16) 36%,rgba(90,70,40,.26) 50%,
+    rgba(90,70,40,.16) 64%,transparent)}
+/* ---- the rings, down the gutter of a spread ----
+   Top, height and left are written by paintSpine from the sheet's own
+   box and the measured gutter. Half the panel is not the gutter: the
+   toolbar above the sheet is part of the panel and the sheet is inset
+   within it, so a spine at 50% of the panel ran over the controls and
+   landed six pixels off the fold. */
+.oz-rings-spine{position:absolute;width:18px;
+  transform:translateX(-50%);pointer-events:none;z-index:7;
+  display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
+.oz-rings-spine i{width:13px;height:13px;border-radius:50%;
+  background:linear-gradient(145deg,#F0DFAE,#8A7138 60%,#5C4B22);
+  box-shadow:0 1px 3px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.55),
+             inset 0 1px 0 rgba(255,245,215,.6)}
+
+:root[data-skin="onyx"] .slot{border-radius:var(--oz-r-sm)}
+/* These were a literal rgba(20,27,44,.72) - a dark slab that stayed dark
+   on paper and turned the toolbar into five black pills in the light
+   rendition. The token is the same colour on dark and turns over by
+   itself, which is the whole point of having it. */
+/* ---- not "the controls in the toolbar" ----
+   Below 920 the view tabs and the owned switch leave .bar for the pile
+   row, so every rule written as ".bar > x" quietly stopped matching on
+   a phone - which is how the sliding pill ended up a square slab inside
+   a rounded group. These follow the control, wherever it is standing. */
+:root[data-skin="onyx"] .mini,
+:root[data-skin="onyx"] .seg2,
+:root[data-skin="onyx"] #view-tabs,
+:root[data-skin="onyx"] .ownedslot{background:var(--oz-sf2);
+  border-color:var(--oz-ln2);border-radius:999px}
+:root[data-skin="onyx"] #view-tabs button{border-radius:999px}
+
+/* ---- ACTIVE IS COLOUR ----
+   The base app states the opposite and enforces it with !important:
+   "a pressed control is a solid ink block with paper lettering", so
+   that no hue ever competes with rarity for the eye. That is the
+   monochrome world's one emphasis and it is right there.
+
+   This world is lit, and here the pressed control is the accent. The
+   override is !important because the rule it answers is, and it is
+   kept to the pressed state alone - rarity still owns every other
+   colour on the board, in both renditions. */
+:root[data-skin="onyx"] .tabs::before{
+  background:var(--oz-cy)!important;
+  border-radius:999px!important;
+  box-shadow:0 0 20px -5px var(--oz-cy)!important}
+:root[data-skin="onyx"] .tabs button.on,
+:root[data-skin="onyx"] #view-tabs button.on,
+:root[data-skin="onyx"] .mini.on,
+:root[data-skin="onyx"] .btn.on,
+:root[data-skin="onyx"] .seg2 button.on,
+:root[data-skin="onyx"] .regsw button[aria-pressed="true"]{
+  background:var(--oz-cy);color:var(--on-accent);border-color:var(--oz-cy)}
+:root[data-skin="onyx"] .btn:hover,
+:root[data-skin="onyx"] .mini:hover,
+:root[data-skin="onyx"] .inp:focus{border-color:var(--oz-cy)}
+/* an empty slot must not paint itself a pill */
+:root[data-skin="onyx"] .ownedslot:empty{background:none;border:0}
+:root[data-skin="onyx"] .pagebar .btn,
+:root[data-skin="onyx"] .pagebar .jump{background:var(--oz-sf2);
+  border-color:var(--oz-ln2);border-radius:999px;color:var(--oz-ink)}
+
+/* The springboard never renders here. Hidden in script as well, but a
+   stylesheet rule means it cannot flash during the first paint, before
+   the shell has had a chance to run. */
+:root[data-skin="onyx"] #sec-menu{display:none!important}
+
+/* On Overview the summary cards sit above the binder, so the case needs
+   the same top margin the cards have between them. */
+:root[data-skin="onyx"][data-route="menu"] .binder{margin-top:0}
+
+/* ============ market pulse: one card at a time ============
+   A showcase, not a grid. The panel has one job - telling you WHICH card
+   moved - and four tiles across a third of a row could not do it without
+   clipping every name. One card has the room to be recognised: art big
+   enough to know on sight, the full name, the move, and what you hold.
+   The dots say how many more there are and it walks them on its own. */
+:root[data-skin="onyx"] .oz-face{display:flex;gap:15px;align-items:center;
+  width:100%;min-width:0;padding:0;background:none;border:0;cursor:pointer;
+  text-align:left;color:inherit}
+/* The card is the subject, so it is the size of a card being looked at,
+   not a thumbnail with a caption. The box is the picture - no padding, no
+   frame around it to read as a second object.
+
+   It was 158 tall for one round and that was too much: this row sets its
+   own height from whichever panel is tallest, and the binder underneath
+   gets whatever is left. Forty-six pixels of card art here cost the
+   preview its second row. The card is still the subject; it is just not
+   allowed to be the tallest thing on the page. */
+:root[data-skin="onyx"] .oz-face .ar{flex:0 0 122px;width:122px;height:178px;
+  border-radius:5px;overflow:hidden;background:var(--oz-sf3);box-shadow:var(--sh-2)}
+:root[data-skin="onyx"] .oz-face .ar img{width:100%;height:100%;
+  object-fit:cover;display:block}
+:root[data-skin="onyx"] .oz-face .tx{display:flex;flex-direction:column;
+  gap:5px;min-width:0;flex:1 1 auto}
+/* Three lines, then an ellipsis. The card beside it is 125px tall and
+   three lines of a name do not reach that, so a long name costs the panel
+   nothing - and at two lines the longest names in the pool were being cut
+   off mid-word. */
+:root[data-skin="onyx"] .oz-face .nm{font-size:var(--fs-base);color:var(--oz-ink);
+  line-height:1.26;display:-webkit-box;-webkit-line-clamp:3;
+  -webkit-box-orient:vertical;overflow:hidden}
+/* the body centres on the card, so the panel does not read as a card
+   pushed into its top-left corner */
+:root[data-skin="onyx"] .oz-show{display:flex;align-items:center;min-height:178px}
+:root[data-skin="onyx"] .oz-face .sb{font-size:var(--fs-3xs);color:var(--oz-ink3)}
+:root[data-skin="onyx"] .oz-face:hover .nm{color:var(--oz-cy)}
+/* It arrives from the right, the way the next one would if you pushed it
+   there yourself. Short, because it happens on its own and anything
+   slower turns into something to wait for. */
+:root[data-skin="onyx"] .oz-face.in{animation:oz-face-in .34s var(--ease) both}
+/* Starts at a quarter, not at nothing. An animation stalled on its first
+   frame with fill-mode both HOLDS that frame, and a browser that is not
+   painting - an occluded window, a backgrounded tab - stalls it there.
+   The showcase card went blank exactly that way: content present in the
+   DOM, opacity 0 on screen. The rings had the same fault and the same
+   fix. Nothing on this page fades in from invisible any more. */
+/* ---- a swap fades, it does not slide ----
+   It used to come in from 12px right. Two things were wrong with that.
+   A stalled animation holds its first frame, and this pane stalls them
+   whenever it is occluded, so the card could sit 12px off its mark",
+   indefinitely - and while an element carries a transform it is the
+   containing block for anything positioned inside it, so the picture
+   pinned to left:0 pinned to the DISPLACED card, not to the panel. Hours
+   of "the art is 12px in from an edge it is pinned to" was this.
+
+   Opacity cannot do either. It stalls dim, never displaced, and it
+   creates no containing block. */
+@keyframes oz-face-in{
+  from{opacity:.25}
+  to{opacity:1}}
+
+/* ---- a card being dealt, not a crossfade ----
+   The art lifts and settles; the lines beside it follow a beat later, so
+   the eye lands on the picture first and reads down from it. The
+   transform is on the IMG, never on .ar - a transform on the box would
+   make it the containing block for anything absolute inside, which this
+   project has already been bitten by once. */
+@keyframes oz-art-in{
+  from{opacity:0;transform:translateY(9px) scale(.965)}
+  to  {opacity:1;transform:none}}
+@keyframes oz-line-in{
+  from{opacity:0;transform:translateY(7px)}
+  to  {opacity:1;transform:none}}
+:root[data-skin="onyx"] .oz-face.in .ar img{
+  animation:oz-art-in .34s cubic-bezier(.2,.72,.26,1) both}
+:root[data-skin="onyx"] .oz-face.in .tx>*{
+  animation:oz-line-in .3s cubic-bezier(.2,.72,.26,1) both}
+:root[data-skin="onyx"] .oz-face.in .tx>:nth-child(1){animation-delay:.05s}
+:root[data-skin="onyx"] .oz-face.in .tx>:nth-child(2){animation-delay:.09s}
+:root[data-skin="onyx"] .oz-face.in .tx>:nth-child(3){animation-delay:.13s}
+:root[data-skin="onyx"] .oz-face.in .tx>:nth-child(4){animation-delay:.16s}
+:root[data-skin="onyx"] .oz-face.in .tx>:nth-child(5){animation-delay:.19s}
+:root[data-skin="onyx"] .oz-face.in .tx>:nth-child(6){animation-delay:.21s}
+
+:root[data-skin="onyx"] .oz-dots{display:flex;gap:2px;justify-content:center;
+  margin-top:4px;flex-wrap:wrap}
+/* The dot is six pixels; the thing you press is twenty-two. */
+:root[data-skin="onyx"] .oz-dot2{width:22px;height:22px;border:0;padding:0;
+  background:none;cursor:pointer;position:relative;flex:0 0 auto}
+:root[data-skin="onyx"] .oz-dot2::after{content:'';position:absolute;inset:8px;
+  border-radius:50%;background:var(--oz-ln2);
+  transition:background .18s var(--ease),inset .18s var(--ease)}
+:root[data-skin="onyx"] .oz-dot2:hover::after{background:var(--oz-ink3)}
+:root[data-skin="onyx"] .oz-dot2.on::after{background:var(--oz-cy);inset:7px;
+  box-shadow:0 0 7px -1px var(--oz-cy)}
+
+/* ============ set completion ============
+   Pies, because each of these is a proportion of its own whole. A row of
+   bars invites you to compare their lengths, and the length of one set's
+   bar against another's means nothing - a hundred and twenty cards and a
+   hundred and ninety-nine are not the same scale. A pie is read against
+   its own circle and nothing else. */
+/* Two by two, not four across. Four rings in a row gave each one a
+   sixty-pixel column in a panel nearly six hundred wide, so the rings
+   were small and the panel was mostly air below them. Square tiles use
+   the height the row already has, and the set code can sit at a size
+   you read rather than decipher. The panel turns over to the next four
+   on its own, the way the card beside it does. */
+:root[data-skin="onyx"] .oz-pies{display:grid;gap:7px;
+  grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-skin="onyx"] .oz-pies[data-n="1"]{grid-template-columns:minmax(0,1fr)}
+/* The rings fade in on a swap, but NOT from nothing. The browser pane
+   stalls animations while it is occluded, and an animation stalled at
+   its first frame with fill-mode both holds that frame - so a panel
+   that starts at opacity 0 can sit there empty indefinitely. Starting
+   at a quarter means the worst a stall can do is look dim.
+   [[animation-stall-on-occluded-pane]] */
+@keyframes oz-swap-in{
+  from{opacity:.25}
+  to  {opacity:1}
+}
+:root[data-skin="onyx"] .oz-pies.in{animation:oz-swap-in .34s var(--ease) both}
+/* Ring left, label right - the same anatomy as the card beside it, and
+   the reason the tile can be short. Stacked, a 300px tile spent its
+   width on nothing and its height on a ring with a four-letter word
+   under it, and that height comes straight out of the binder below. */
+:root[data-skin="onyx"] .oz-pie{display:flex;flex-direction:row;
+  align-items:center;gap:10px;min-width:0;padding:6px 10px;
+  border:1px solid var(--oz-ln);border-radius:var(--oz-r-xs);
+  background:var(--oz-sf2);cursor:pointer;
+  transition:border-color .16s var(--ease),transform .16s var(--ease)}
+:root[data-skin="onyx"] .oz-pie:hover{border-color:var(--oz-cy);transform:translateY(-1px)}
+:root[data-skin="onyx"] .oz-pie.done:hover{border-color:var(--oz-gr)}
+:root[data-skin="onyx"] .oz-pie .pz{position:relative;width:52px;height:52px;
+  flex:0 0 auto;display:grid;place-items:center}
+:root[data-skin="onyx"] .oz-ring2{position:absolute;inset:0;width:100%;height:100%;
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--oz-cy) 30%,transparent))}
+:root[data-skin="onyx"] .oz-pie.done .oz-ring2{
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--oz-gr) 34%,transparent))}
+/* The per cent is the glance. The count is underneath it, literally -
+   same place, revealed on hover or focus, so the eye does not have to
+   move to read the detail it asked for. */
+:root[data-skin="onyx"] .oz-pie .pz i{grid-area:1/1;font-style:normal;
+  font-family:var(--mono);color:var(--oz-ink);line-height:1;
+  transition:opacity .18s var(--ease),transform .18s var(--ease)}
+:root[data-skin="onyx"] .oz-pie .pz .v1{font-size:var(--fs-sm);font-weight:650}
+:root[data-skin="onyx"] .oz-pie .pz .v2{font-size:var(--fs-3xs);color:var(--oz-ink2);
+  opacity:0;transform:translateY(3px)}
+:root[data-skin="onyx"] .oz-pie:hover .pz .v1,
+:root[data-skin="onyx"] .oz-pie:focus-visible .pz .v1,
+:root[data-skin="onyx"] .oz-pie.show .pz .v1{opacity:0;transform:translateY(-3px)}
+:root[data-skin="onyx"] .oz-pie:hover .pz .v2,
+:root[data-skin="onyx"] .oz-pie:focus-visible .pz .v2,
+:root[data-skin="onyx"] .oz-pie.show .pz .v2{opacity:1;transform:none}
+:root[data-skin="onyx"] .oz-pie.done .pz .v1{color:var(--oz-gr)}
+/* the set code is styled with its label block, further down */
+
+/* ============ Overview's binder is a preview ============
+   Filters, sorting, the owned switch and the Binder/Sets/Cores tabs all
+   belong to the page where you work in the binder. Here it is something
+   to look at and page through, so the furniture goes and the sheet gets
+   the height back - which is what makes it land above the fold. */
+:root[data-skin="onyx"][data-route="menu"] .binder .bar{display:none}
+/* ---- a preview has no page numbers ----
+   Which of eight sheets you are on is a fact about working through a
+   binder, not about glancing at one. The two arrows stay: without them
+   there is no way to see past the first sixteen cards, and the turn is
+   the best thing on the page. */
+/* ---- the sheet sits in the middle of the case ----
+   Buying the second row costs card width. The engine puts most of what
+   the cards give up back into the gaps, and what will not fit there is
+   left over - as a margin on one side only, so the page of cards ends up
+   sitting left of centre in its own cover, and the spine, which is drawn
+   down the middle of the cards, lands seventy pixels off the middle of
+   the case.
+
+   Centring the tracks is the whole fix. It is done here rather than by
+   sizing the case to the sheet: the case's width is what the card size is
+   worked out from, so a case that takes its width from the cards is a
+   circle, and it hung the page when it was tried. */
+:root[data-skin="onyx"][data-route="menu"] #page{justify-content:center}
+
+:root[data-skin="onyx"][data-route="menu"] #pagebar{display:none}
+
+:root[data-skin="onyx"][data-route="menu"] #filt-btn,
+:root[data-skin="onyx"][data-route="menu"] #filt-fab{display:none}
+/* ============ rail instruments ============
+   A donut, a radar and a balance beam. Each is fed by a real figure and
+   each has a shape for having nothing to say, because a panel that only
+   draws its happy state is the thing that makes an interface read as
+   generated. */
+
+:root[data-skin="onyx"] .oz-li-top{margin-bottom:3px;color:var(--oz-ink)}
+:root[data-skin="onyx"] .oz-sum.oz-vi{color:var(--oz-vi)}
+:root[data-skin="onyx"] .oz-hit{color:var(--oz-gr);font-weight:650}
+:root[data-skin="onyx"] .oz-dim{color:var(--oz-ink3)}
+/* a shelf that is switched on but holds nothing priced: a ring, not a pie */
+:root[data-skin="onyx"] .oz-ring-flat{width:74px;height:74px;flex:0 0 74px;
+  border-radius:50%;border:9px solid var(--oz-ln2)}
+
+/* ---- the radar ---- */
+/* The scope already draws its two rings with ::before and ::after. A
+   blip has to be read against them from across a desk, so it is bigger
+   than the 5px dot it was and carries its own glow. */
+:root[data-skin="onyx"] .oz-blip{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--oz-vi) 22%,transparent),
+             0 0 9px -1px var(--oz-vi)}
+/* at or under the price you set: the one you act on */
+:root[data-skin="onyx"] .oz-blip.met{background:var(--oz-gr);width:9px;height:9px;
+  margin:-4.5px 0 0 -4.5px;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--oz-gr) 26%,transparent),
+             0 0 12px -1px var(--oz-gr)}
+
+/* ---- the scales ----
+   The beam tips by the gap between the piles, capped at nine degrees in
+   script. The pans stay upright, because a pan that tips with the beam
+   spills - and the figures in them have to stay readable. */
+:root[data-skin="onyx"] .oz-scale{display:grid;
+  grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;
+  padding:4px 0 2px}
+/* Both pans centred under their own label. Ranging one left and the
+   other right pushed the two figures to opposite edges with the beam
+   adrift between them; a balance reads as a balance when each side is
+   centred on its own arm. align-items does the work - text-align alone
+   cannot centre the children of a flex column. */
+/* a panel you can walk into says so under the pointer */
+:root[data-skin="onyx"] .oz-card[data-go-card]{cursor:pointer}
+:root[data-skin="onyx"] .oz-card[data-go-card]:hover{border-color:var(--oz-ln2)}
+:root[data-skin="onyx"] .oz-card[data-go-card] button,
+:root[data-skin="onyx"] .oz-card[data-go-card] a{cursor:pointer}
+
+:root[data-skin="onyx"] .oz-pan{display:flex;flex-direction:column;gap:1px;
+  min-width:0;align-items:center;text-align:center}
+:root[data-skin="onyx"] .oz-pan.them{text-align:center}
+:root[data-skin="onyx"] .oz-pan .k{font-size:var(--fs-3xs);letter-spacing:.07em;
+  text-transform:uppercase;color:var(--oz-ink3)}
+:root[data-skin="onyx"] .oz-pan .m{font:650 var(--fs-md)/1.1 var(--mono);color:var(--oz-ink)}
+:root[data-skin="onyx"] .oz-pan .c{font-size:var(--fs-2xs);color:var(--oz-ink2)}
+:root[data-skin="onyx"] .oz-pan.you .m{color:var(--oz-cy)}
+:root[data-skin="onyx"] .oz-pan.them .m{color:var(--oz-pk)}
+:root[data-skin="onyx"] .oz-beam{position:relative;width:46px;height:30px}
+:root[data-skin="onyx"] .oz-beam u{position:absolute;left:0;right:0;top:11px;height:2px;
+  border-radius:2px;background:linear-gradient(90deg,var(--oz-cy),var(--oz-pk));
+  transform:rotate(var(--tilt,0deg));transform-origin:50% 50%;
+  transition:transform .42s cubic-bezier(.34,1.3,.5,1)}
+:root[data-skin="onyx"] .oz-beam i{position:absolute;left:50%;top:12px;
+  width:0;height:0;margin-left:-6px;
+  border-left:6px solid transparent;border-right:6px solid transparent;
+  border-top:13px solid var(--oz-ln2)}
+:root[data-skin="onyx"] .oz-scale.level .oz-beam u{background:var(--oz-ln2)}
+
+:root[data-skin="onyx"] .oz-verdict{margin-top:8px;padding:5px 9px;
+  border-radius:var(--oz-r-xs);font-size:var(--fs-2xs);font-weight:600;
+  text-align:center;border:1px solid var(--oz-ln2);background:var(--oz-sf2)}
+:root[data-skin="onyx"] .oz-verdict.ok{color:var(--oz-gr);
+  border-color:color-mix(in srgb,var(--oz-gr) 40%,transparent)}
+:root[data-skin="onyx"] .oz-verdict.out{color:var(--oz-rd);
+  border-color:color-mix(in srgb,var(--oz-rd) 36%,transparent)}
+:root[data-skin="onyx"] .oz-verdict.in{color:var(--oz-cy);
+  border-color:color-mix(in srgb,var(--oz-cy) 36%,transparent)}
+
+@media (prefers-reduced-motion:reduce){
+  :root[data-skin="onyx"] .oz-beam u{transition:none}
+}
+/* ============ the cube turn ============
+   Each tile is a solid with the old card on its front and the new
+   one on the side that rotates into view. A layer - a column, or a
+   row - turns together, and the next layer starts a third of a
+   turn later, which is what makes it read as a cube being turned
+   rather than a grid of cards flipping at random.
+
+   The perspective is per tile rather than on the stage. A shared
+   vanishing point would skew the tiles at the edges of a wide
+   sheet into trapezia; and a perspective on an ancestor makes that
+   ancestor the containing block for every position:fixed thing
+   that ever lands inside it, which is a trap this project has
+   already fallen into once. */
+.cz-stage{position:absolute;z-index:6;pointer-events:none;overflow:hidden}
+.cz-cell{position:absolute;transform-style:preserve-3d;will-change:transform;
+  /* .62,.03 leaves flat fast and arrives hard. A page leaves slowly,
+     spends its time mid-arc and settles - eased at both ends. */
+  animation:cz-turn var(--cz-run,280ms) var(--cz-wait,0ms) both
+            cubic-bezier(.4,.02,.22,1)}
+.cz-face{position:absolute;left:0;top:0;overflow:hidden;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden}
+/* the face's one child is the cloned card, which must fill it */
+.cz-face>*{position:absolute;inset:0;width:100%;height:100%;margin:0}
+
+@keyframes cz-turn{
+  from{transform:perspective(var(--cz-persp,760px)) rotateY(0deg)}
+  to  {transform:perspective(var(--cz-persp,760px)) var(--cz-end,rotateY(-90deg))}
+}
+/* A row face holds a whole row, each card where it sat, so its children
+   place themselves instead of filling the face. */
+.cz-rowface>*{position:static;inset:auto;width:auto;height:auto}
+
+/* A quarter turn shows the tile edge-on at the halfway point, where
+   a flat fill reads as a card vanishing. The shade darkens into the
+   turn and lifts out of it, so the tile looks lit from the front
+   and the edge looks like an edge. */
+.cz-face::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:#000;opacity:0;will-change:opacity;
+  animation:cz-shade var(--cz-run,280ms) var(--cz-wait,0ms) both ease-in-out}
+.cz-b::after{animation-name:cz-shade-in}
+@keyframes cz-shade{from{opacity:0}to{opacity:.55}}
+@keyframes cz-shade-in{from{opacity:.55}to{opacity:0}}
+
+/* ---- one page change, one transition ----
+   With the leaf switched off the engine falls back to its own
+   cross-fade on the grid. That fade would run underneath the tiles
+   as they turn, so the cards would be dissolving and rotating at
+   the same time. The turn is the transition here. */
+:root[data-skin="onyx"] .page.tl,
+:root[data-skin="onyx"] .page.tr{animation:none}
+
+/* ============ right rail ============ */
+.oz-rail{display:flex;flex-direction:column;gap:14px;min-width:0}
+.oz-rail .oz-card>h3 .oz-plus{margin-left:auto;width:20px;height:20px;border-radius:6px;
+  display:grid;place-items:center;color:var(--oz-ink3);
+  background:var(--oz-sf2);border:1px solid var(--oz-ln)}
+.oz-rail .oz-card>h3 .oz-plus:hover{color:var(--oz-ink);border-color:var(--oz-ln2)}
+
+.oz-split{display:flex;align-items:center;gap:13px}
+.oz-donut{width:92px;height:92px;flex:0 0 auto}
+.oz-lines{min-width:0;flex:1 1 auto}
+.oz-sum{font-family:var(--mono);font-size:22px;color:var(--oz-am);font-weight:600}
+.oz-li{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:11.5px;
+  color:var(--oz-ink2);min-width:0}
+.oz-li i{width:7px;height:7px;border-radius:2px;flex:0 0 auto}
+.oz-li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.oz-radar{display:flex;align-items:center;gap:13px}
+.oz-scope{position:relative;width:92px;height:92px;flex:0 0 auto;border-radius:50%;
+  background:radial-gradient(circle,rgba(168,85,247,.16),transparent 70%);
+  border:1px solid rgba(168,85,247,.3);overflow:hidden}
+.oz-scope::before,.oz-scope::after{content:'';position:absolute;border-radius:50%;
+  border:1px solid rgba(168,85,247,.22)}
+.oz-scope::before{inset:15px} .oz-scope::after{inset:30px}
+.oz-sweep{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0deg 300deg,rgba(168,85,247,.45) 356deg,transparent 360deg);
+  animation:oz-sweep 4s linear infinite}
+@keyframes oz-sweep{to{transform:rotate(360deg)}}
+.oz-blip{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--oz-vi);
+  box-shadow:0 0 8px var(--oz-vi)}
+
+.oz-row{display:flex;align-items:center;gap:9px;padding:8px 0;font-size:11.5px;
+  color:var(--oz-ink2);border-top:1px solid var(--oz-ln)}
+.oz-row:first-child{border-top:none}
+.oz-row b{color:var(--oz-ink);font-weight:500}
+.oz-row .oz-go{margin-left:auto;color:var(--oz-ink3);flex:0 0 auto}
+
+.oz-deal{display:flex;gap:11px;align-items:flex-start}
+.oz-badge{width:46px;height:46px;flex:0 0 auto;border-radius:12px;display:grid;
+  place-items:center;background:rgba(52,211,153,.1);
+  border:1px solid rgba(52,211,153,.3);color:var(--oz-gr)}
+.oz-badge svg{width:20px;height:20px}
+.oz-deal .t{font-size:12px;color:var(--oz-ink);font-weight:500}
+.oz-deal .d{margin-top:5px;font-size:11px;color:var(--oz-ink2);line-height:1.5}
+.oz-deal .d em{font-style:normal;color:var(--oz-gr);font-family:var(--mono)}
+
+.oz-scale{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.oz-pan{flex:1 1 0;min-width:0;text-align:center;padding:9px 7px;border-radius:var(--oz-r-sm);
+  background:var(--oz-sf2);border:1px solid var(--oz-ln)}
+.oz-pan .k{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--oz-ink3)}
+.oz-pan .v{display:block;margin-top:3px;font-size:13px;color:var(--oz-ink)}
+.oz-pan .m{display:block;font-family:var(--mono);font-size:11px;margin-top:2px}
+.oz-pan.you .m{color:var(--oz-cy)} .oz-pan.them .m{color:var(--oz-pk)}
+.oz-fulcrum{flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center;
+  color:var(--oz-ink3)}
+.oz-verdict{margin-top:10px;padding:7px 11px;border-radius:999px;text-align:center;
+  font-size:11px;font-family:var(--mono)}
+.oz-verdict.fair{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:var(--oz-gr)}
+.oz-verdict.off{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:var(--oz-am)}
+
+.oz-cfg{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:11px;
+  border-top:1px solid var(--oz-ln)}
+.oz-cfg:first-child{border-top:none}
+.oz-cfg .k{color:var(--oz-ink3);flex:0 0 auto}
+.oz-cfg .v{margin-left:auto;padding:3px 9px;border-radius:999px;font-size:10.5px;
+  background:var(--oz-sf2);border:1px solid var(--oz-ln);color:var(--oz-ink2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.oz-cfg .v:hover{color:var(--oz-ink);border-color:var(--oz-ln2)}
+
+.oz-empty{font-size:11px;color:var(--oz-ink3);line-height:1.6}
+
+/* the rail is a strip under the cards on a narrow screen, never a
+   column squeezed beside them */
+@media (max-width:1359px){
+  .oz-rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(252px,1fr))}
+}
+
+/* ---- the toolbar's left block actually shrinks ----
+   It is already flex:0 1 auto with min-width:0, but the label inside it
+   is one unbreakable word, so the block never gave a pixel and the row
+   wrapped when it was two pixels short. Now the label truncates and the
+   row holds at any width instead of tipping over at one of them. */
+@media (min-width:920px){
+  /* ---- the toolbar was two pixels short ----
+     Not because it grew: because this skin spends width the base app
+     did not. The shell is padded wider and the binder sits in a case,
+     and between them that is twenty pixels of inner width gone - which
+     at this one size tipped a 63px row of controls into two.
+
+     Forbidding the wrap was the wrong answer: the row then shrinks the
+     menus instead and they wrap inside themselves, which is the same
+     second line with worse manners. The width is simply given back. */
+  :root[data-skin="onyx"] .bar{column-gap:7px}
+  :root[data-skin="onyx"] .bar>.bar-left{min-width:0;max-width:180px;overflow:hidden}
+  :root[data-skin="onyx"] .bar>.bar-left>*{min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+
+  /* ---- a group of controls is one thing ----
+     "Order by" and the grid/list switch are one group, 235px wide and
+     wanting about 237. Being allowed to wrap, they took a second line
+     inside their own box over those two pixels - which pushed the
+     toolbar from 63px to 109px and left "Most valuable" floating above
+     everything else.
+
+     A group does not break up. If the row genuinely cannot carry them
+     all, the whole group steps down together, which reads as a layout
+     rather than as a fault. */
+  :root[data-skin="onyx"] .toolset>.tgrp,
+  :root[data-skin="onyx"] .toolset>.seg2{flex:0 0 auto;flex-wrap:nowrap}
+}
+@media (min-width:920px) and (max-width:1359px){
+  :root[data-skin="onyx"] .shell{padding-left:12px;padding-right:12px}
+}
+@media (max-width:719px){
+  /* 270px of header before a single card is a third of the screen. The
+     wordmark's second line, the logo and the padding come down, and the
+     chips and tabs each hold one scrolling row instead of wrapping. */
+  .oz-brand{flex-wrap:wrap;gap:8px;padding:7px 12px}
+  .oz-search{order:3;flex:1 1 100%}
+  .oz-logo{width:30px;height:30px;border-radius:9px}
+  .oz-logo svg{width:18px;height:18px}
+  .oz-name{font-size:15px}
+  .oz-sub{margin-top:1px}
+  .oz-sub #oz-ver{display:none}
+  .oz-chips{justify-content:flex-start;margin:0 -12px;padding:0 12px}
+  /* The rate and the freshness are reference, the tabs are how you get
+     anywhere. Sharing one 375px row left the tabs 90px wide, so the two
+     pills step down to their own line and the tabs take the width. */
+  .oz-nav{top:auto;position:static;padding:0 12px;flex-wrap:wrap;
+    justify-content:space-between}
+  .oz-tabwrap{order:-1;flex:1 1 100%;margin:0 -12px;padding:0 12px}
+  .oz-rate,.oz-sync{margin-bottom:7px;max-width:48%}
+  .oz-tab{padding:11px 11px;min-height:44px}
+  .oz-tabs{justify-content:flex-start}
+
+  /* ---- the summary does not get the whole first screen ----
+     Stacked, the three cards put 900px between opening the app and
+     seeing a card, and this binder is used one-handed in a shop. They
+     become one swipeable row instead: all three still there, the
+     binder back near the top. */
+  .oz-top,.oz-top.thin{display:flex;gap:10px;overflow-x:auto;
+    scroll-snap-type:x mandatory;scrollbar-width:none;
+    margin:0 -12px 12px;padding:0 12px 2px}
+  .oz-top::-webkit-scrollbar{display:none}
+  .oz-top>.oz-card{flex:0 0 86%;scroll-snap-align:center}
+  .oz-rings{grid-template-columns:1fr 1fr}
+  :root[data-skin="onyx"] .shell{padding:12px 12px 22px}
+  .oz-worth{font-size:27px}
+  /* Same reasoning as the desktop rule, and the same trap: anchored to
+     the card's bottom it lands exactly on Export list / Deals / Wishlist,
+     which on a phone are the only way to reach any of the three. It
+     stays beside the figure, on the half of the card the figure does
+     not use. */
+  .oz-spark{left:0;right:0;top:28px;bottom:auto;height:66px;opacity:.6;
+    -webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.2) 30%,#000 60%);
+    mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.2) 30%,#000 60%)}
+
+  /* A 108px button holding a 16px icon and nothing else is a waste of the
+     one axis a phone is short of. The labels come back - the row is wide
+     enough for all three, and Binder / Sets / Cores is not a thing to
+     guess at from a glyph. */
+  :root[data-skin="onyx"] #view-tabs .tl{display:inline;font-size:var(--fs-2xs)}
+  :root[data-skin="onyx"] #view-tabs button{gap:6px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .oz-sweep,.oz-dot::before{animation:none}
+  /* The turn is not built at all under reduced motion - cubeOn()
+     checks the same query - but if one is ever in flight when the
+     setting changes, it must not be left mid-rotation. */
+  .cz-cell,.cz-face::after{animation:none}
+  .oz-face,.oz-pies{animation:none;opacity:1}
+  .oz-pie .pz i{transition:none}
+  .cz-stage{display:none}
+}
+
+/* the rail scrolls inside itself on a short window; a thin bar is the only
+   sign the user gets that there is more below, so it stays visible */
+:root[data-skin="onyx"] .oz-rail{scrollbar-width:thin;
+  scrollbar-color:var(--oz-ln2) transparent}
+:root[data-skin="onyx"] .oz-rail::-webkit-scrollbar{width:8px}
+:root[data-skin="onyx"] .oz-rail::-webkit-scrollbar-thumb{
+  background:var(--oz-ln2);border-radius:4px}
+:root[data-skin="onyx"] .oz-rail::-webkit-scrollbar-track{background:transparent}
+
+/* ---- the pulse carries its numbers ----
+   One card and a peso figure left most of the panel empty. The move as
+   a percentage says whether a 3,668 jump is a lot for this card; the
+   per-copy price says what one is worth now rather than the pile; the
+   set code and rarity say which printing is on the shelf, because a
+   card with four printings has four different prices. All of it is
+   read off the same copies the figure came from. */
+:root[data-skin="onyx"] .oz-face .oz-mv{display:flex;align-items:baseline;
+  gap:8px;flex-wrap:wrap;font-family:var(--mono);line-height:1}
+:root[data-skin="onyx"] .oz-face .oz-mv b{font-size:var(--fs-sm);font-weight:650}
+:root[data-skin="onyx"] .oz-face.up .oz-mv b{color:var(--oz-gr)}
+:root[data-skin="onyx"] .oz-face.dn .oz-mv b{color:var(--oz-rd)}
+:root[data-skin="onyx"] .oz-face .oz-mv i{font-style:normal;
+  font-size:var(--fs-2xs);color:var(--oz-ink2)}
+:root[data-skin="onyx"] .oz-face .tg{display:flex;gap:5px;flex-wrap:wrap;
+  margin-top:2px}
+:root[data-skin="onyx"] .oz-face .tg em{font-style:normal;
+  font:600 var(--fs-3xs)/1 var(--mono);letter-spacing:.04em;
+  padding:4px 6px;border-radius:var(--oz-r-xs);
+  background:var(--oz-sf3);color:var(--oz-ink2);
+  border:1px solid var(--oz-ln)}
+:root[data-skin="onyx"] .oz-face .tg em.r{color:var(--oz-cy);
+  border-color:color-mix(in srgb,var(--oz-cy) 34%,transparent)}
+:root[data-skin="onyx"] .oz-face .tg em.k{background:none;border-color:transparent;
+  color:var(--oz-ink3);padding-left:0}
+
+/* the set panel gets dots of its own, under the rings */
+:root[data-skin="onyx"] #oz-sdots:empty{display:none}
+
+/* A held band is a row sitting still, waiting its turn. The shade on
+   .cz-face is the light rolling across a face as it goes over; on
+   something that is not moving it just darkens the row. */
+.cz-hold-row::after{content:none}
+.cz-hold{z-index:5}
+.cz-slice{z-index:7}
+
+:root[data-skin="onyx"] .oz-pie .pl{display:flex;flex-direction:column;
+  gap:3px;min-width:0;text-align:left}
+:root[data-skin="onyx"] .oz-pie .pl b{font:650 var(--fs-base)/1 var(--mono);
+  letter-spacing:.04em;color:var(--oz-ink)}
+/* When it came out. It is why these four sets are the four you are
+   looking at, and without it the ordering is a mystery. */
+:root[data-skin="onyx"] .oz-pie .pl u{text-decoration:none;
+  font:500 var(--fs-3xs)/1 var(--mono);color:var(--oz-ink3)}
+:root[data-skin="onyx"] .oz-pie.done .pl b{color:var(--oz-gr)}
+
+/* ---- before, after, and what that was worth ----
+   Three registers, largest first: the price moving, the size of the move,
+   and then the pile it happened to. The old price is struck through and
+   set back so the eye lands on the new one without having to read the
+   arrow to know which way round they go. */
+:root[data-skin="onyx"] .oz-face .ba{display:flex;align-items:baseline;
+  gap:7px;font-family:var(--mono);line-height:1;flex-wrap:wrap}
+:root[data-skin="onyx"] .oz-face .ba s{font-size:var(--fs-sm);
+  color:var(--oz-ink3);text-decoration-thickness:1px}
+:root[data-skin="onyx"] .oz-face .ba em{font-style:normal;
+  font-size:var(--fs-xs);color:var(--oz-ink3)}
+:root[data-skin="onyx"] .oz-face .ba b{font-size:var(--fs-xl);font-weight:650;
+  color:var(--oz-ink);letter-spacing:-.01em}
+:root[data-skin="onyx"] .oz-face.up .ba b{color:var(--oz-gr)}
+:root[data-skin="onyx"] .oz-face.dn .ba b{color:var(--oz-rd)}
+
+/* a rarity each, when there is more than one printing on the shelf */
+:root[data-skin="onyx"] .oz-face .tg{row-gap:4px}
+
+/* ---- the Overview gives its height to the binder ----
+   Everything above the case is chrome around three summaries; the case
+   is the thing. Each pixel the top row keeps costs the preview half a
+   pixel of card height on each of two rows, and a card is 1.46 times as
+   tall as it is wide - so forty pixels up here is nearly thirty off the
+   width of every card down there, which is the difference between",
+   twenty-four small ones and twenty you can look at. */
+:root[data-skin="onyx"] .oz-top{margin-bottom:11px}
+/* On the preview the row above is a summary, not a section: the chips
+   at its foot and the first row of cards belong to the same glance. */
+@media (min-width:980px){
+  :root[data-skin="onyx"][data-route="menu"] .oz-top{margin-bottom:6px}
+}
+:root[data-skin="onyx"] #oz-top>.oz-card>h3{padding:10px 13px 0}
+:root[data-skin="onyx"] #oz-top>.oz-card>.oz-body{padding:9px 13px 11px}
+:root[data-skin="onyx"] .oz-dot2{width:18px;height:18px}
+:root[data-skin="onyx"] .oz-dot2::after{inset:6px}
+:root[data-skin="onyx"] .oz-dot2.on::after{inset:5px}
+
+/* ---- a thumb is not a mouse pointer ----
+   The page dots came down to 18px when the top row was compacted, which
+   is fine under a cursor and far under the 44px a thumb needs. Fourteen
+   dots cannot each be 44 wide on a 375px screen, so they take the height
+   instead: 26 by 44 is a target you hit without looking, and the row
+   grows by a line the phone can spare. The dot drawn inside stays the
+   same size - this is reach, not weight. */
+@media (max-width:919px){
+  :root[data-skin="onyx"] .oz-dots{margin-top:0}
+  :root[data-skin="onyx"] .oz-dot2{width:26px;height:44px}
+  :root[data-skin="onyx"] .oz-dot2::after{inset:17px 10px}
+  :root[data-skin="onyx"] .oz-dot2.on::after{inset:16px 9px}
+}
+
+/* ---- the pulse spends less height, so the cards can have it ----
+   Every 2px off this panel is 1px of card height on each of two rows,
+   and a card is 1.46 times as tall as it is wide. The name at three
+   lines and the chips at two rows were the two places paying for space
+   they did not need: a third line of a card name is almost always the
+   tail of a subtitle, and the chips fit in one row at any width the
+   panel actually gets. */
+:root[data-skin="onyx"] .oz-face .nm{-webkit-line-clamp:2}
+:root[data-skin="onyx"] .oz-face .tx{gap:4px}
+:root[data-skin="onyx"] .oz-face .ba b{font-size:var(--fs-lg)}
+/* The price pair is one thought - old, arrow, new. Wrapped across two
+   lines it reads as two separate figures and the arrow points at a line
+   break. It is short enough to never need the wrap. */
+:root[data-skin="onyx"] .oz-face .ba{flex-wrap:nowrap}
+:root[data-skin="onyx"] .oz-face .tg{flex-wrap:nowrap;overflow:hidden}
+:root[data-skin="onyx"] .oz-face .tg em{flex:0 0 auto}
+:root[data-skin="onyx"] .oz-dots{margin-top:3px}
+:root[data-skin="onyx"] #oz-top>.oz-card>.oz-body{padding:8px 13px 10px}
+
+/* ================================================================
+   THE CAPTION GOES ON THE CARD, ON THE PREVIEW TOO
+
+   A caption under a card costs 28px per row, and the preview has two
+   rows, so 56px of the window is spent on text that the base app
+   already knows how to put on the artwork - it does exactly this below
+   920px, scrim and all. Here that 56px is the difference between a
+   148px card and a 177px one, and the card is what the page is for.
+
+   The engine reads this from the DOM rather than from a flag: capH is
+   zero when .cap-row computes to position:absolute. So switching the
+   rules on is the whole change - fitLayout picks it up by itself.
+
+   Lifted from index.html's own max-width:919px block so the two stay
+   the same treatment, scoped to the preview route.
+   ================================================================ */
+  :root[data-skin="onyx"][data-route="menu"] .slot{position:relative;gap:0}
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row{position:absolute;left:0;right:0;bottom:0;z-index:4;
+    height:auto;min-height:0;padding:16px 5px 4px;gap:4px;
+    background:linear-gradient(to top,rgba(0,0,0,.9) 0,rgba(0,0,0,.72) 52%,transparent 100%);
+    pointer-events:none;border-radius:0 0 var(--r-sm) var(--r-sm)}
+  :root[data-skin="onyx"][data-route="menu"] /* white on the scrim,
+  :root[data-skin="onyx"][data-route="menu"] not the page's ink - this sits on artwork now */
+  .slot>.cap-row .cap-s,
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row .cap-p,
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row .cap-ea,
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row .cap-srp,
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row .cap-more{color:#FFFFFF}
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row .cap-srp,
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row .cap-ea{opacity:.72}
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row .cap-p{font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row .cap-s{text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  :root[data-skin="onyx"][data-route="menu"] /* ---- one price on a phone,
+  :root[data-skin="onyx"][data-route="menu"] and it is the one per card ----
+     Under a 110px card "₱3,
+  :root[data-skin="onyx"][data-route="menu"] 171 ea ₱9,
+  :root[data-skin="onyx"][data-route="menu"] 513" does not fit,
+  :root[data-skin="onyx"][data-route="menu"] and the half that
+     got clipped was the total - so the line read "₱9". Between the two,
+  :root[data-skin="onyx"][data-route="menu"] the
+     per-card price is the one that means something at a table: the total is
+     that number times the ×3 badge sitting directly above it,
+  :root[data-skin="onyx"][data-route="menu"] which is
+     arithmetic you can do and a shopkeeper cannot argue with. So the total
+     goes,
+  :root[data-skin="onyx"][data-route="menu"] and the price that stays keeps "ea" to say which one it is. */
+  .slot>.cap-row .cap-v.stacked .cap-p{display:none}
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row .cap-v.stacked .cap-ea{opacity:1;font-weight:600;
+    text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row .cap-ea i{font-style:normal;font-weight:400;opacity:.66}
+  :root[data-skin="onyx"][data-route="menu"] /* the price is the thing you came for,
+  :root[data-skin="onyx"][data-route="menu"] so it gets its own line under the
+     rarity and code rather than fighting them for width */
+  .slot>.cap-row{flex-wrap:wrap;justify-content:flex-start}
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row .cap-id{flex:1 1 100%;gap:4px}
+  :root[data-skin="onyx"][data-route="menu"] .slot>.cap-row .cap-v{flex:1 1 100%;justify-content:flex-start;gap:5px}
+  :root[data-skin="onyx"][data-route="menu"] /* an empty pocket has no art to sit on */
+  .pocket-empty+.cap-row{background:none}
+  :root[data-skin="onyx"][data-route="menu"] /* The caption is on the artwork here,
+  :root[data-skin="onyx"][data-route="menu"] and the rarity chip sits at the
+     bottom of it too,
+  :root[data-skin="onyx"][data-route="menu"] so one moves. The chip goes to the top,
+  :root[data-skin="onyx"][data-route="menu"] where the only
+     other thing is the owned count on the opposite corner. */
+  .slot .pocket .pk-r{top:0;bottom:auto;align-items:flex-start;padding:4px 4px 16px;
+    background:linear-gradient(to bottom,rgba(0,0,0,.72) 0,rgba(0,0,0,.35) 55%,transparent 100%)}
+  :root[data-skin="onyx"][data-route="menu"] /* the owned badge would collide with the scrim's top edge */
+  .pocket .qty,
+  :root[data-skin="onyx"][data-route="menu"] .pocket .add{z-index:5}
+
+/* ---- the card in the showcase is the point of the showcase ----
+   77px wide was a thumbnail beside five lines of text, and the panel is
+   as tall as the text whatever the picture does - so the picture was
+   small AND the space beside it was empty. At 122 it stands as tall as
+   the lines it belongs to and the panel does not grow by a pixel. */
+:root[data-skin="onyx"] .oz-face .ar img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ---- the last 16px at the foot of the page ----
+   The shell pads 28px below its content, which is right for a page you
+   scroll and wrong for one sized to the window: there it is 28px of
+   nothing under the case, and 16 of them buy another 5px on every card.
+   Preview only - everywhere else the page scrolls and wants the floor. */
+:root[data-skin="onyx"][data-route="menu"] .shell{padding-bottom:12px}
+
+/* ================================================================
+   ONE ROW, THREE PANELS, ONE SHAPE
+
+   The three read as three different things because they were three
+   different heights of content in boxes stretched to match whichever
+   had most to say. The box that won carried its content at the top and
+   a band of nothing underneath; the one beside it was cramped.
+
+   So the row names a height and all three fill it. Picture to the panel
+   edge in one, rings stretched to the floor in the next, figures top and
+   buttons bottom in the third. Same frame, same rhythm, three answers.
+
+   Two ids in these selectors, deliberately: the per-panel padding rules
+   above carry an id and four classes, and a rule with one id loses to
+   them however much later it comes. That is how the picture ended up
+   inset 26px from an edge it was supposed to be flush with.
+   ================================================================ */
+@media (min-width:980px){
+  /* ---- the row takes the height its content asks for ----
+     Third time. A fixed `height` spills whatever does not fit, and it
+     spills from BOTH ends: the card name went off the top, the rarity
+     chips off the bottom, and the net-worth line right out through the
+     floor of its panel. The height cannot be a number I pick, because
+     the thing it has to hold is text at whatever size the reader's
+     display renders it.
+
+     So nothing is pinned. Three grid cells in one row already stretch to
+     the tallest of them, so the row is as tall as the fullest panel
+     needs and the other two match it. A floor keeps it from collapsing
+     on a thin day.
+
+     overflow:hidden on the panel is the backstop: whatever else goes
+     wrong, nothing escapes the box it belongs to again.
+
+     A definite height is what lets the card fill its column: height ->
+     body -> face -> the art stretches to it -> aspect-ratio makes that a
+     width. The reason a fixed height spilled before was six lines of
+     text in a five-line box; the fix was the sixth line, not the box. */
+  :root[data-skin="onyx"] #oz-top>.oz-card{
+    min-height:200px;display:flex;flex-direction:column;overflow:hidden}
+  :root[data-skin="onyx"] #oz-top>.oz-card>.oz-body{
+    flex:1 1 auto;min-height:0;gap:6px}
+
+  /* ---- the card fills its column, whole ----
+     The box is cut to a card's own proportions, so filling it and
+     showing all of it are the same thing: nothing is trimmed and
+     nothing is padded. That only works while the panel height is a
+     real number, which the rule above is for. */
+  :root[data-skin="onyx"] #oz-top>#oz-pulse>.oz-body{
+    padding:0;display:block;min-height:0}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-show{
+    display:block;height:100%;min-width:0;min-height:0}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face{
+    display:flex;align-items:stretch;height:100%;width:100%;
+    padding:0;gap:0;margin:0;position:static;transform:none}
+  /* The column is a share of the panel WIDTH. Width is the one thing in
+     this panel that nothing else depends on, so sizing from it cannot
+     loop: height from width loops, width from height loops, width from
+     the parent does not. 36% lands within a few pixels of a card's own
+     shape at the heights this row actually takes, and `contain` makes
+     the remainder a thin band at top and bottom rather than a slice off
+     the sides. The art is never cut. */
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .ar{
+    /* The ceiling matters more than the share. A card at 36% of a 586px
+       panel is 211 wide and therefore 308 tall, and the row is as tall
+       as its tallest panel - so on a wide screen the art was quietly
+       taking 44px off every card in the binder below it. 182 is as big
+       as it gets; past that the screen is better spent on the binder. */
+    /* Floor to ceiling. The column is a share of the panel WIDTH, which
+       nothing else depends on, and it is a BIG share deliberately: the
+       box has to be at least rowHeight x 0.686 or `cover` starts taking
+       the crop out of the sides, and the sides are where the art is.
+       Wider than card-shaped it trims a sliver of the top and bottom
+       border instead, which costs nothing you look at.
+
+       The ceiling is really a ceiling on the ROW. The art has no aspect
+       ratio of its own here, so its height falls back to the picture's
+       own proportions at whatever width it is given - which means the
+       width sets the height of the whole summary row, and every pixel
+       of it comes off the binder below. 200 wide is a 292 row. */
+    position:static;flex:0 0 var(--oz-art-w,clamp(118px,32%,160px));
+    align-self:stretch;
+    width:auto;height:auto;aspect-ratio:auto;min-height:0;
+    /* A mat, not a crop. `cover` filled the box by throwing away
+       whatever did not fit, which on a box a few pixels off card-shaped
+       meant a sliver of the border - and the border is part of the
+       card. `contain` shows all of it; the padding keeps it off the
+       panel edge so it reads as a card on a mat rather than a picture
+       bleeding into the join. */
+    padding:7px;box-sizing:border-box;overflow:hidden;border:0;
+    background:var(--oz-void);
+    border-radius:var(--oz-r) 0 0 var(--oz-r);box-shadow:none}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .ar img{
+    width:100%;height:100%;object-fit:contain;object-position:center;
+    display:block;border-radius:3px}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face{padding:0}
+  /* the heading moved into the text column, so the band above it goes */
+  :root[data-skin="onyx"] #oz-top>#oz-pulse>h3{display:none}
+
+  /* Ranged from the top, so nothing is ever pushed off it. Slack all
+     gathers in one place - above the dots - instead of being shared out
+     between every line, which is what tore the block apart at both ends. */
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .tx{
+    flex:1 1 auto;min-width:0;height:auto;
+    padding:13px 16px 12px 17px;
+    /* space-between is safe here and it was not before. Two things
+       changed: the row now grows to its tallest panel, so this column
+       can have slack but never a deficit, and .oz-face aligns stretch
+       rather than centre - centring a column taller than its row is what
+       pushed the name off the top. Where free space is negative the spec
+       makes this behave as flex-start anyway, so the bad case degrades
+       to the safe one instead of tearing open at both ends. */
+    justify-content:space-between;gap:6px;overflow:hidden}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .tx>.oz-dots{
+    margin-top:auto;padding-top:8px}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-dots{
+    justify-content:flex-start;margin-top:0;flex-wrap:nowrap}
+
+  /* ---- read at arm's length, not under a loupe ----
+     The panel is 300px tall and 480 wide and it was carrying 11px type,
+     which is how it came to look like a caption floating in a box. These
+     are the numbers the page exists to tell you, so they are sized like
+     it: the new price is the loudest thing on the row after the
+     portfolio figure itself. */
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .tx{gap:7px}
+  /* the card name is the headline of this panel, so it is set like one */
+  /* The picture came down from 200 to 176 and the type comes down with
+     it. A 26px name beside a smaller card reads as a caption that has
+     outgrown its picture; the proportions matter more than the sizes. */
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .nm{
+    font-size:var(--fs-lg);line-height:1.16;-webkit-line-clamp:2;
+    font-weight:700;letter-spacing:-.012em;color:var(--oz-ink)}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .ba{gap:10px}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .ba b{
+    font-size:var(--fs-xl);line-height:1}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .ba s{
+    font-size:var(--fs-sm)}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .oz-mv{
+    display:flex;flex-direction:row;align-items:baseline;
+    gap:10px;flex-wrap:nowrap}
+  /* the change and the percentage support the price - they are not it */
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .oz-mv b{
+    font-size:var(--fs-sm)}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .oz-mv i{
+    font-size:var(--fs-xs)}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .sb{
+    font-size:var(--fs-xs)}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .tg em{
+    font-size:var(--fs-xs);padding:3px 9px}
+
+  /* ---- the rings reach the floor ---- */
+  :root[data-skin="onyx"] #oz-top>#oz-tele>.oz-body{
+    display:flex;flex-direction:column}
+  :root[data-skin="onyx"] #oz-top>#oz-tele .oz-pies{
+    flex:1 1 auto;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
+  :root[data-skin="onyx"] #oz-top>#oz-tele .oz-pies[data-n="1"],
+  :root[data-skin="onyx"] #oz-top>#oz-tele .oz-pies[data-n="2"]{
+    grid-template-rows:minmax(0,1fr)}
+  :root[data-skin="onyx"] #oz-top>#oz-tele .oz-pie{height:100%}
+
+  /* ---- figures at the top, the things you press at the bottom ---- */
+  :root[data-skin="onyx"] #oz-top>#oz-worth>.oz-body{
+    display:flex;flex-direction:column;justify-content:space-between}
+}
+
+/* The chart used to stop against the card's border with a full-strength
+   edge, which read as a crop rather than as the end of the line. The
+   last four per cent softens, so it finishes inside the card. */
+.oz-spark{
+  -webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.25) 24%,#000 52%,#000 96%,rgba(0,0,0,.35) 100%);
+  mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.25) 24%,#000 52%,#000 96%,rgba(0,0,0,.35) 100%)}
+
+/* ---- the dots belong to the panel, not to the column ----
+   They moved into the text column so the picture could have the whole
+   left edge on a desktop. On a phone that column is about 160px wide and
+   eight dots at 26 are 208, so they wrapped to a second row and the
+   panel grew from 250 to 375 - nearly half a phone screen of summary
+   before you reach a card. Below the desktop layout they sit across the
+   foot of the panel instead, where there is room for one row. */
+@media (max-width:979px){
+  :root[data-skin="onyx"] #oz-pulse>.oz-body{position:relative;padding-bottom:36px}
+  :root[data-skin="onyx"] #oz-pulse .oz-dots{
+    position:absolute;left:13px;right:13px;bottom:4px;margin:0;
+    justify-content:center;flex-wrap:nowrap}
+}
+
+/* ---- the three panels, told apart only by what is in them ----
+   Each has one thing it is about and that thing gets the room: a figure
+   over a line, a card, four rings. Nothing is a wash behind anything
+   else, nothing is clipped, and all three sit on the same floor. */
+@media (min-width:980px){
+  :root[data-skin="onyx"] #oz-top>#oz-worth .oz-spark{
+    position:static;height:30px;flex:0 0 auto;margin:4px -13px 0;
+    width:auto;opacity:.9;border-radius:0 0 var(--oz-r) var(--oz-r);
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 97%,rgba(0,0,0,.4) 100%);
+    mask-image:linear-gradient(90deg,transparent,#000 14%,#000 97%,rgba(0,0,0,.4) 100%)}
+  :root[data-skin="onyx"] #oz-top>#oz-worth>.oz-body{
+    justify-content:flex-start;gap:9px}
+  :root[data-skin="onyx"] #oz-top>#oz-worth .oz-acts{margin-top:auto}
+}
+
+/* ---- a set code is four letters and it gets to be four letters ----
+   The ring took a fixed 52px whatever the tile was, so on a narrower
+   panel the label had about 50px left and "BPRO" came out "BPRC". The
+   ring gives way first, the label ellipses only if it still cannot fit,
+   and nothing is cut mid-letter. */
+:root[data-skin="onyx"] .oz-pie .pl{min-width:0;overflow:hidden}
+:root[data-skin="onyx"] .oz-pie .pl b,
+:root[data-skin="onyx"] .oz-pie .pl u{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+@media (min-width:980px) and (max-width:1359px){
+  :root[data-skin="onyx"] .oz-pie .pz{width:42px;height:42px}
+  :root[data-skin="onyx"] .oz-pie{gap:8px;padding:6px 8px}
+  :root[data-skin="onyx"] .oz-pie .pl b{font-size:var(--fs-sm)}
+  :root[data-skin="onyx"] .oz-pie .pz .v1{font-size:var(--fs-2xs)}
+}
+
+/* "2026…" is not a date. Below the wide layout the tile has room for the
+   set and its figure and nothing else, so the month goes rather than
+   being shown as an ellipsis pretending to be information. */
+@media (min-width:980px) and (max-width:1359px){
+  :root[data-skin="onyx"] .oz-pie .pl u{display:none}
+  :root[data-skin="onyx"] .oz-pie .pz .v1{font-size:var(--fs-xs);font-weight:700}
+}
+
+/* ---- the last line: what it is, and where you are in the list ---- */
+:root[data-skin="onyx"] .oz-face .ft{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;min-width:0}
+:root[data-skin="onyx"] .oz-face .ft>.tg{flex:1 1 auto;min-width:0;margin:0}
+:root[data-skin="onyx"] .oz-face .ft>.oz-dots{flex:0 0 auto;margin:0;padding:0}
+@media (min-width:980px){
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .tx>.ft{
+    padding-top:3px}
+}
+
+/* A flex column that overflows takes the overflow out of its items, and
+   it takes it from whichever shrinks easiest. That is how a card name
+   ended up 0px tall with its text still in it. None of these lines is a
+   spring; each is the height it needs or it is not drawn at all. */
+:root[data-skin="onyx"] .oz-face .tx>*{flex:0 0 auto;min-height:0}
+/* and the clamp needs all three parts, or the box collapses */
+:root[data-skin="onyx"] .oz-face .nm{
+  display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+
+/* The ring was drawn for a 90px tile and the tile is 120 now. A dial
+   with that much air around it reads as an afterthought rather than as
+   the thing the tile is for. */
+@media (min-width:1360px){
+  :root[data-skin="onyx"] #oz-top>#oz-tele .oz-pie .pz{width:38px;height:38px}
+  :root[data-skin="onyx"] #oz-top>#oz-tele .oz-pie{gap:9px;padding:6px 8px}
+  :root[data-skin="onyx"] #oz-top>#oz-tele .oz-pie .pl b{font-size:var(--fs-sm)}
+}
+/* No ring bump in this band. A rule 40 lines up already sets 42px here
+   because the tile is only ~130 wide, and a 54px dial inside it left
+   about twelve pixels for the label - "BETB" came out "B...". The wide
+   band above is the only place with room to grow the dial. */
+
+/* ================================================================
+   MARKET PULSE: the label sits with the card, not above it
+   ================================================================ */
+:root[data-skin="onyx"] .oz-face .hd{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;min-width:0;margin-bottom:1px}
+:root[data-skin="onyx"] .oz-face .hd>em{
+  font-style:normal;font-size:var(--fs-2xs);font-weight:650;
+  /* .14em put "MARKET PULSE" 6px over the room it has once the card
+     takes its share - measured, not guessed. Tracking is the cheapest
+     8px on this line and the label still reads as a label. */
+  letter-spacing:.09em;text-transform:uppercase;color:var(--oz-ink3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-skin="onyx"] .oz-face .hd>.oz-tag{
+  font-style:normal;flex:0 0 auto;font-size:var(--fs-2xs);
+  padding:3px 9px;border-radius:var(--r-pill);
+  background:var(--oz-sf3);color:var(--oz-ink2);
+  border:1px solid var(--oz-ln);white-space:nowrap}
+
+/* ---- "was 110" beats a number with a line through it ----
+   A strike alone reads as something deleted. The word restores it to
+   being a price, which is what the new one is being compared against. */
+:root[data-skin="onyx"] .oz-face .ba .wa{
+  display:inline-flex;align-items:baseline;gap:5px;flex:0 0 auto}
+:root[data-skin="onyx"] .oz-face .ba .wa>u{
+  text-decoration:none;font-size:var(--fs-3xs);font-weight:650;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--oz-ink3)}
+:root[data-skin="onyx"] .oz-face .ba .wa>s{
+  text-decoration-thickness:1px;text-decoration-color:var(--oz-ink3);
+  color:var(--oz-ink2)}
+
+/* ---- the chips outrank the dots for the last line ----
+   Which set and which rarity is the thing being checked; the dots are a
+   position marker. So the chips take what they need and the dots give. */
+/* `0 1 auto` still lets a thing shrink, and at 1000px the chips did -
+   the rarity came out half a chip wide. They do not shrink at all now;
+   the dots take the whole squeeze, because losing sight of a dot costs
+   you nothing and losing the rarity costs you the reason you looked. */
+:root[data-skin="onyx"] .oz-face .ft>.tg{
+  flex:0 0 auto;min-width:0;flex-wrap:nowrap}
+:root[data-skin="onyx"] .oz-face .ft>.tg em{flex:0 0 auto}
+/* ...but clipping the dots is not the answer either. A card with three
+   chips left 35px for six dots and simply cut three of them off. The
+   line wraps instead: chips keep their row, the dots take the next one
+   when they have to, and the panel has the slack to absorb it. */
+:root[data-skin="onyx"] .oz-face .ft{flex-wrap:wrap;row-gap:7px}
+:root[data-skin="onyx"] .oz-face .ft>.oz-dots{
+  flex:0 0 auto;overflow:visible;justify-content:flex-start}
+@media (min-width:980px){
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-dot2{width:15px;height:20px}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-dot2::after{inset:7px 5px}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-dot2.on::after{inset:6px 4px}
+}
+
+/* ---- a decorative line is the first thing to go when room is short ----
+   Below 1200 the three panels are about 320 apiece and the row has to be
+   short enough that a full-height card still fits one. The figure and
+   the change carry the meaning; the sparkline was the flourish. */
+@media (max-width:1199px){
+  :root[data-skin="onyx"] #oz-top>#oz-worth .oz-spark{display:none}
+}
+
+/* ---- a full-height card needs a wide enough column to live in ----
+   Under 1200 the three panels are about 330 apiece. A 285-tall card has
+   to be at least 196 wide or `cover` takes the difference out of the
+   sides, and at 42% of 380 it was getting 160 - fourteen per cent of the
+   artwork gone. The middle panel takes a bigger share of the row here,
+   and the card takes a bigger share of the panel. */
+@media (min-width:980px) and (max-width:1199px){
+  :root[data-skin="onyx"] .oz-top{
+    grid-template-columns:minmax(0,.92fr) minmax(0,1.5fr) minmax(0,.84fr)}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-face .ar{
+    flex:0 0 var(--oz-art-w,clamp(124px,40%,168px))}
+}
+
+/* ---- three things that were a few pixels short under 1200 ----
+   Measured, not guessed: the label wanted 103px and had 97, "DOOD"
+   wanted 40 and had 37, and six dots wanted 100 in a 77px gap. Tracking,
+   ring and dot each give back more than the shortfall. */
+@media (min-width:980px) and (max-width:1199px){
+  :root[data-skin="onyx"] .oz-face .hd>em{
+    font-size:var(--fs-3xs);letter-spacing:.09em}
+  :root[data-skin="onyx"] #oz-top>#oz-tele .oz-pie .pz{width:36px;height:36px}
+  :root[data-skin="onyx"] #oz-top>#oz-tele .oz-pie{gap:7px;padding:6px 7px}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-dot2{width:11px;height:20px}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-dot2::after{inset:7px 3px}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-dot2.on::after{inset:6px 2px}
+  :root[data-skin="onyx"] #oz-top>#oz-pulse .oz-dots{gap:2px}
+}
+
+/* The inline label exists so the desktop panel can drop its heading band
+   and give that height to the card. Below the desktop layout the band is
+   still there, so showing both printed "Market pulse" twice. */
+@media (max-width:979px){
+  :root[data-skin="onyx"] .oz-face .hd{display:none}
+}
+
+/* ================================================================
+   PREVIEW DOTS - on the sheet, not under it
+   ================================================================ */
+:root[data-skin="onyx"][data-route="menu"] .binder{position:relative}
+:root[data-skin="onyx"] .cz-dots{
+  position:absolute;left:50%;bottom:9px;transform:translateX(-50%);
+  z-index:8;display:flex;align-items:center;gap:7px;
+  padding:6px 10px;border-radius:var(--r-pill);
+  /* it sits over artwork, so it carries its own ground */
+  background:rgba(7,9,16,.62);border:1px solid rgba(255,255,255,.09);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+:root[data-theme="light"][data-skin="onyx"] .cz-dots{
+  background:rgba(242,244,249,.74);border-color:rgba(17,23,38,.12)}
+:root[data-skin="onyx"] .cz-dots button{
+  position:relative;width:8px;height:8px;padding:0;border:0;
+  border-radius:50%;background:var(--oz-ink3);opacity:.55;cursor:pointer;
+  transition:opacity .18s var(--ease),background .18s var(--ease),
+             transform .18s var(--ease)}
+/* the mark is eight pixels; the thing you press is thirty-two */
+:root[data-skin="onyx"] .cz-dots button::before{
+  content:"";position:absolute;inset:-12px}
+:root[data-skin="onyx"] .cz-dots button:hover{opacity:.9;transform:scale(1.25)}
+:root[data-skin="onyx"] .cz-dots button.on{
+  background:var(--oz-cy);opacity:1;transform:scale(1.3)}
+:root[data-skin="onyx"] .cz-dots button:focus-visible{
+  outline:2px solid var(--oz-cy);outline-offset:3px}
+@media (max-width:919px){
+  :root[data-skin="onyx"] .cz-dots{bottom:6px;gap:9px;padding:7px 11px}
+  :root[data-skin="onyx"] .cz-dots button{width:9px;height:9px}
+}
+@media (prefers-reduced-motion:reduce){
+  :root[data-skin="onyx"] .cz-dots button{transition:none}
+  :root[data-skin="onyx"] .oz-face.in .ar img,
+  :root[data-skin="onyx"] .oz-face.in .tx>*{animation:none}
+}
+/* ================================================================
+   COLOUR SCHEMES
+
+   What a scheme is allowed to touch: the accent pair, the money
+   colour, and the ground they sit on. What it is NOT allowed to
+   touch: --oz-gr and --oz-rd. Those two are not decoration - green
+   is up and red is down, on every price in the app, and a scheme
+   that repainted them would be a scheme that lied about the
+   market. That is also why no scheme's accent is green or red: an
+   accent in either of those hues reads as a verdict.
+   ================================================================ */
+
+/* ---- Royal: violet and pink, the warmest of the cool set ---- */
+:root[data-skin="onyx"][data-oz-scheme="royal"]{
+  --oz-cy:#A78BFA; --oz-vi:#F472B6; --oz-am:#D8B4FE; --oz-pk:#F472B6;
+  --oz-void:#08060F; --oz-sf:#120E1E; --oz-sf2:#1A1529; --oz-sf3:#221C33;
+  --oz-ln:#271F3C; --oz-ln2:#362B52}
+:root[data-theme="light"][data-skin="onyx"][data-oz-scheme="royal"]{
+  --oz-cy:#7C3AED; --oz-vi:#DB2777; --oz-am:#7C3AED; --oz-pk:#DB2777}
+
+/* ---- Amber: gold and orange on a warm ground ---- */
+:root[data-skin="onyx"][data-oz-scheme="amber"]{
+  --oz-cy:#FBBF24; --oz-vi:#FB923C; --oz-am:#FCD34D; --oz-pk:#FB923C;
+  --oz-void:#0B0805; --oz-sf:#161008; --oz-sf2:#1F160C; --oz-sf3:#2A1E11;
+  --oz-ln:#2E2213; --oz-ln2:#43311C}
+:root[data-theme="light"][data-skin="onyx"][data-oz-scheme="amber"]{
+  --oz-cy:#B45309; --oz-vi:#C2410C; --oz-am:#B45309; --oz-pk:#C2410C}
+
+/* ---- Ice: sky and indigo, the quietest with a hue ---- */
+:root[data-skin="onyx"][data-oz-scheme="ice"]{
+  --oz-cy:#7DD3FC; --oz-vi:#818CF8; --oz-am:#BAE6FD; --oz-pk:#818CF8;
+  --oz-void:#05080F; --oz-sf:#0C1220; --oz-sf2:#121A2C; --oz-sf3:#182238;
+  --oz-ln:#1C2640; --oz-ln2:#293655}
+:root[data-theme="light"][data-skin="onyx"][data-oz-scheme="ice"]{
+  --oz-cy:#0369A1; --oz-vi:#4338CA; --oz-am:#0369A1; --oz-pk:#4338CA}
+
+/* ---- Mono: no hue at all. The base app's own argument, which is
+        that emphasis is inversion and not colour, carried into this
+        skin for anyone who wants the panels and none of the neon. ---- */
+:root[data-skin="onyx"][data-oz-scheme="mono"]{
+  --oz-cy:#CBD5E1; --oz-vi:#94A3B8; --oz-am:#E2E8F0; --oz-pk:#94A3B8;
+  --oz-void:#08090C; --oz-sf:#101218; --oz-sf2:#171A22; --oz-sf3:#1E222C;
+  --oz-ln:#222733; --oz-ln2:#313848}
+:root[data-skin="onyx"][data-oz-scheme="mono"] .oz-worth{text-shadow:none}
+:root[data-theme="light"][data-skin="onyx"][data-oz-scheme="mono"]{
+  --oz-cy:#334155; --oz-vi:#64748B; --oz-am:#1E293B; --oz-pk:#64748B}
+
+/* ---- the picker ---- */
+:root[data-skin="onyx"] .oz-swatches{
+  display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+:root[data-skin="onyx"] .oz-swatches button{
+  display:flex;align-items:center;gap:8px;min-height:38px;
+  padding:6px 11px 6px 7px;border-radius:var(--oz-r-sm);
+  border:1px solid var(--oz-ln);background:var(--oz-sf2);
+  color:var(--oz-ink2);font-size:var(--fs-2xs);cursor:pointer;
+  transition:border-color .16s var(--ease),color .16s var(--ease),
+             background .16s var(--ease)}
+:root[data-skin="onyx"] .oz-swatches button:hover{
+  border-color:var(--oz-ln2);color:var(--oz-ink)}
+/* Chosen is a filled ring and the name in full ink - the same
+   argument the filter chips make: if active looks like idle, the
+   control feels broken. */
+:root[data-skin="onyx"] .oz-swatches button.on{
+  border-color:var(--oz-cy);color:var(--oz-ink);background:var(--oz-sf3)}
+:root[data-skin="onyx"] .oz-swatches button:focus-visible{
+  outline:2px solid var(--oz-cy);outline-offset:2px}
+:root[data-skin="onyx"] .oz-swatches i{
+  width:22px;height:22px;border-radius:50%;flex:0 0 auto;
+  border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50% 100%)}
+:root[data-theme="light"][data-skin="onyx"] .oz-swatches i{
+  border-color:rgba(17,23,38,.16)}
+:root[data-skin="onyx"] .oz-swatches button.on i{
+  box-shadow:0 0 0 2px var(--oz-void),0 0 0 3px var(--oz-cy)}
+
+/* ================================================================
+   THE TRADE CALCULATOR, AS A PAGE
+
+   It arrived here as a modal's innards dropped onto a bare route:
+   two unlabelled columns, a strip of figures, and nothing holding
+   them. The piles are the thing being weighed, so the page is
+   built around a balance - give on the left arm, get on the right,
+   the verdict at the post between them.
+   ================================================================ */
+
+:root[data-skin="onyx"][data-route="trade"] .tgrid{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:4px}
+@media (max-width:860px){
+  :root[data-skin="onyx"][data-route="trade"] .tgrid{grid-template-columns:minmax(0,1fr)}
+}
+:root[data-skin="onyx"][data-route="trade"] .tcol{
+  background:var(--oz-sf);border:1px solid var(--oz-ln);
+  border-radius:var(--oz-r);padding:13px 14px 12px}
+/* The left pile is yours and the right pile is theirs: the panels
+   carry the same two colours the balance does, so the eye does not
+   have to re-read which side it is on. */
+:root[data-skin="onyx"][data-route="trade"] .tgrid>.tcol:first-child{
+  box-shadow:inset 3px 0 0 -1px var(--oz-cy)}
+:root[data-skin="onyx"][data-route="trade"] .tgrid>.tcol:last-child{
+  box-shadow:inset -3px 0 0 -1px var(--oz-pk)}
+:root[data-skin="onyx"][data-route="trade"] .tcol .sh{
+  font-size:var(--fs-2xs);font-weight:650;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--oz-ink3);margin:0 0 9px}
+/* ================================================================
+   WHAT YOU CAN PRESS, AND WHAT YOU CAN ONLY READ
+
+   The page arrived with a verdict shaped exactly like a button, a
+   button shaped exactly like a verdict, and two search boxes with
+   nothing about them to say they could be typed in.
+
+   One rule settles all of it. A control is raised - it has a
+   ground, an edge, a hover, and it goes down when pressed. A
+   readout is flat and does none of those things. Nothing is left
+   in between, because in between is where the eye has to guess.
+   ================================================================ */
+
+:root[data-skin="onyx"]{
+  --oz-ico-find:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.3'/%3E%3Cpath d='M10.4 10.4 14 14'/%3E%3C/g%3E%3C/svg%3E")}
+
+/* ---- a field that looks like a field ---- */
+:root[data-skin="onyx"][data-route="trade"] .oz-field{position:relative}
+:root[data-skin="onyx"][data-route="trade"] .oz-field::before{
+  content:'';position:absolute;left:12px;top:50%;width:15px;height:15px;
+  margin-top:-7.5px;pointer-events:none;background-color:var(--oz-ink3);
+  -webkit-mask:var(--oz-ico-find) center/contain no-repeat;
+          mask:var(--oz-ico-find) center/contain no-repeat}
+:root[data-skin="onyx"][data-route="trade"] .oz-field:focus-within::before{background-color:var(--oz-cy)}
+:root[data-skin="onyx"][data-route="trade"] .tcol .inp{
+  background:var(--oz-sf2);border:1px solid var(--oz-ln2);color:var(--oz-ink);
+  border-radius:var(--oz-r-sm);padding:10px 12px;font-size:var(--fs-sm);
+  transition:border-color .14s var(--ease),box-shadow .14s var(--ease)}
+:root[data-skin="onyx"][data-route="trade"] .oz-field .inp{padding-left:35px}
+:root[data-skin="onyx"][data-route="trade"] .tcol .inp::placeholder{color:var(--oz-ink3)}
+:root[data-skin="onyx"][data-route="trade"] .tcol .inp:hover{border-color:var(--oz-ink3)}
+:root[data-skin="onyx"][data-route="trade"] .tcol .inp:focus{
+  outline:none;border-color:var(--oz-cy);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--oz-cy) 20%,transparent)}
+
+/* ---- a hit is a button and says so under the pointer ---- */
+:root[data-skin="onyx"][data-route="trade"] .thits{
+  border:1px solid var(--oz-ln);border-radius:var(--oz-r-sm);
+  background:var(--oz-sf2);margin-bottom:9px;padding:3px}
+:root[data-skin="onyx"][data-route="trade"] .thits:empty{display:none}
+:root[data-skin="onyx"][data-route="trade"] .thit{
+  border:1px solid transparent;border-radius:var(--oz-r-xs);
+  background:transparent;color:var(--oz-ink);cursor:pointer;
+  transition:background .13s var(--ease),border-color .13s var(--ease)}
+:root[data-skin="onyx"][data-route="trade"] .thit:hover{background:var(--oz-sf3);border-color:var(--oz-ln2)}
+:root[data-skin="onyx"][data-route="trade"] .thit:active{background:var(--oz-sf)}
+:root[data-skin="onyx"][data-route="trade"] .thit .pm{color:var(--oz-ink3)}
+
+/* ---- rows, and the four controls in each of them ---- */
+:root[data-skin="onyx"][data-route="trade"] .trow{border-bottom:1px solid var(--oz-ln);padding:9px 0}
+:root[data-skin="onyx"][data-route="trade"] .trow .tn{color:var(--oz-ink)}
+:root[data-skin="onyx"][data-route="trade"] .trow .tv{font-family:var(--mono);color:var(--oz-ink)}
+:root[data-skin="onyx"][data-route="trade"] .trow .tv-none{color:var(--oz-ink3)}
+:root[data-skin="onyx"][data-route="trade"] .trar{
+  background:var(--oz-sf3);border:1px solid var(--oz-ln2);color:var(--oz-ink2);
+  border-radius:var(--oz-r-xs);cursor:pointer}
+:root[data-skin="onyx"][data-route="trade"] .trar:hover{border-color:var(--oz-ink3);color:var(--oz-ink)}
+:root[data-skin="onyx"][data-route="trade"] .treg{border-color:var(--oz-ln2);border-radius:var(--oz-r-xs);overflow:hidden}
+:root[data-skin="onyx"][data-route="trade"] .treg button{
+  background:var(--oz-sf2);color:var(--oz-ink2);cursor:pointer;
+  transition:background .13s var(--ease),color .13s var(--ease)}
+:root[data-skin="onyx"][data-route="trade"] .treg button:hover:not(:disabled):not(.on){
+  background:var(--oz-sf3);color:var(--oz-ink)}
+:root[data-skin="onyx"][data-route="trade"] .treg button.on{background:var(--oz-cy);color:var(--oz-void);font-weight:650}
+/* Not printed in that region at all. Hatched rather than merely pale,
+   because pale is also what a thing looks like on a dim screen. */
+:root[data-skin="onyx"][data-route="trade"] .treg button:disabled{
+  cursor:not-allowed;color:var(--oz-ink3);opacity:.6;
+  background:repeating-linear-gradient(135deg,
+    var(--oz-sf2) 0 4px,var(--oz-sf) 4px 8px)}
+:root[data-skin="onyx"][data-route="trade"] .trow .step button{
+  background:var(--oz-sf3);border:1px solid var(--oz-ln2);color:var(--oz-ink);
+  border-radius:var(--oz-r-xs);cursor:pointer;
+  transition:background .13s var(--ease),border-color .13s var(--ease)}
+:root[data-skin="onyx"][data-route="trade"] .trow .step button:hover{background:var(--oz-ln2);border-color:var(--oz-ink3)}
+:root[data-skin="onyx"][data-route="trade"] .trow .step button:active{background:var(--oz-sf2)}
+:root[data-skin="onyx"][data-route="trade"] .trow .x-btn{
+  border:1px solid transparent;border-radius:var(--oz-r-xs);
+  color:var(--oz-ink3);cursor:pointer;
+  transition:color .13s var(--ease),background .13s var(--ease),border-color .13s var(--ease)}
+:root[data-skin="onyx"][data-route="trade"] .trow .x-btn:hover{
+  color:var(--oz-rd);background:color-mix(in srgb,var(--oz-rd) 11%,transparent);
+  border-color:color-mix(in srgb,var(--oz-rd) 42%,transparent)}
+:root[data-skin="onyx"][data-route="trade"] .note,
+:root[data-skin="onyx"][data-route="trade"] .hint{color:var(--oz-ink2)}
+
+/* every control on the route can be reached from the keyboard and
+   shows where it is when it is */
+:root[data-skin="onyx"][data-route="trade"] button:focus-visible,
+:root[data-skin="onyx"][data-route="trade"] select:focus-visible,
+:root[data-skin="onyx"][data-route="trade"] input:focus-visible{outline:2px solid var(--oz-cy);outline-offset:2px}
+
+/* ---- and the one control that is switched off ----
+   It is a button, it is dead, and it looked exactly like a button you
+   had simply not got round to pressing. Hatched, dimmed, cursor says
+   no, and the reason is written underneath instead of hidden in a
+   tooltip nobody on a phone can open. */
+:root[data-skin="onyx"][data-route="trade"] .ttot{justify-content:center;border-top:0;margin-top:14px;padding-top:0}
+:root[data-skin="onyx"][data-route="trade"] .ttot>div{display:none}
+:root[data-skin="onyx"][data-route="trade"] .ttot .t-done{margin:0}
+:root[data-skin="onyx"][data-route="trade"] .t-done[disabled]{
+  opacity:1;cursor:not-allowed;color:var(--oz-ink3);text-shadow:none;
+  box-shadow:none;border:1px dashed var(--oz-ln2);
+  background:repeating-linear-gradient(135deg,
+    var(--oz-sf2) 0 5px,var(--oz-sf) 5px 10px)}
+:root[data-skin="onyx"][data-route="trade"] .oz-donenote{
+  margin:9px auto 0;max-width:600px;text-align:center;
+  font-size:var(--fs-2xs);line-height:1.55;color:var(--oz-ink3)}
+:root[data-skin="onyx"][data-route="trade"] .oz-donenote b{color:var(--oz-ink2);font-weight:650}
+
+/* ================================================================
+   THE BALANCE
+
+   What stood here was a hairline, two bordered boxes and a stick:
+   a diagram of a balance rather than a balance. The difference is
+   that a real one is built of parts that each do a job - a plinth
+   that takes the weight, a column, a beam on a pivot, chains, and
+   a dish that the thing being weighed sits IN.
+
+   And what is being weighed here is cards, so the dishes hold the
+   cards. A balance showing two numbers is a chart with extra
+   steps; a balance holding the artwork of the four cards you are
+   about to hand over is the trade itself, leaning.
+
+   Every part is drawn in the page - paths and gradients built out
+   of the same tokens as everything else, so both themes and all
+   five colour schemes come free and nothing is fetched.
+   ================================================================ */
+:root[data-skin="onyx"] .oz-bal{margin:20px auto 2px;max-width:780px;--tilt:0deg}
+:root[data-skin="onyx"] .oz-bal-rig{position:relative;height:300px}
+
+/* ---- the stand ----
+   A beam floating on nothing was the single reason the old one read
+   as a diagram. The column is shaded across its width, which is what
+   makes a flat shape read as a round one. */
+:root[data-skin="onyx"] .oz-bal-stand{
+  position:absolute;left:50%;bottom:0;width:220px;height:256px;margin-left:-110px}
+:root[data-skin="onyx"] .oz-bal-stand .mt rect{fill:url(#ozBalCol);stroke:var(--oz-ln);stroke-width:.8}
+:root[data-skin="onyx"] .oz-bal-stand .mt path{fill:url(#ozBalCol);stroke:var(--oz-ln);stroke-width:.8}
+:root[data-skin="onyx"] .oz-bal-stand stop.g0{stop-color:var(--oz-ln)}
+:root[data-skin="onyx"] .oz-bal-stand stop.g1{stop-color:var(--oz-ln2)}
+:root[data-skin="onyx"] .oz-bal-stand stop.g2{stop-color:var(--oz-ln)}
+:root[data-skin="onyx"] .oz-bal-stand stop.g3{stop-color:var(--oz-sf2)}
+
+/* ---- the beam ----
+   Tapered, because a beam is thickest at the pivot where the load
+   is and thinnest at the ends where it is not. The clip that tapers
+   it would also clip the arms, so the arms hang off the wrapper and
+   only the bar inside it is cut. */
+:root[data-skin="onyx"] .oz-bal-beam{
+  position:absolute;left:50%;top:44px;width:min(70%,470px);height:7px;
+  transform:translateX(-50%) rotate(var(--tilt));transform-origin:50% 50%;
+  transition:transform .56s cubic-bezier(.34,1.24,.5,1)}
+:root[data-skin="onyx"] .oz-bal-bar{
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,var(--oz-cy),var(--oz-ln2) 36%,
+    var(--oz-ln2) 64%,var(--oz-pk));
+  clip-path:polygon(0 32%,50% 0,100% 32%,100% 68%,50% 100%,0 68%)}
+:root[data-skin="onyx"] .oz-bal-cap{
+  position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;
+  border-radius:50%;background:var(--oz-sf3);border:1px solid var(--oz-ln2);z-index:2}
+:root[data-skin="onyx"] .oz-bal-cap.l{left:0;border-color:color-mix(in srgb,var(--oz-cy) 55%,var(--oz-ln2))}
+:root[data-skin="onyx"] .oz-bal-cap.r{left:100%;border-color:color-mix(in srgb,var(--oz-pk) 55%,var(--oz-ln2))}
+:root[data-skin="onyx"] .oz-bal-piv{
+  position:absolute;left:50%;top:50%;width:17px;height:17px;margin:-8.5px 0 0 -8.5px;
+  border-radius:50%;background:var(--oz-sf3);border:1.5px solid var(--oz-ln2);z-index:3;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--oz-ink) 14%,transparent)}
+
+/* ---- an arm ----
+   The beam turns and the arm does not: a dish that tipped with the
+   beam would spill, and the artwork in it would have to be read at a
+   slant. Counter-rotating by the same angle is what a gimbal does. */
+:root[data-skin="onyx"] .oz-bal-arm{
+  position:absolute;top:3px;width:0;
+  transform:rotate(calc(-1 * var(--tilt)));transform-origin:50% 0;
+  transition:transform .56s cubic-bezier(.34,1.24,.5,1)}
+:root[data-skin="onyx"] .oz-bal-arm.l{left:0}
+:root[data-skin="onyx"] .oz-bal-arm.r{left:100%}
+/* three lines splaying to the width of the dish. At this size the
+   individual links of a real chain would be noise - the splay is what
+   says hanging, not the texture. */
+:root[data-skin="onyx"] .oz-bal-chain{
+  position:absolute;left:-75px;top:0;width:150px;height:108px;z-index:1;overflow:visible}
+:root[data-skin="onyx"] .oz-bal-chain .ln,
+:root[data-skin="onyx"] .oz-bal-chain .rg{fill:none;stroke:var(--oz-ln2);stroke-width:1.5}
+:root[data-skin="onyx"] .oz-bal-arm.l .oz-bal-chain .ln,
+:root[data-skin="onyx"] .oz-bal-arm.l .oz-bal-chain .rg{
+  stroke:color-mix(in srgb,var(--oz-cy) 62%,var(--oz-ln2))}
+:root[data-skin="onyx"] .oz-bal-arm.r .oz-bal-chain .ln,
+:root[data-skin="onyx"] .oz-bal-arm.r .oz-bal-chain .rg{
+  stroke:color-mix(in srgb,var(--oz-pk) 62%,var(--oz-ln2))}
+/* the rim behind, the bowl in front, the cards between the two */
+:root[data-skin="onyx"] .oz-bal-rim,
+:root[data-skin="onyx"] .oz-bal-dish{
+  position:absolute;left:-75px;top:100px;width:150px;height:36px;overflow:visible}
+:root[data-skin="onyx"] .oz-bal-rim{z-index:3}
+:root[data-skin="onyx"] .oz-bal-dish{z-index:6}
+:root[data-skin="onyx"] .oz-bal-rim ellipse{fill:var(--oz-sf);stroke:var(--oz-ln2);stroke-width:1.2}
+:root[data-skin="onyx"] .oz-bal-dish path{
+  fill:url(#ozBalCol);stroke:var(--oz-ln2);stroke-width:1.2;stroke-linejoin:round}
+:root[data-skin="onyx"] .oz-bal-arm.l .oz-bal-rim ellipse{
+  stroke:color-mix(in srgb,var(--oz-cy) 40%,var(--oz-ln2))}
+:root[data-skin="onyx"] .oz-bal-arm.r .oz-bal-rim ellipse{
+  stroke:color-mix(in srgb,var(--oz-pk) 40%,var(--oz-ln2))}
+
+/* ---- what is on the dish ----
+   A fan, not a pile. Three cards squared up on top of one another
+   read as one card; nine degrees apart they read as three. */
+:root[data-skin="onyx"] .oz-bal-load{position:absolute;left:0;top:112px;width:0;height:0;z-index:5}
+:root[data-skin="onyx"] .oz-bal-cd{
+  position:absolute;left:0;bottom:0;width:56px;height:82px;margin-left:-28px;
+  border-radius:3px;overflow:hidden;background:var(--oz-sf3);
+  border:1px solid var(--oz-ln2);
+  box-shadow:0 8px 18px -9px rgba(0,0,0,.95);
+  transform:translateX(var(--x,0)) rotate(var(--r,0deg));
+  transform-origin:50% 94%}
+:root[data-skin="onyx"] .oz-bal-cd img{width:100%;height:100%;object-fit:cover;display:block}
+:root[data-skin="onyx"] .oz-bal-cd i{
+  position:absolute;right:2px;bottom:2px;font-style:normal;
+  font-family:var(--mono);font-size:9.5px;line-height:1;padding:2px 4px;
+  border-radius:4px;background:rgba(7,9,16,.86);color:#E8EDF7;
+  border:1px solid rgba(255,255,255,.16)}
+:root[data-skin="onyx"] .oz-bal-plus{
+  position:absolute;left:0;bottom:70px;margin-left:36px;z-index:30;
+  font-family:var(--mono);font-size:11px;font-weight:650;line-height:1;
+  padding:4px 7px;border-radius:var(--oz-r-xs);
+  background:var(--oz-sf3);border:1px solid var(--oz-ln2);color:var(--oz-ink2)}
+/* An empty dish is a state the page is in. Left blank beside a dish
+   with artwork on it, it reads as a picture that failed to load. */
+:root[data-skin="onyx"] .oz-bal-void{
+  position:absolute;left:0;bottom:0;width:56px;height:82px;margin-left:-28px;
+  border-radius:3px;border:1px dashed var(--oz-ln2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+:root[data-skin="onyx"] .oz-bal-void em{
+  font-style:normal;font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--oz-ink3)}
+
+/* ---- the readout, off the scale ----
+   The figures used to ride in the pans, which meant the two numbers
+   you are comparing sat at different heights, moved whenever the beam
+   did, and had to be read at a slant. They hold still now, in the
+   order the page is in: what you give, the answer, what you get. */
+:root[data-skin="onyx"] .oz-bal-foot{
+  display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;
+  align-items:start;gap:16px;padding-top:15px;border-top:1px solid var(--oz-ln)}
+:root[data-skin="onyx"] .oz-bal-read{min-width:0;text-align:center}
+:root[data-skin="onyx"] .oz-bal-read .k{
+  display:block;font-size:var(--fs-3xs);font-weight:650;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--oz-ink3)}
+:root[data-skin="onyx"] .oz-bal-read b{
+  display:block;margin-top:5px;font-family:var(--mono);font-size:var(--fs-xl);
+  line-height:1.05;font-weight:650;letter-spacing:-.022em}
+:root[data-skin="onyx"] .oz-bal-read.l b{color:var(--oz-cy)}
+:root[data-skin="onyx"] .oz-bal-read.r b{color:var(--oz-pk)}
+:root[data-skin="onyx"] .oz-bal-read i{
+  display:block;font-style:normal;margin-top:4px;
+  font-size:var(--fs-2xs);color:var(--oz-ink2)}
+
+/* The answer, and the one thing in this row that is not a control.
+   No border, no fill, no pill - a rule in its own colour with the
+   words under it. The same words inside a rounded outline read as
+   something you have not pressed yet, which is what they read as. */
+:root[data-skin="onyx"] .oz-bal-call{min-width:0;text-align:center;padding:0 12px}
+:root[data-skin="onyx"] .oz-bal-call::before{
+  content:'';display:block;width:48px;height:3px;margin:0 auto 10px;
+  border-radius:3px;background:var(--oz-ink3)}
+:root[data-skin="onyx"] .oz-bal-call .ic{display:block;margin:0 auto 5px;width:17px;height:17px}
+:root[data-skin="onyx"] .oz-bal-call .ic svg{display:block;width:100%;height:100%}
+:root[data-skin="onyx"] .oz-bal-call b{
+  display:block;font-family:var(--mono);font-size:var(--fs-lg);
+  font-weight:650;letter-spacing:-.012em;white-space:nowrap}
+:root[data-skin="onyx"] .oz-bal-call i{
+  display:block;font-style:normal;margin-top:5px;
+  font-size:var(--fs-2xs);color:var(--oz-ink3)}
+:root[data-skin="onyx"] .oz-bal-call.ok::before{background:var(--oz-gr)}
+:root[data-skin="onyx"] .oz-bal-call.ok b,
+:root[data-skin="onyx"] .oz-bal-call.ok .ic{color:var(--oz-gr)}
+:root[data-skin="onyx"] .oz-bal-call.out::before{background:var(--oz-rd)}
+:root[data-skin="onyx"] .oz-bal-call.out b,
+:root[data-skin="onyx"] .oz-bal-call.out .ic{color:var(--oz-rd)}
+:root[data-skin="onyx"] .oz-bal-call.in::before{background:var(--oz-gr)}
+:root[data-skin="onyx"] .oz-bal-call.in b,
+:root[data-skin="onyx"] .oz-bal-call.in .ic{color:var(--oz-gr)}
+:root[data-skin="onyx"] .oz-bal-call.idle::before{background:var(--oz-ln2)}
+:root[data-skin="onyx"] .oz-bal-call.idle b{color:var(--oz-ink2);font-size:var(--fs-md)}
+:root[data-skin="onyx"] .oz-bal-call.idle i{max-width:240px;margin-left:auto;margin-right:auto;
+  white-space:normal;line-height:1.5}
+
+/* ---- the swap ----
+   Opacity only. The fan rides on a transform of its own, and an
+   animation that touched transform would throw the card it is
+   introducing back to square. */
+@keyframes oz-bal-in{from{opacity:0}to{opacity:1}}
+:root[data-skin="onyx"] .oz-bal-rig.in .oz-bal-cd,
+:root[data-skin="onyx"] .oz-bal-rig.in .oz-bal-void{
+  animation:oz-bal-in .32s cubic-bezier(.2,.72,.26,1) both}
+:root[data-skin="onyx"] .oz-bal-rig.in .oz-bal-cd:nth-child(2){animation-delay:.05s}
+:root[data-skin="onyx"] .oz-bal-rig.in .oz-bal-cd:nth-child(3){animation-delay:.1s}
+
+@media (max-width:700px){
+  /* The whole rig scales rather than each part of it: the arithmetic
+     that keeps a 470px beam from hanging its dishes off the page holds
+     at any size as long as it holds once, and the margin takes back
+     exactly the height the scale gave up. */
+  :root[data-skin="onyx"] .oz-bal-rig{transform:scale(.72);transform-origin:50% 0;margin-bottom:-84px}
+  :root[data-skin="onyx"] .oz-bal-foot{grid-template-columns:1fr 1fr;gap:12px}
+  :root[data-skin="onyx"] .oz-bal-call{
+    grid-column:1 / -1;order:3;padding-top:13px;border-top:1px solid var(--oz-ln)}
+  :root[data-skin="onyx"] .oz-bal-call b{white-space:normal}
+  :root[data-skin="onyx"] .oz-bal-read b{font-size:var(--fs-lg)}
+}
+@media (prefers-reduced-motion:reduce){
+  :root[data-skin="onyx"] .oz-bal-beam,
+  :root[data-skin="onyx"] .oz-bal-arm{transition:none}
+  :root[data-skin="onyx"] .oz-bal-rig.in .oz-bal-cd,
+  :root[data-skin="onyx"] .oz-bal-rig.in .oz-bal-void{animation:none}
+}
+
+/* ================================================================
+   WALKING INTO A PANEL
+   ================================================================ */
+/* The panel lifts off the rail and opens to the screen. It is scaled
+   DOWN onto the card rather than sized up from it, because a
+   transform is the one way to move a box this large without the
+   browser laying it out again on every frame - and the frame budget
+   is already spoken for by the route painting underneath. */
+:root[data-skin="onyx"] .oz-hero{
+  position:fixed;z-index:400;transform-origin:0 0;
+  background:var(--oz-sf);border:1px solid var(--oz-ln2);
+  border-radius:var(--oz-r);
+  box-shadow:0 28px 80px -20px rgba(0,0,0,.76);
+  will-change:transform,opacity}
+:root[data-skin="onyx"] .oz-hero::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:2px;
+  border-radius:var(--oz-r) var(--oz-r) 0 0;
+  background:linear-gradient(90deg,var(--oz-cy),var(--oz-vi))}
+:root[data-skin="onyx"] .oz-hero.go{transition:transform .38s cubic-bezier(.22,.68,.24,1)}
+:root[data-skin="onyx"] .oz-hero.out{
+  opacity:0;
+  transition:transform .38s cubic-bezier(.22,.68,.24,1),opacity .19s linear}
+
+/* and the panel says it can be walked into before you press it */
+:root[data-skin="onyx"] .oz-card[data-go-card]{
+  transition:border-color .16s var(--ease),transform .16s var(--ease),
+             box-shadow .16s var(--ease)}
+:root[data-skin="onyx"] .oz-card[data-go-card]:hover{
+  border-color:var(--oz-ln2);transform:translateY(-2px);
+  box-shadow:0 14px 30px -20px rgba(0,0,0,.9)}
+:root[data-skin="onyx"] .oz-card[data-go-card]:active{transform:translateY(0)}
+:root[data-skin="onyx"] .oz-card[data-go-card]:hover .oz-plus{
+  color:var(--oz-void);background:var(--oz-cy);border-color:var(--oz-cy)}
+:root[data-skin="onyx"] .oz-rail .oz-card>h3 .oz-plus{
+  transition:color .16s var(--ease),background .16s var(--ease),
+             border-color .16s var(--ease)}
+
+/* ---- the rail says the same thing the page does ---- */
+:root[data-skin="onyx"] .oz-read{margin-top:10px;text-align:center}
+:root[data-skin="onyx"] .oz-read::before{
+  content:'';display:block;width:34px;height:2px;margin:0 auto 7px;
+  border-radius:2px;background:var(--oz-ink3)}
+:root[data-skin="onyx"] .oz-read b{display:block;font-size:var(--fs-2xs);font-weight:650;
+  color:var(--oz-ink)}
+:root[data-skin="onyx"] .oz-read i{display:block;font-style:normal;margin-top:3px;
+  font-size:var(--fs-3xs);color:var(--oz-ink3)}
+:root[data-skin="onyx"] .oz-read.ok::before,
+:root[data-skin="onyx"] .oz-read.in::before{background:var(--oz-gr)}
+:root[data-skin="onyx"] .oz-read.ok b,
+:root[data-skin="onyx"] .oz-read.in b{color:var(--oz-gr)}
+:root[data-skin="onyx"] .oz-read.out::before{background:var(--oz-rd)}
+:root[data-skin="onyx"] .oz-read.out b{color:var(--oz-rd)}
+
+@media (prefers-reduced-motion:reduce){
+  :root[data-skin="onyx"] .oz-card[data-go-card]{transition:none}
+  :root[data-skin="onyx"] .oz-card[data-go-card]:hover{transform:none}
+}
+
+/* ============================================================
+   THE COLLECTORS FILE
+
+   Digital Binder stops being a panel with cards in it and
+   becomes the thing itself: a file lying open on the desk,
+   taking the window, with nothing else on screen asking to be
+   read. The summary row and the rail both go - they are
+   Overview's commentary on the collection, and this is the
+   collection.
+
+   What is left is a book, and a book has parts. A cover with a
+   tooled brass line. A gutter where the two pages meet, with
+   the brass down it. A stack of page edges at each outer side,
+   thicker on the left the further in you are. And a page that
+   turns on the fold rather than dissolving.
+
+   None of it is an image. Every part is a gradient over the
+   tokens already here, which is why it works offline, in both
+   themes, in all five schemes, and costs nothing to download.
+   ============================================================ */
+
+/* ---- full screen means full screen ---- */
+:root[data-skin="onyx"] #oz-top[hidden],
+:root[data-skin="onyx"] #oz-rail[hidden]{display:none!important}
+:root[data-skin="onyx"][data-route="binder"] .shell{
+  grid-template-columns:minmax(0,1fr);
+  padding:10px 16px 16px}
+:root[data-skin="onyx"][data-route="binder"] .oz-rail{display:none}
+/* The engine's own strip under the toolbar is the collection total and
+   the sync ages. Both are already up in the bar - the ages word for
+   word - and on the one route that is meant to be nothing but binder
+   it was 31 pixels of the same sentence printed twice. */
+:root[data-skin="onyx"][data-route="binder"] #dash{display:none}
+:root[data-skin="onyx"][data-route="binder"] .binder{margin-top:0}
+@media (max-width:760px){
+  :root[data-skin="onyx"][data-route="binder"] .shell{padding:8px 10px 14px}
+}
+
+/* ---- the page edges ----
+   Two stacks of paper seen end-on, one at each outer side of the
+   sheet, their widths written by bookEdges from where you are in the
+   file. A repeating gradient rather than a row of elements: the
+   stripe has to stay a stripe at three pixels and at eighteen, and a
+   gradient is the only thing that does that for free. */
+:root[data-skin="onyx"][data-route="binder"] .binder{
+  --oz-el:3px;--oz-er:18px;--oz-pg-h:0px;--oz-pg-t:0px}
+:root[data-skin="onyx"][data-route="binder"] .binder::after{
+  content:'';position:absolute;pointer-events:none;z-index:0;
+  left:1px;right:1px;
+  top:calc(var(--oz-pg-t) + 4px);
+  height:max(0px,calc(var(--oz-pg-h) - 8px));
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(242,234,216,.20) 0 1px,
+      rgba(0,0,0,.44)       1px 2.4px) left/var(--oz-el) 100% no-repeat,
+    repeating-linear-gradient(270deg,
+      rgba(242,234,216,.20) 0 1px,
+      rgba(0,0,0,.44)       1px 2.4px) right/var(--oz-er) 100% no-repeat;
+  /* the top and bottom of a stack of paper are rounded, not cut */
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 7px,
+    #000 calc(100% - 7px),transparent);
+          mask-image:linear-gradient(180deg,transparent,#000 7px,
+    #000 calc(100% - 7px),transparent)}
+:root[data-skin="onyx"][data-theme="light"][data-route="binder"] .binder::after{
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(255,255,255,.9) 0 1px,
+      rgba(120,96,56,.34)  1px 2.4px) left/var(--oz-el) 100% no-repeat,
+    repeating-linear-gradient(270deg,
+      rgba(255,255,255,.9) 0 1px,
+      rgba(120,96,56,.34)  1px 2.4px) right/var(--oz-er) 100% no-repeat}
+
+/* ============================================================
+   THE PAGE, TURNING
+
+   One leaf, hinged on the fold, carrying the page it was on its
+   front and the page it becomes on its back. The sheet underneath
+   has already changed - this is played over a settled answer, never
+   in place of one - so a second tap lands on the spot.
+   ============================================================ */
+:root[data-skin="onyx"] .bk-stage{
+  position:absolute;z-index:7;pointer-events:none;
+  /* Two numbers, both learned the hard way. A 2,400px vanishing point
+     made the near edge of the leaf a third taller than the sheet, so
+     mid-turn the page stood up over the toolbar and out under the
+     pager - a page leaving the binder it is bound into. 5,200 keeps
+     the depth and costs six per cent of overshoot.
+
+     And the stage clips. Whatever is left of the overshoot is cut at
+     the edge of the sheet, which is where the covers are: a page can
+     lift off the one beneath it, it cannot leave the book. */
+  overflow:hidden;
+  perspective:5200px;perspective-origin:50% 50%}
+:root[data-skin="onyx"] .bk-under{position:absolute;inset:0}
+:root[data-skin="onyx"] .bk-under>*{pointer-events:none}
+
+:root[data-skin="onyx"] .bk-leaf{
+  position:absolute;top:0;transform-style:preserve-3d;
+  transform-origin:left center;will-change:transform;
+  animation:bk-fwd var(--bk-run,700ms) cubic-bezier(.44,.02,.26,1) both}
+:root[data-skin="onyx"] .bk-back .bk-leaf{
+  transform-origin:right center;animation-name:bk-bak}
+
+/* The wobble is three degrees and it is the whole difference between
+   paper and a rectangle on a hinge. A page lifted at its outer corner
+   does not stay square to the spine on the way over. */
+@keyframes bk-fwd{
+  0%  {transform:rotateY(0)        rotateZ(0)}
+  24% {transform:rotateY(-30deg)   rotateZ(-1deg)}
+  76% {transform:rotateY(-150deg)  rotateZ(1deg)}
+  100%{transform:rotateY(-180deg)  rotateZ(0)}}
+@keyframes bk-bak{
+  0%  {transform:rotateY(0)        rotateZ(0)}
+  24% {transform:rotateY(30deg)    rotateZ(1deg)}
+  76% {transform:rotateY(150deg)   rotateZ(-1deg)}
+  100%{transform:rotateY(180deg)   rotateZ(0)}}
+
+:root[data-skin="onyx"] .bk-f,
+:root[data-skin="onyx"] .bk-b{
+  position:absolute;inset:0;overflow:hidden;border-radius:3px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden}
+:root[data-skin="onyx"] .bk-b{transform:rotateY(180deg)}
+
+/* Light falls from the top left and the hinge is where a turning page
+   gets dark first, so the shade is anchored to the hinge on each face -
+   which after the back face's own flip is its opposite edge. */
+:root[data-skin="onyx"] .bk-shade{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(0,0,0,.70),rgba(0,0,0,.12) 64%,
+    rgba(0,0,0,0))}
+:root[data-skin="onyx"] .bk-b .bk-shade{
+  background:linear-gradient(270deg,rgba(0,0,0,.70),rgba(0,0,0,.12) 64%,
+    rgba(0,0,0,0))}
+:root[data-skin="onyx"] .bk-back .bk-shade{
+  background:linear-gradient(270deg,rgba(0,0,0,.70),rgba(0,0,0,.12) 64%,
+    rgba(0,0,0,0))}
+:root[data-skin="onyx"] .bk-back .bk-b .bk-shade{
+  background:linear-gradient(90deg,rgba(0,0,0,.70),rgba(0,0,0,.12) 64%,
+    rgba(0,0,0,0))}
+:root[data-skin="onyx"] .bk-f .bk-shade{
+  animation:bk-sf var(--bk-run,700ms) linear both}
+:root[data-skin="onyx"] .bk-b .bk-shade{
+  animation:bk-sb var(--bk-run,700ms) linear both}
+@keyframes bk-sf{0%{opacity:0}46%{opacity:.86}100%{opacity:.92}}
+@keyframes bk-sb{0%{opacity:.92}54%{opacity:.84}100%{opacity:0}}
+
+/* and the shadow the leaf drags off the half it has been covering */
+:root[data-skin="onyx"] .bk-cast{
+  position:absolute;top:0;bottom:0;pointer-events:none;z-index:1;
+  background:linear-gradient(90deg,rgba(0,0,0,.58),rgba(0,0,0,0) 72%);
+  transform-origin:left center;
+  animation:bk-cast var(--bk-run,700ms) cubic-bezier(.3,.6,.3,1) both}
+:root[data-skin="onyx"] .bk-cast.l{
+  background:linear-gradient(270deg,rgba(0,0,0,.58),rgba(0,0,0,0) 72%);
+  transform-origin:right center}
+@keyframes bk-cast{
+  0%{opacity:.95;transform:scaleX(1)}
+  100%{opacity:0;transform:scaleX(.06)}}
+
+/* ============================================================
+   OPENING THE FILE
+   ============================================================ */
+:root[data-skin="onyx"]{--oz-open-bg:rgba(7,9,16,.94)}
+:root[data-skin="onyx"][data-theme="light"]{--oz-open-bg:rgba(236,232,224,.94)}
+
+:root[data-skin="onyx"] .oz-open{
+  position:fixed;inset:0;z-index:460;pointer-events:none;
+  background:var(--oz-open-bg);opacity:1;
+  transition:opacity 190ms linear,background-color 460ms ease-out}
+/* The scrim lifts with the board. By the time the cover is edge-on the
+   room is back and the only opaque thing left on screen is the board
+   itself, sweeping across - which is the point at which a book being
+   opened stops being an effect and starts being a book. */
+:root[data-skin="onyx"] .oz-open.swing{background-color:transparent}
+:root[data-skin="onyx"] .oz-open.out{opacity:0}
+
+:root[data-skin="onyx"] .oz-open-fly{
+  position:fixed;transform-origin:0 0;
+  /* 2,600 threw the board's free edge far enough forward that at four
+     fifths open it was off the left of the screen and up over the nav.
+     5,400 keeps the depth and keeps the book on the desk. */
+  perspective:5400px;perspective-origin:50% 46%}
+:root[data-skin="onyx"] .oz-open-fly.lift{
+  transition:transform 300ms cubic-bezier(.22,.68,.24,1)}
+
+:root[data-skin="onyx"] .oz-open-book{
+  position:absolute;inset:0;transform-style:preserve-3d;
+  /* the file slides half a board right as it opens, so the spine ends
+     up in the middle of the screen rather than where the closed
+     cover's left edge happened to be */
+  transition:transform 500ms cubic-bezier(.4,.02,.22,1)}
+:root[data-skin="onyx"] .oz-open.swing .oz-open-book{transform:translateX(50%)}
+/* one page: nothing slides, the board just comes off */
+:root[data-skin="onyx"] .oz-open.one.swing .oz-open-book{transform:none}
+
+:root[data-skin="onyx"] .oz-open-cover{
+  position:absolute;inset:0;transform-style:preserve-3d;
+  transform-origin:left center;
+  transition:transform 500ms cubic-bezier(.4,.02,.22,1)}
+:root[data-skin="onyx"] .oz-open.swing .oz-open-cover{transform:rotateY(-180deg)}
+
+/* ---- and the cards come up under it ----
+   The right-hand page of the overlay is blank paper, and it only has to
+   be blank for as long as the board is lying on it. Fading it out
+   through the swing means the real sheet - already rendered, already
+   settled, sitting underneath since the first frame - fills in as the
+   board lifts off. A book opening onto nothing is a loading screen. */
+:root[data-skin="onyx"] .oz-open-page{
+  transition:opacity 400ms ease-out 60ms}
+:root[data-skin="onyx"] .oz-open.swing .oz-open-page{opacity:0}
+
+/* the paper, mixed from the same gradients the case is */
+:root[data-skin="onyx"] .oz-open-page,
+:root[data-skin="onyx"] .ocv-b{
+  position:absolute;inset:0;border-radius:4px;overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 50%,rgba(255,235,205,.03) .5px,transparent .6px) 0 0/3px 3px,
+    linear-gradient(170deg,#1C1813,#141210 60%,#101010);
+  box-shadow:0 0 0 1px rgba(201,162,77,.16) inset}
+:root[data-skin="onyx"][data-theme="light"] .oz-open-page,
+:root[data-skin="onyx"][data-theme="light"] .ocv-b{
+  background:linear-gradient(170deg,#FBF7EE,#F1EADC);
+  box-shadow:0 0 0 1px rgba(150,120,70,.2) inset}
+/* the crease where the page meets the spine */
+:root[data-skin="onyx"] .oz-open-page>.gut,
+:root[data-skin="onyx"] .ocv-b>.gut{
+  position:absolute;top:0;bottom:0;left:0;width:34px;
+  background:linear-gradient(90deg,rgba(0,0,0,.66),rgba(0,0,0,0))}
+:root[data-skin="onyx"][data-theme="light"] .oz-open-page>.gut,
+:root[data-skin="onyx"][data-theme="light"] .ocv-b>.gut{
+  background:linear-gradient(90deg,rgba(96,76,44,.26),rgba(0,0,0,0))}
+:root[data-skin="onyx"] .ocv-b>.gut{left:auto;right:0;
+  background:linear-gradient(270deg,rgba(0,0,0,.66),rgba(0,0,0,0))}
+:root[data-skin="onyx"][data-theme="light"] .ocv-b>.gut{
+  background:linear-gradient(270deg,rgba(96,76,44,.26),rgba(0,0,0,0))}
+
+:root[data-skin="onyx"] .ocv-f,
+:root[data-skin="onyx"] .ocv-b{
+  position:absolute;inset:0;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden}
+:root[data-skin="onyx"] .ocv-b{transform:rotateY(180deg)}
+
+/* ---- the board itself ----
+   The same leather, grain and brass the case is made of, because it
+   IS the case: what swings open is the cover of the thing you are
+   about to be looking at. */
+:root[data-skin="onyx"] .ocv-f{
+  display:flex;align-items:center;justify-content:center;
+  border-radius:3px 16px 16px 3px;overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 50%,rgba(255,235,205,.030) .5px,transparent .6px) 0 0/3px 3px,
+    radial-gradient(circle at 50% 50%,rgba(0,0,0,.22) .5px,transparent .6px) 1px 2px/4px 4px,
+    linear-gradient(152deg,rgba(255,226,180,.09),transparent 42%),
+    linear-gradient(158deg,#30241A,#20170F 46%,#15110E);
+  box-shadow:0 0 0 1px rgba(201,162,77,.28) inset,
+             0 2px 0 rgba(255,236,208,.08) inset,
+             0 44px 90px -30px rgba(0,0,0,.9)}
+:root[data-skin="onyx"] .ocv-f>.hinge{
+  position:absolute;top:0;bottom:0;left:0;width:26px;
+  background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(255,226,180,.07) 58%,
+    rgba(0,0,0,.34));
+  border-right:1px solid rgba(206,170,96,.22)}
+:root[data-skin="onyx"] .ocv-f>.plate{
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  gap:9px;padding:26px 34px;border-radius:10px;
+  border:1px solid rgba(206,170,96,.34);
+  box-shadow:0 0 22px -8px rgba(206,170,96,.42),
+             0 1px 0 rgba(0,0,0,.5) inset;
+  max-width:84%;text-align:center}
+:root[data-skin="onyx"] .ocv-f>.plate>svg{
+  width:48px;height:48px;color:var(--oz-cy);
+  filter:drop-shadow(0 0 10px rgba(34,211,238,.38))}
+:root[data-skin="onyx"] .ocv-f>.plate>b{
+  font-size:var(--fs-xl);letter-spacing:.2em;color:#F3E6CC;
+  font-weight:800}
+:root[data-skin="onyx"] .ocv-f>.plate>em{
+  font-style:normal;font-size:var(--fs-sm);color:var(--oz-cy);
+  letter-spacing:.14em;text-transform:uppercase}
+:root[data-skin="onyx"] .ocv-f>.plate>u{
+  text-decoration:none;font-family:var(--mono);
+  font-size:var(--fs-3xs);letter-spacing:.3em;
+  color:rgba(206,170,96,.72)}
+@media (max-width:760px){
+  :root[data-skin="onyx"] .ocv-f>.plate{padding:16px 18px;gap:6px}
+  :root[data-skin="onyx"] .ocv-f>.plate>svg{width:34px;height:34px}
+  :root[data-skin="onyx"] .ocv-f>.plate>b{font-size:var(--fs-md);letter-spacing:.14em}
+  :root[data-skin="onyx"] .ocv-f>.plate>u{letter-spacing:.18em}
+}
+
+/* ============================================================
+   THE RAIL HANDING A SLOT OVER
+   ============================================================ */
+@keyframes oz-swapin{
+  0%  {opacity:0;transform:perspective(900px) rotateX(-20deg) translateY(-9px)}
+  100%{opacity:1;transform:none}}
+:root[data-skin="onyx"] .oz-swapin{
+  transform-origin:50% 0;
+  animation:oz-swapin 380ms cubic-bezier(.2,.72,.26,1) both}
+
+/* ---- the binder, as a panel ----
+   A miniature of the sheet you would land on. Eight pockets and the
+   fold between them, at the size where it reads as "the binder" and
+   not as eight cards you are meant to identify. */
+:root[data-skin="onyx"] .oz-mini{
+  position:relative;display:grid;grid-template-columns:repeat(4,1fr);
+  gap:3px;padding:7px 8px;border-radius:var(--oz-r-sm);
+  border:1px solid rgba(201,162,77,.2);
+  background:
+    linear-gradient(152deg,rgba(255,226,180,.05),transparent 44%),
+    linear-gradient(158deg,#271D15,#17120F);
+  box-shadow:0 0 0 1px rgba(0,0,0,.4) inset}
+:root[data-skin="onyx"] .oz-mini>i{
+  display:block;aspect-ratio:.686;border-radius:2px;
+  background:var(--oz-sf3) center/cover no-repeat;
+  box-shadow:0 1px 3px rgba(0,0,0,.55)}
+:root[data-skin="onyx"] .oz-mini>i.e{
+  background:rgba(255,255,255,.035);box-shadow:none;
+  border:1px dashed rgba(255,255,255,.08)}
+:root[data-skin="onyx"] .oz-mini>u{
+  position:absolute;top:5px;bottom:5px;left:50%;width:11px;
+  margin-left:-5.5px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.62) 46%,
+    rgba(255,255,255,.05) 50%,rgba(0,0,0,.62) 54%,transparent)}
+/* a white binder is a ring folder, but a black one on a white page is
+   a hole - the miniature follows the case, which is paper in daylight */
+:root[data-skin="onyx"][data-theme="light"] .oz-mini{
+  border-color:#DED3C2;
+  background:linear-gradient(160deg,#F7F2EA,#EEF1F7);
+  box-shadow:0 0 0 1px rgba(161,98,7,.12) inset}
+:root[data-skin="onyx"][data-theme="light"] .oz-mini>i{
+  box-shadow:0 1px 3px rgba(16,24,40,.22)}
+:root[data-skin="onyx"][data-theme="light"] .oz-mini>i.e{
+  background:rgba(16,24,40,.04);border-color:rgba(16,24,40,.12)}
+:root[data-skin="onyx"][data-theme="light"] .oz-mini>u{
+  background:linear-gradient(90deg,transparent,rgba(120,96,56,.3) 46%,
+    rgba(255,255,255,.7) 50%,rgba(120,96,56,.3) 54%,transparent)}
+:root[data-skin="onyx"] .oz-mini-l{margin-top:9px}
+:root[data-skin="onyx"] .oz-mini-l .oz-li b{color:var(--oz-ink)}
+
+/* ---- nothing moves for a reader who asked for nothing to move ---- */
+@media (prefers-reduced-motion:reduce){
+  :root[data-skin="onyx"] .bk-leaf,
+  :root[data-skin="onyx"] .bk-cast,
+  :root[data-skin="onyx"] .bk-shade,
+  :root[data-skin="onyx"] .oz-swapin{animation:none}
+  :root[data-skin="onyx"] .bk-stage{display:none}
+  :root[data-skin="onyx"] .oz-open-fly,
+  :root[data-skin="onyx"] .oz-open-book,
+  :root[data-skin="onyx"] .oz-open-cover{transition:none}
+}

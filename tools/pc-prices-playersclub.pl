@@ -2,9 +2,9 @@ use strict; use warnings;
 use JSON::PP;
 binmode(STDOUT, ':encoding(UTF-8)');
 
-# Pull the Players Club HK Asian-English list into pc-prices.json
+# Pull the Players Club HK Asian-English list into data/pc-prices.json
 #
-#   perl Tools/pc-prices-playersclub.pl
+#   perl tools/pc-prices-playersclub.pl
 #
 # The second Asian-English shop. README section 9 has described this endpoint
 # and its quirks since the shop was added, but the harvester itself was never
@@ -13,12 +13,12 @@ binmode(STDOUT, ':encoding(UTF-8)');
 # prices go stale.
 #
 # Rows are [code, rarity, price, name, available] - the shape PC_ROWS_RAW
-# holds, minus the name-index packing that Tools/ae-bake.pl applies.
+# holds, minus the name-index packing that tools/ae-bake.pl applies.
 
 my $UA   = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36';
 my $SHOP = 'https://playersclubhk.com/en';
 my $SEED = 'ygoae1';             # the general Asian-English shelf
-my $OUT  = 'pc-prices.json';
+my $OUT  = 'data/pc-prices.json';
 
 # ---- guessing which shelf to read was the bug, twice ----
 # First this read the collection ygoae1 and nothing else, which missed every
@@ -100,11 +100,11 @@ sub fetch_json {
 # not because somebody taught this script the words "Creation Pack".
 sub known_prefixes {
   my %p;
-  if (open my $H, '<:raw', 'tcgc-prices.json') {
+  if (open my $H, '<:raw', 'data/tcgc-prices.json') {
     local $/; my $s = <$H>; close $H;
     $p{ uc $1 } = 1 while $s =~ /"([A-Z0-9]{2,6})-AE[SC]?[0-9]{2,3}"/gi;
   }
-  if (open my $H, '<:encoding(UTF-8)', 'index.html') {
+  if (open my $H, '<:encoding(UTF-8)', 'src/binder.html') {
     local $/; my $s = <$H>; close $H;
     if (my ($cat) = $s =~ /const AE_CAT=(\[.*?\]);/s) {
       $p{ uc $1 } = 1 while $cat =~ /\["([A-Z0-9]{2,6})",\[/g;

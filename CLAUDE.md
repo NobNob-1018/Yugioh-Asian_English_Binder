@@ -1,10 +1,34 @@
-# Yu-Gi-Oh Binder
+# DuelBinder
 
 A collection tracker for **Asian-English** and **OCG-JP** Yu-Gi-Oh cards. One
-HTML file, no build step, no server, no account. Installable to a phone and
-works with no signal.
+HTML file, no server, no account. Installable to a phone and works with no
+signal.
 
 Live: https://nobnob-1018.github.io/Yugioh-Asian_English_Binder/
+
+## The one thing to know before editing
+
+**`index.html` is generated. Never edit it.** It is built from:
+
+| You edit | It becomes |
+| --- | --- |
+| `src/binder.html` | the engine, the markup, the baked card data |
+| `src/skin/cyber-onyx.css` | the DuelBinder look |
+| `src/skin/cyber-onyx.js` | the DuelBinder shell - nav, rail, panels, binder |
+
+```bash
+node src/build.js      # src/* -> index.html
+```
+
+The build copies the engine byte for byte, injects the stylesheet before the
+first `</head>`, injects the shell **inside the engine's closure** (it is one
+IIFE that exports nothing, so a separate `<script>` tag would see none of
+`DB`, `goRoute`, `peso` or anything else), and applies six surgical patches
+to the engine. Each patch is checked to match exactly once, so a rename in the
+engine fails the build rather than silently dropping a feature.
+
+Anything written straight into `index.html` is thrown away by the next build.
+The harvest scripts in `tools/` know this and write `src/binder.html`.
 
 ## Design stack
 
@@ -18,10 +42,11 @@ they suggest anything.
 
 ## Constraints a design skill must not break
 
-- **One file.** Everything ships inside `index.html` — markup, CSS, JS and about
-  1.1 MB of baked card data. There is no build step, no bundler, no framework,
-  no npm dependency at runtime. A suggestion that needs Tailwind, React, or a
-  package is not usable here.
+- **One file ships.** Everything lands in `index.html` — markup, CSS, JS and
+  about 1.5 MB of baked card data. There is no bundler, no framework, and no
+  npm dependency at all: `src/build.js` is plain Node reading three files and
+  writing one. A suggestion that needs Tailwind, React, or a package is not
+  usable here.
 - **No external assets.** No web fonts, no CDN, no icon package. Fonts are
   system stacks; icons are inline SVG. Card art is the one exception — it is
   hotlinked from YGOPRODeck and cached by the service worker.
@@ -59,12 +84,35 @@ is the wrong trade here.
 
 ## Where things are
 
-- `index.html` — the whole app, ~9,000 lines of script plus baked data
-- `sw.js` — offline caching
-- `Tools/` — harvest scripts (Perl) and `Tools/README.md`, the real technical log
-- `graphify-out/` — generated knowledge graph, gitignored
+Four folders, and the shipped app at the root because GitHub Pages serves from
+there — moving `index.html` would take the live site and every installed copy
+down with it.
 
-`Tools/README.md` is the substantive documentation: 22 sections covering price
+```
+index.html              the shipped app - GENERATED, never edit
+sw.js                   offline caching
+manifest.webmanifest    installability
+icon.svg                the DuelBinder mark
+
+src/                    what you actually edit
+  binder.html             the engine, ~9,000 lines plus baked card data
+  build.js                src/* -> index.html
+  skin/
+    cyber-onyx.css        the DuelBinder look
+    cyber-onyx.js         the shell - nav, rail, panels, binder
+
+tools/                  harvest scripts (Perl), run from the repo root
+data/                   what they read and write - catalogues, raw prices
+archive/                local rollback copies          (gitignored)
+graphify-out/           generated knowledge graph      (gitignored)
+```
+
+The five documents at the root are each pinned there by something:
+`README.md` is GitHub's front page, `CLAUDE.md` is this file, `PRODUCT.md`
+and `DESIGN.md` are where the design skill's loader looks, and
+`TECHNICAL.md` sits with them rather than alone in a folder.
+
+`TECHNICAL.md` is the substantive documentation: 22 sections covering price
 sources, both regions, storage, deals, the wishlist and the service worker. The
 root `README.md` is **out of date** — it still describes the single-region,
 localStorage version.
@@ -74,7 +122,11 @@ localStorage version.
 There is no test suite. Changes are verified in the browser:
 
 - Open the app and check both regions, both themes, at 375 px and desktop.
-- Ten hand-checked prices and a console snippet live in `Tools/README.md`
+- Ten hand-checked prices and a console snippet live in `TECHNICAL.md`
   section 21. Re-run it after anything touching price matching.
 - The service worker serves the shell from cache, so an edit needs **two
-  reloads** to appear, or clear the caches.
+  reloads** to appear, or clear the caches. It keys on the path and ignores
+  the query string, so `?v=…` does not bust it — to test a build cleanly,
+  copy it to a name the worker has never seen.
+- `node src/build.js` first. Testing `src/binder.html` directly tests the
+  engine without the skin, which is a different app.

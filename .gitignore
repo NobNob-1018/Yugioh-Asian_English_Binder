@@ -20,17 +20,20 @@ Thumbs.db
 # generated knowledge graph - ~124 kB per build, rebuilt from source on demand
 graphify-out/
 
-# raw price harvest - 386 kB intermediate, rebuilt by Tools/ae-prices-tcgcorner.pl
+# raw price harvest - 386 kB intermediate, rebuilt by tools/ae-prices-tcgcorner.pl
 tcgc-prices.json
 
 # impeccable scratch - decision-page payloads, regenerated per run
 .impeccable/
 
-# harvest intermediates - rebuilt by the Tools/ scripts
+# harvest intermediates - rebuilt by the tools/ scripts
 pc-prices.json
 _baketest.html
 
-# OCG-JP bake intermediate, rebuilt by Tools/jp-bake.pl
+# Asian-English catalogue cache - 297 kB, rebuilt by tools/ae-lookup.pl --refresh
+data/ae-catalogue.json
+
+# OCG-JP bake intermediate, rebuilt by tools/jp-bake.pl
 jp_blocks.json
 _jptest.html
 

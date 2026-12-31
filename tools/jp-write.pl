@@ -3,17 +3,17 @@ use JSON::PP;
 use FindBin;
 binmode(STDOUT, ':encoding(UTF-8)');
 
-# Put the OCG-JP blocks into index.html
+# Put the OCG-JP blocks into src/binder.html
 #
-#   perl Tools/jp-sets.pl
-#   perl Tools/jp-prices-yuyutei.pl
-#   perl Tools/jp-catalogue-yugipedia.pl
-#   perl Tools/jp-bake.pl                  -> /tmp/jp_blocks.json
-#   perl Tools/jp-write.pl --dry-run       -> says what would change
-#   perl Tools/jp-write.pl                 -> rewrites index.html
+#   perl tools/jp-sets.pl
+#   perl tools/jp-prices-yuyutei.pl
+#   perl tools/jp-catalogue-yugipedia.pl
+#   perl tools/jp-bake.pl                  -> /tmp/jp_blocks.json
+#   perl tools/jp-write.pl --dry-run       -> says what would change
+#   perl tools/jp-write.pl                 -> rewrites src/binder.html
 #
 # jp-bake.pl stops at a JSON file and always has. The four blocks were then
-# pasted into index.html by hand, which is why OCG-JP could not be refreshed
+# pasted in by hand, which is why OCG-JP could not be refreshed
 # without a person, and why the scheduled job could harvest all four scripts
 # and then change nothing at all.
 #
@@ -24,7 +24,7 @@ binmode(STDOUT, ':encoding(UTF-8)');
 
 my $DRY = grep { $_ eq '--dry-run' || $_ eq '-n' } @ARGV;
 my $TMP = $ENV{JP_TMP} || '/tmp';
-my $HTML = $FindBin::Bin . '/../index.html';
+my $HTML = $FindBin::Bin . '/../src/binder.html';
 my $BLOCKS = "$TMP/jp_blocks.json";
 
 # Floors from the last known-good harvest, less the room a real month of new
@@ -40,11 +40,11 @@ my %FLOOR = (
   priced_sets   => 200,
   names         => 2000,    # 5,688
 );
-my $DROP_PCT = 15;          # against what is in index.html now
+my $DROP_PCT = 15;          # against what is in src/binder.html now
 
 my (@fail, @note);
 
-open my $B, '<:raw', $BLOCKS or die "$BLOCKS: $! - run Tools/jp-bake.pl first\n";
+open my $B, '<:raw', $BLOCKS or die "$BLOCKS: $! - run tools/jp-bake.pl first\n";
 my $blocks = do { local $/; JSON::PP->new->utf8->decode(<$B>) };
 close $B;
 
@@ -102,7 +102,7 @@ if ($cat && $prices) {
     if @orphan > 5;
 }
 
-# ---- what is in index.html now, for the drop check ----
+# ---- what is in src/binder.html now, for the drop check ----
 open my $H, '<:encoding(UTF-8)', $HTML or die "$HTML: $!\n";
 my $html = do { local $/; <$H> };
 close $H;
@@ -146,7 +146,7 @@ sub span {
 my %old;
 for my $n (qw(JP_CAT_RAW JP_PRICES_RAW JP_NAMES_EXTRA JP_RKEYS)) {
   my ($a, $b) = span($html, $n);
-  unless (defined $a) { push @fail, "could not find const $n in index.html"; next }
+  unless (defined $a) { push @fail, "could not find const $n in src/binder.html"; next }
   $old{$n} = [$a, $b, substr($html, $a, $b - $a)];
 }
 unless (@fail) {
@@ -166,7 +166,7 @@ print "$_\n" for @note;
 print "\n";
 if (@fail) {
   print "FAIL  $_\n" for @fail;
-  printf "\n%d check%s failed - index.html was NOT changed\n",
+  printf "\n%d check%s failed - src/binder.html was NOT changed\n",
     scalar @fail, @fail == 1 ? '' : 's';
   exit 1;
 }
