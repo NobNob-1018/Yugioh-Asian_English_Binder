@@ -2608,6 +2608,22 @@ function bookTurn(grid,dir,snap,now){
     }
   };
 
+  /* The shade and the glint go on the masters HERE: after the spans
+     have been measured off the cards, so they are never mistaken for
+     one, and before a single clone is taken.
+
+     Appended inside the loop instead, they landed on the master on the
+     first pass - and the master is what every later strip is cloned
+     from, so each of those arrived carrying a shade and a glint
+     already and was then given a second set of its own. Thirteen of
+     the fourteen strips were shaded twice and glossed twice, which is
+     both darker than the lab and forty animations that never needed
+     to exist. The lip is not here because only the last strip has an
+     outer edge to catch the light. */
+  face.appendChild(el('i','bk-shade'));
+  face.appendChild(el('i','bk-gloss'));
+  rev.appendChild(el('i','bk-shade'));
+
   var n=PGB.length-1, node=leaf, i, d0, d1, w, last, seg, a, ab, sw;
   var dAt=function(k){return k>=n?lw:Math.round(lw*PGB[k]);};
   var sheet=function(master,span,cls,off,drop){
@@ -2641,12 +2657,9 @@ function bookTurn(grid,dir,snap,now){
     ab=lw-a-sw;
 
     var F=sheet(face,fSpan,'',a,i>0);
-    F.sheet.appendChild(el('i','bk-shade'));
-    F.sheet.appendChild(el('i','bk-gloss'));
     if(last)F.sheet.appendChild(el('i','bk-lip'));
 
     var B=sheet(rev,rSpan,' bk-rot',ab,i>0);
-    B.sheet.appendChild(el('i','bk-shade'));
     if(last)B.sheet.appendChild(el('i','bk-lip'));
 
     seg.appendChild(F.box);seg.appendChild(B.box);

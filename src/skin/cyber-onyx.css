@@ -2571,6 +2571,34 @@
 :root[data-skin="onyx"] .bk-under{position:absolute;inset:0}
 :root[data-skin="onyx"] .bk-under>*{pointer-events:none}
 
+/* ---- a turning page is a photograph of a page ----
+   The skeleton shimmer under every pocket runs `shim` for sixteen
+   iterations - twenty-four seconds - and it animates background
+   position, which REPAINTS. The engine already stops it wherever it
+   cannot be seen, by observing the grid and adding .still; copies
+   inside the turn are not in the grid and were never observed, so a
+   leaf cut into fourteen strips carried about a hundred and twenty
+   live gradients through the whole swing.
+
+   That is what made this turn heavier than the lab's, which measured
+   57 running animations against 218 here. Each repaint dirties a
+   strip, and a dirty strip cannot be rasterised once and then simply
+   transformed - it has to be drawn again every frame, in 3D, under a
+   perspective. The curve was never the problem.
+
+   Nothing in a turning page needs to be live. It is a snapshot of
+   where the cards were when the tap landed, so everything in it holds
+   still and only the turn itself moves. The turn's own parts - the
+   shade, the glint, the lip, the strips, the cast - are named
+   elements of this skin and keep their animations. */
+:root[data-skin="onyx"] .bk-stage .pocket::before,
+:root[data-skin="onyx"] .bk-stage .pocket::after,
+:root[data-skin="onyx"] .bk-stage .pocket img,
+:root[data-skin="onyx"] .bk-stage .foil,
+:root[data-skin="onyx"] .bk-stage .foil::before,
+:root[data-skin="onyx"] .bk-stage .foil::after{
+  animation:none;transition:none}
+
 /* ---- the swing and the bow are two animations, deliberately ----
    A timing function is applied to EVERY keyframe interval, not once
    across the animation. The turn used to be four stops - 0, 24, 76,
