@@ -1100,6 +1100,32 @@ body.compact .setcard{padding:var(--sp-2) var(--sp-3)}
    rather than a wash - a bright border with a dark core, which is what the
    treatment actually looks like in the hand. */
 .f-overframe{background:linear-gradient(135deg,#E8D9A0,#FFF6D6,#C9A94E,#FFF6D6,#E8D9A0);background-size:300% 300%;box-shadow:inset 0 0 0 1.5px #6B5A22,0 0 7px rgba(232,217,160,.5);color:#2A2410}
+/* ---- the four the OCG ladder uses and this stylesheet never had ----
+   Normal Rare, Normal Parallel Rare, Millennium Rare and Premium Gold
+   Rare each declare a --hi above and nothing ever painted it, so four
+   of the nineteen OCG rarities came out as a transparent chip with
+   #141410 lettering on dark card art - a rarity that is not merely the
+   wrong colour but no colour, on the one channel in this app where
+   colour carries the worth.
+
+   The values are not invented. Every one of them is already written
+   down in this file, in the selling list the app exports, which has
+   had them all along: an OCG Millennium Rare printed correctly on a
+   list you hand across a table and showed as nothing in the binder you
+   read it from. */
+.f-normalrare{background:#CFD6E4}
+.f-parallel{background:linear-gradient(120deg,#C6D2E6,#FFFFFF,#A9BAD6)}
+.f-millennium{background:linear-gradient(120deg,#B8912F,#FFEFC0,#8A6A18)}
+.f-gold{background:linear-gradient(120deg,#C9A23F,#FFF0C4,#9C7616)}
+/* f-par is the fifth, and it is not a rarity - it is a FINISH laid over
+   one. The ladder says so by writing 'f-super f-par': a Super Parallel
+   Rare is a Super Rare with a parallel surface, and so are the Ultra,
+   the Secret and the 20th. The export replaces the base with silver,
+   which is right on a printed list and wrong here - it would bring four
+   of the nineteen out the same colour on a sheet you scan BY colour.
+   So it is an edge over whatever it is laid on, the way Overframe is:
+   the rarity underneath still reads, and the parallel reads as well. */
+.f-par{box-shadow:inset 0 0 0 1.5px rgba(203,214,234,.95),0 0 5px rgba(203,214,234,.35)}
 @keyframes foil{to{background-position:340% 0}}
 
 /* ---------- modal ---------- */

@@ -43,7 +43,8 @@ var ICON={
   down:'<path d="M8 2v9M4.5 8L8 11.5 11.5 8" fill="none" stroke="currentColor" stroke-width="1.5"/>',
   bell:'<path d="M4 7a4 4 0 118 0c0 3 1 4 1 4H3s1-1 1-4z" fill="none" stroke="currentColor" stroke-width="1.4"/>',
   drop:'<path d="M8 2s4 4.6 4 7a4 4 0 11-8 0c0-2.4 4-7 4-7z" fill="none" stroke="currentColor" stroke-width="1.4"/>',
-  layer:'<path d="M8 2l6 3-6 3-6-3z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 8l6 3 6-3" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+  layer:'<path d="M8 2l6 3-6 3-6-3z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 8l6 3 6-3" fill="none" stroke="currentColor" stroke-width="1.4"/>',
+  back:'<path d="M9.6 3.2L4.8 8l4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
 };
 function svg(d,cls){return '<svg viewBox="0 0 16 16" aria-hidden="true"'+(cls?' class="'+cls+'"':'')+
   ' fill="currentColor">'+d+'</svg>';}
@@ -885,6 +886,181 @@ function paintChips(){
     };
     box.appendChild(c);
   });
+}
+
+/* ============================================================
+   THE RARITY MENU, WHICH THE BROWSER WILL NOT LET YOU STYLE
+
+   A <select> is two controls wearing one tag. The closed box is
+   yours and takes a border, a radius and a colour; the open list
+   is the operating system's and takes almost nothing. So the
+   rarity menu was a cyan pill that opened into a Windows
+   list box - white rows, a system-blue highlight, a hard square
+   corner over a dark app - and "Quarter Century Secret Rare",
+   which is twenty-seven characters, was clipped at the 132px the
+   closed box is allowed.
+
+   That is not a theming complaint. RARITY COLOUR IS MEANING IN
+   THIS APP: the foil classes are how a card says what it is
+   worth, they are on every pocket, every chip and every row, and
+   the one place you go to CHOOSE a rarity was the one place that
+   showed none of it. Nineteen names in a column of identical grey
+   type, in the OCG ladder, where six of them differ by one word.
+
+   So the list is built here instead: every row carries the same
+   foil swatch the cards carry, its short key on the right in the
+   mono face used for codes everywhere else, and no name is cut.
+   The native control stays in the DOM, keeps its id, its value
+   and its change handler - the engine clears it on Clear filters
+   and refills it when the region flips, and all of that still
+   works, because this is a face over it and not a replacement for
+   it.
+   ============================================================ */
+var SEL_SPEC=[{id:'t-rar',key:'rar',swatch:true},
+              {id:'t-sort',key:'sort',swatch:false}];
+var selOpen=null;
+
+function selClose(){
+  if(!selOpen)return;
+  var w=selOpen;selOpen=null;
+  var pop=w.querySelector('.oz-sel-pop'), btn=w.querySelector('.oz-sel-btn');
+  if(pop)pop.hidden=true;
+  if(btn)btn.setAttribute('aria-expanded','false');
+}
+
+function selBuild(spec){
+  var sel=D.getElementById(spec.id);
+  if(!sel)return null;
+  var w=D.getElementById('oz-'+spec.key);
+  if(w&&w.parentNode===sel.parentNode)return w;
+  if(w&&w.parentNode)w.parentNode.removeChild(w);
+
+  w=el('div','oz-sel'+(spec.swatch?' oz-sel-rar':''));
+  w.id='oz-'+spec.key;
+  w.innerHTML='<button type="button" class="mini oz-sel-btn" '+
+      'aria-haspopup="listbox" aria-expanded="false">'+
+      (spec.swatch?'<i class="oz-sel-dot" aria-hidden="true"></i>':'')+
+      '<span class="oz-sel-now"></span>'+
+      '<svg class="oz-sel-chev" viewBox="0 0 16 16" aria-hidden="true" '+
+      'fill="none" stroke="currentColor" stroke-width="1.7" '+
+      'stroke-linecap="round" stroke-linejoin="round">'+
+      '<path d="M4.6 6.4L8 9.8l3.4-3.4"/></svg></button>'+
+    '<div class="oz-sel-pop" role="listbox" hidden></div>';
+  sel.parentNode.insertBefore(w,sel.nextSibling);
+  sel.classList.add('oz-sel-src');
+
+  var btn=w.querySelector('.oz-sel-btn'), pop=w.querySelector('.oz-sel-pop');
+  btn.setAttribute('aria-label',sel.getAttribute('aria-label')||'');
+  btn.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    var was=selOpen===w;
+    selClose();
+    if(was)return;
+    selOpen=w;pop.hidden=false;btn.setAttribute('aria-expanded','true');
+    var on=pop.querySelector('[aria-selected="true"]')||pop.firstElementChild;
+    if(on){on.focus();
+      /* a nineteen-rung ladder scrolls, and the rung you are on is
+         the one you came to look at */
+      if(on.offsetTop<pop.scrollTop||
+         on.offsetTop+on.offsetHeight>pop.scrollTop+pop.clientHeight)
+        pop.scrollTop=Math.max(0,on.offsetTop-pop.clientHeight/2+on.offsetHeight/2);}
+  });
+  pop.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[role="option"]');
+    if(!b)return;
+    e.preventDefault();e.stopPropagation();
+    selClose();btn.focus();
+    if(sel.value===b.getAttribute('data-v'))return;
+    sel.value=b.getAttribute('data-v');
+    sel.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  pop.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='Escape'){e.preventDefault();selClose();btn.focus();return;}
+    if(k!=='ArrowDown'&&k!=='ArrowUp'&&k!=='Home'&&k!=='End')return;
+    e.preventDefault();
+    var rows=[].slice.call(pop.querySelectorAll('[role="option"]'));
+    var i=rows.indexOf(D.activeElement);
+    var n=k==='Home'?0:k==='End'?rows.length-1
+         :k==='ArrowDown'?Math.min(rows.length-1,i+1):Math.max(0,i-1);
+    if(rows[n])rows[n].focus();
+  });
+  return w;
+}
+
+/* The ladder is nineteen rungs in one region and twelve in the
+   other, and the engine refills the native list when the region
+   flips - so the rows are compared against it on every repaint
+   and rebuilt only when they actually differ. */
+function selPaint(spec){
+  var sel=D.getElementById(spec.id);
+  var w=selBuild(spec);
+  if(!sel||!w)return;
+  var pop=w.querySelector('.oz-sel-pop');
+  var opts=[].slice.call(sel.options);
+  var sig=opts.map(function(o){return o.value+'\u0001'+o.textContent;}).join('\u0002');
+  if(pop.dataset.sig!==sig){
+    pop.dataset.sig=sig;
+    pop.innerHTML=opts.map(function(o){
+      var r=spec.swatch?rarByName(o.textContent):null;
+      return '<button type="button" role="option" tabindex="-1" '+
+        'data-v="'+esc(o.value)+'" aria-selected="false">'+
+        (spec.swatch?'<i class="oz-sel-dot '+(r?esc(r.f):'any')+'"></i>':'')+
+        '<span>'+esc(o.textContent)+'</span>'+
+        (r?'<em>'+esc(r.k)+'</em>':'')+'</button>';
+    }).join('');
+  }
+  /* mirrored, not mirrored once: Clear filters writes the native
+     value straight and never tells anybody */
+  var cur=sel.value;
+  var on=null;
+  [].forEach.call(pop.children,function(b){
+    var hit=b.getAttribute('data-v')===cur;
+    b.setAttribute('aria-selected',String(hit));
+    if(hit)on=b;
+  });
+  if(!on)on=pop.firstElementChild;
+  var now=w.querySelector('.oz-sel-now');
+  var dot=w.querySelector('.oz-sel-dot');
+  var txt=on?on.querySelector('span').textContent:'';
+  if(now.textContent!==txt)now.textContent=txt;
+  if(dot){
+    var r=rarByName(txt);
+    var cls='oz-sel-dot '+(r?r.f:'any');
+    if(dot.className!==cls)dot.className=cls;
+  }
+  w.classList.toggle('on',!!cur);
+  /* .gone is how the engine says "this filter does not apply to the
+     board you are looking at", and it keeps the box in the layout so
+     the row does not jump. The face has to say the same thing. */
+  var gone=sel.classList.contains('gone');
+  if(w.classList.contains('gone')!==gone){
+    w.classList.toggle('gone',gone);
+    if(gone&&selOpen===w)selClose();
+  }
+}
+
+function rarByName(n){
+  return ask(function(){
+    for(var i=0;i<RARITIES.length;i++)
+      if(RARITIES[i].n===n)return RARITIES[i];
+    return null;
+  },null);
+}
+
+function paintSelects(){
+  SEL_SPEC.forEach(function(s){ try{selPaint(s);}catch(e){} });
+  if(D.documentElement.dataset.ozSel)return;
+  D.documentElement.dataset.ozSel='1';
+  D.addEventListener('click',function(e){
+    if(!selOpen)return;
+    if(selOpen.contains(e.target))return;
+    selClose();
+  },true);
+  D.addEventListener('keydown',function(e){
+    if(selOpen&&e.key==='Escape')selClose();
+  });
+  window.addEventListener('resize',selClose,{passive:true});
 }
 
 /* ---- the row says whether it continues ----
@@ -1921,7 +2097,9 @@ function bookEdges(){
   var grid=D.getElementById('page');
   var clear=function(){
     binder.style.removeProperty('--oz-pg-t');
-    binder.style.removeProperty('--oz-pg-h');};
+    binder.style.removeProperty('--oz-pg-h');
+    binder.style.removeProperty('--oz-pg-l');
+    binder.style.removeProperty('--oz-pg-r');};
   if(!grid||!ask(function(){return ROUTE==='binder';},false))return clear();
   /* A list is not a sheet. On a phone the binder opens as rows of type by
      default, and a stack of page edges running down fifteen hundred
@@ -1933,9 +2111,27 @@ function bookEdges(){
   if(pr.height<40)return clear();
   /* An absolutely positioned child is placed against the PADDING box,
      and the case has a border - the same correction the brass needs. */
-  var bt=parseFloat(getComputedStyle(binder).borderTopWidth)||0;
+  var bcs=getComputedStyle(binder);
+  var bt=parseFloat(bcs.borderTopWidth)||0;
+  var bl=parseFloat(bcs.borderLeftWidth)||0;
+  var brw=parseFloat(bcs.borderRightWidth)||0;
   binder.style.setProperty('--oz-pg-t',(pr.top-br.top-bt).toFixed(1)+'px');
-  binder.style.setProperty('--oz-pg-h',pr.height.toFixed(1)+'px');
+  /* the sheet's own sides, for anything that has to find a corner of
+     the page rather than a corner of the panel */
+  binder.style.setProperty('--oz-pg-l',(pr.left-br.left-bl).toFixed(1)+'px');
+  binder.style.setProperty('--oz-pg-r',(br.right-pr.right-brw).toFixed(1)+'px');
+  /* ---- the stack is as deep as the page, not as deep as the pockets ----
+     Eight across on a fixed width decides a card's size, so a tall
+     window leaves slack under the second row however the case is laid
+     out. Edges that stopped at the last pocket turned that slack into
+     a void with two short stubs of paper beside it. A page in a binder
+     does not end at its last pocket either - it runs to the foot of
+     the leaf, and the stack of pages behind it runs with it. So the
+     edges go down to the bottom of the window, with the pager floating
+     between them where the margin of the page would be. */
+  var deep=Math.max(pr.height,
+    window.innerHeight-pr.top-18);
+  binder.style.setProperty('--oz-pg-h',deep.toFixed(1)+'px');
 
   var st=ask(function(){
     var n=(visible()||[]).length, per=Math.max(1,+PER||1);
@@ -1945,6 +2141,58 @@ function bookEdges(){
   var t=(st&&st.pages>1)?st.at/(st.pages-1):0;
   binder.style.setProperty('--oz-el',(3+15*t).toFixed(1)+'px');
   binder.style.setProperty('--oz-er',(3+15*(1-t)).toFixed(1)+'px');
+}
+
+/* ---- the corner you would put a finger under ----
+   Everything else in here answers a tap you have already made. This
+   is the one piece of motion that happens BEFORE one: rest on the
+   pager and the outer corner of the page lifts, the way a corner
+   lifts under a thumb before you commit to the turn. It is the whole
+   of what a book offers that a list does not - the next page is a
+   physical thing and it is right there - and the binder had no trace
+   of it.
+
+   Hover only, and deliberately. On a phone the turn starts on the
+   same touch that would have shown the peek, so a peek there is an
+   animation played over the top of the thing it was advertising; and
+   a phone fires a false hover on tap, which would leave a corner
+   standing up on the page you just turned to. Desktop gets the
+   affordance, the phone gets the turn, and neither gets both. */
+var peekSide='';
+function bookPeek(){
+  var binder=D.querySelector('.binder');
+  if(!binder)return;
+  var on=ask(function(){return ROUTE==='binder';},false);
+  var pk=binder.querySelector('.oz-peek');
+  if(!on){ if(pk)pk.remove(); peekSide=''; return; }
+  if(!pk){
+    pk=el('i','oz-peek');
+    pk.setAttribute('aria-hidden','true');
+    binder.appendChild(pk);
+  }
+  [['prev','l'],['next','r']].forEach(function(p){
+    var b=D.getElementById(p[0]);
+    if(!b||b.dataset.ozPeek)return;
+    b.dataset.ozPeek='1';
+    var set=function(v){
+      peekSide=v;
+      var box=D.querySelector('.binder .oz-peek');
+      if(box)box.className='oz-peek'+(v?' on '+v:'');
+    };
+    b.addEventListener('mouseenter',function(){ if(!b.disabled)set(p[1]); });
+    b.addEventListener('mouseleave',function(){ set(''); });
+    b.addEventListener('focus',function(){ if(!b.disabled)set(p[1]); });
+    b.addEventListener('blur',function(){ set(''); });
+    /* and it must not be left standing on the page it advertised */
+    b.addEventListener('click',function(){ set(''); });
+  });
+  /* the pager is rebuilt as the page count changes, and a disabled
+     arrow has no page behind it to lift */
+  var cur=D.getElementById(peekSide==='l'?'prev':'next');
+  if(peekSide&&(!cur||cur.disabled)){
+    peekSide='';
+    pk.className='oz-peek';
+  }
 }
 
 /* ============================================================
@@ -1972,28 +2220,229 @@ function bookEdges(){
    it drags a shadow across the page it is uncovering. Without
    those it is a rectangle rotating; with them it is paper.
    ============================================================ */
-var BOOK_MS=700;
+/* Tens of times in a sitting, one-handed, in a shop. Seven hundred was
+   a page turn you waited out; four-sixty answered the tap before you
+   had thought about it, and then had nothing left over for the bend.
+
+   Five-twenty is the compromise, and it is cheaper than it looks: the
+   sheet underneath has ALREADY changed before a frame of this plays,
+   so what the extra sixty milliseconds delays is the animation, never
+   the answer. Tap through five pages quickly and each turn lands the
+   one before it - you are never waiting on the leaf. */
+var BOOK_MS=580;
+var bkLand=null;
+
+/* ============================================================
+   THE CURL
+
+   A sheet of paper is not a board, and one element cannot bend. So
+   the leaf is cut into vertical strips and each strip is NESTED
+   inside the one before it, hinged at its parent's outer edge.
+   Nested transforms compose, so the strips stay welded however far
+   they bend; a flat list of strips rotating about one shared origin
+   tears itself open.
+
+   None of the numbers below are typed in by hand. Three curves -
+   how far round, how hard bent, how far off the spine - are sampled
+   into keyframes, because a page does four distinct things on its
+   way over (leaves briskly, HESITATES as it stands up against
+   gravity, drops, lands soft) and that is one phase more than any
+   single easing curve can hold.
+
+   Settled in a standalone lab against the real card art rather than
+   guessed at: 580ms, bend 300%, fourteen strips.
+   ============================================================ */
+var PG_GRAIN=14, PG_BEND=3, PG_STOPS=24;
+var PG_CURL_DEG=34, PG_CONE_DEG=11, PG_LIFT_PX=42;
+var PG_TURN=[[0,0],[.14,.22],[.34,.42],[.5,.52],[.7,.74],[.88,.94],[1,1]];
+var PG_CURL=[[0,0],[.12,.72],[.24,1],[.42,.74],[.56,.26],[.7,-.18],
+             [.84,-.46],[.93,-.18],[1,0]];
+var PG_LIFT=[[0,0],[.18,.42],[.5,1],[.78,.5],[1,0]];
+var PGB=[];
+
+function pgCrom(p,u){
+  var i=0;
+  while(i<p.length-2&&u>p[i+1][0])i++;
+  var a=p[i>0?i-1:0], b=p[i], c=p[i+1], d=p[i+2<p.length?i+2:p.length-1];
+  var t=(u-b[0])/(c[0]-b[0]), t2=t*t, t3=t2*t;
+  return .5*(2*b[1] + (c[1]-a[1])*t +
+    (2*a[1]-5*b[1]+4*c[1]-d[1])*t2 + (3*b[1]-a[1]-3*c[1]+d[1])*t3);
+}
+/* The turn must never run backwards, whatever the spline wants to do
+   between two control points. A page that hitches in reverse for one
+   frame reads as a glitch, not as weight. */
+function pgMono(p,u,seen){
+  if(u<=0)return 0;
+  var v=pgCrom(p,u);
+  if(v<seen.v)v=seen.v; else seen.v=v;
+  return v>1?1:v;
+}
+
+function paperCSS(){
+  if(D.getElementById('oz-paper'))return;
+  var n=PG_GRAIN, bend=PG_BEND, b=[], i, j, m;
+  for(i=0;i<=n;i++)b.push(Math.pow(i/n,.72));
+  PGB=b;
+
+  /* The curl is not spread evenly along the page. Near the hinge the
+     sheet is almost flat and nearly all of the bend is in the last
+     third, which is why the cumulative angle goes as s^1.8; a strip's
+     own hinge is just the difference between its two ends.
+
+     And it bows TOWARD you - the middle lifts while the free edge
+     hangs back. Thrown the other way, which is what a thumb really
+     does, any serious bend rolls the outer half past upright a
+     quarter of the way in and you are watching the back of the page
+     instead of your cards. */
+  var cY=function(s){return Math.pow(s,1.8);};
+  var cX=function(s){return Math.pow(s,2.4);};
+  var css=[], fr, sh, bk, seen, u, T, a, z, p, face, mid, rev=[];
+
+  for(j=0;j<n;j++){
+    fr=[];sh=[];bk=[];seen={v:0};mid=(b[j]+b[j+1])/2;
+    for(m=0;m<PG_STOPS;m++){
+      u=m/(PG_STOPS-1);
+      T=pgMono(PG_TURN,u,seen); a=pgCrom(PG_CURL,u); z=pgCrom(PG_LIFT,u);
+      p=(u*100).toFixed(2)+'%';
+      /* --bk-sgn is -1 turning forward and +1 turning back, so one set
+         of keyframes serves both hinges. */
+      fr.push(p+'{transform:'+(j===0
+        ? 'translateZ('+(z*PG_LIFT_PX*bend).toFixed(2)+'px) '+
+          'rotateY(calc(var(--bk-sgn) * '+
+            (180*T - a*PG_CURL_DEG*bend*cY(b[1])).toFixed(3)+'deg)) '
+        : 'rotateY(calc(var(--bk-sgn) * '+
+            (-a*PG_CURL_DEG*bend*(cY(b[j+1])-cY(b[j]))).toFixed(3)+'deg)) ')+
+        'rotateX('+(a*PG_CONE_DEG*bend*
+          (cX(b[j+1])-cX(b[j]))).toFixed(3)+'deg)}');
+
+      /* How far round THIS strip is - the hinge plus its own share of
+         the curl. Lighting the whole leaf off the hinge's angle meant
+         a strip that had already rolled past upright was still painted
+         as though it faced you, which is what turned hard bends black.
+
+         And light falls off as the COSINE of that angle, not in step
+         with it. Straight proportion reads fine written down and puts
+         the page half black by sixty degrees, which is nowhere near
+         what a sheet tilted sixty degrees looks like. */
+      face=180*T - a*PG_CURL_DEG*bend*cY(mid);
+      sh.push(p+'{opacity:'+
+        (.04+.6*Math.max(0,Math.min(1,1-Math.cos(face*Math.PI/180))))
+        .toFixed(3)+'}');
+      bk.push(p+'{opacity:'+
+        (.05+.62*Math.max(0,Math.min(1,1+Math.cos(face*Math.PI/180))))
+        .toFixed(3)+'}');
+    }
+    css.push('@keyframes bk-k'+j+'{'+fr.join('')+'}',
+      '@keyframes bk-s'+j+'{'+sh.join('')+'}',
+      '@keyframes bk-r'+j+'{'+bk.join('')+'}',
+      ':root[data-skin="onyx"] .bk-seg.s'+j+
+        '{animation:bk-k'+j+' var(--bk-run,580ms) linear both}',
+      ':root[data-skin="onyx"] .bk-seg.s'+j+'>.bk-clip>.bk-f>.bk-shade'+
+        '{animation:bk-s'+j+' var(--bk-run,580ms) linear both}',
+      ':root[data-skin="onyx"] .bk-seg.s'+j+'>.bk-clip.bk-rot>.bk-b>.bk-shade'+
+        '{animation:bk-r'+j+' var(--bk-run,580ms) linear both}');
+    rev.push('.bk-rev .bk-seg.s'+j,
+      '.bk-rev .bk-seg.s'+j+'>.bk-clip>.bk-f>.bk-shade',
+      '.bk-rev .bk-seg.s'+j+'>.bk-clip.bk-rot>.bk-b>.bk-shade');
+  }
+
+  /* The glint belongs to the leaf as a whole, so it is shared. */
+  var gl=[];seen={v:0};
+  for(m=0;m<PG_STOPS;m++){
+    u=m/(PG_STOPS-1);
+    T=pgMono(PG_TURN,u,seen); a=pgCrom(PG_CURL,u);
+    gl.push((u*100).toFixed(2)+'%{opacity:'+(Math.max(0,a)*.7).toFixed(3)+
+      ';transform:translateX('+((.95-1.55*T)*100).toFixed(2)+'%)}');
+  }
+  css.push('@keyframes bk-gl{'+gl.join('')+'}',
+    ':root[data-skin="onyx"] .bk-gloss'+
+      '{animation:bk-gl var(--bk-run,580ms) linear both}');
+
+  /* One page arriving plays the same turn backwards. This has to be
+     generated HERE: every rule above sets `animation` as a shorthand,
+     which silently resets direction to normal, and they out-rank
+     anything hand-written in the stylesheet because they carry more
+     classes. A reverse rule that loses on specificity does not warn
+     you - the page just comes home the wrong way round. */
+  rev.push('.bk-rev .bk-gloss');
+  css.push(':root[data-skin="onyx"] '+
+    rev.join(',:root[data-skin="onyx"] ')+'{animation-direction:reverse}');
+
+  var st=D.createElement('style');
+  st.id='oz-paper';
+  st.textContent=css.join('\n');
+  D.head.appendChild(st);
+}
+
+/* ---- and a phone is not a desk ----
+   The book needs a screen that can hold one. Below that it is not a
+   smaller book, it is a worse page change: the strips cost a couple
+   of thousand nodes a tap, the leaf is a single column with no facing
+   page to land on, and the whole thing plays over the cards you were
+   trying to read on a screen where they are already small.
+
+   Height counts as much as width. A phone held sideways is wide
+   enough and nowhere near tall enough, and a book in a letterbox is
+   the one case that looks worse the more correctly it is drawn.
+
+   Under the gate the turn simply does not happen - the sheet is
+   already the page you asked for before any of this is reached, so
+   the tap is answered instantly, which is the right answer on a
+   phone in a shop anyway. */
+var BOOK_MIN_W=760, BOOK_MIN_H=520;
+function bookFits(){
+  /* Reduced motion belongs HERE, not only in the stylesheet. The
+     stylesheet hid the finished stage, which is the right picture and
+     the wrong amount of work: two thousand nodes were still being
+     built, laid out and thrown away on every tap to draw something
+     nobody was going to see. Refused up here the page simply changes,
+     which is what the setting is asking for. */
+  try{
+    if(window.matchMedia&&
+       matchMedia('(prefers-reduced-motion:reduce)').matches)return false;
+  }catch(e){}
+  return window.innerWidth>=BOOK_MIN_W&&window.innerHeight>=BOOK_MIN_H;
+}
 
 function bookTurn(grid,dir,snap,now){
-  /* Only a page move, and only a real spread. A filter changing what
-     the pages are MADE of is not a page being turned, and a sheet with
-     an odd number of columns has no fold to turn on. */
+  if(!bookFits())return false;
+  /* Only a page MOVE. A filter changing what the pages are made of is
+     not a page being turned, and neither is a resize. */
   if(!dir)return false;
-  if(!grid.classList.contains('spread'))return false;
   if(!ask(function(){return ROUTE==='binder';},false))return false;
   var cols=now.cols;
-  if(cols<4||cols%2)return false;
-
-  var L=snap.cells[cols/2-1], R=snap.cells[cols/2];
-  if(!L||!R)return false;
-  var fold=(L.x+L.w+R.x)/2;
   var W=Math.max(snap.w,now.w);
   var H=Math.max(snap.h,now.h);
-  if(fold<40||W-fold<40)return false;
+  if(W<80||H<60)return false;
+
+  /* ---- and a sheet with no fold is still a book ----
+     Below 760 there is no spread: one page at a time, which is what a
+     phone holds. The earlier version refused those outright and the
+     cube turn caught them, so the binder flipped like a book on a
+     desk and like a Rubik's cube in the hand - the same tap answered
+     two different ways depending on which window you were in.
+
+     There is no second half to swing onto, so the whole sheet is the
+     leaf and the hinge is the left edge of the case. Forward, the page
+     you are leaving lifts and goes over, uncovering the one you asked
+     for; back, the page you asked for comes in over the one you were
+     on. Past ninety degrees the leaf is beyond the hinge and the
+     stage's own clip takes it, which is why its reverse is never
+     drawn: there is nothing printed on the back of a page you are
+     only passing. */
+  var two=grid.classList.contains('spread')&&cols>=4&&cols%2===0;
+  var fold=0;
+  if(two){
+    var L=snap.cells[cols/2-1], R=snap.cells[cols/2];
+    if(!L||!R)return false;
+    fold=(L.x+L.w+R.x)/2;
+    if(fold<40||W-fold<40){two=false;fold=0;}
+  }
 
   var host=grid.parentNode;
   var bg=cubeGround(grid);
-  var back=dir==='tl';                    /* tl is the page you came from */
+  var back=two&&dir==='tl';               /* tl is the page you came from */
+  var arrive=!two&&dir==='tl';            /* one page: the leaf brings it */
 
   /* Which cells belong to which half. Index, not geometry: the grid
      fills row by row, so a cell's column is its index modulo the count
@@ -2003,8 +2452,8 @@ function bookTurn(grid,dir,snap,now){
       return right ? (i%cols)>=cols/2 : (i%cols)<cols/2; });
   };
 
-  var lw=back?fold:(W-fold);              /* the leaf's own width */
-  var leafLeft=back?0:fold;
+  var lw=two?(back?fold:(W-fold)):W;      /* the leaf's own width */
+  var leafLeft=(two&&!back)?fold:0;
   /* Where a back-face child has to sit. The face is flipped 180 about
      its own middle and the leaf is flipped 180 about its hinge, and the
      two together put a child back the right way round - at an offset
@@ -2025,48 +2474,144 @@ function bookTurn(grid,dir,snap,now){
     });
   };
 
-  var stage=el('div','bk-stage'+(back?' bk-back':''));
+  var stage=el('div','bk-stage'+(back?' bk-back':'')+
+    (two?'':' bk-one')+(arrive?' bk-rev':''));
   stage.setAttribute('aria-hidden','true');
   stage.style.cssText='left:'+snap.x+'px;top:'+snap.y+'px;'+
     'width:'+W+'px;height:'+H+'px;--bk-run:'+BOOK_MS+'ms';
 
   /* the halves that stay put: the one you are turning away from on one
-     side, the one you are turning towards already finished on the other */
+     side, the one you are turning towards already finished on the other.
+     With one page there is no half that stays - what lies under the leaf
+     is the whole of the other page. */
   var under=el('div','bk-under');
   under.style.background=bg;
-  put(under, back?half(now.cells,false):half(snap.cells,false), 0);
-  put(under, back?half(snap.cells,true):half(now.cells,true), 0);
+  if(two){
+    put(under, back?half(now.cells,false):half(snap.cells,false), 0);
+    put(under, back?half(snap.cells,true):half(now.cells,true), 0);
+  }else{
+    put(under, (arrive?snap:now).cells, 0);
+  }
 
   /* and the shadow the leaf drags off the half it is uncovering.
      Turning forward the leaf is the right-hand page lifting, so the
      right half is what comes out from under it; turning back it is the
-     left. Darkest at the fold, where the leaf is still touching. */
+     left. Darkest at the fold, where the leaf is still touching.
+
+     It reaches less than half way across that page. A lifted sheet
+     throws a wedge near the fold, not a curtain over the whole side,
+     and at full width this WAS most of what read as the turn going
+     black - the cards you were turning towards spent the first third
+     of it in shade. */
   var cast=el('i','bk-cast'+(back?' l':' r'));
-  cast.style.cssText=(back?'left:0;width:'+fold+'px':'left:'+fold+'px;right:0');
+  var cw=Math.round((two?fold:lw)*.46);
+  cast.style.cssText=two
+    ?(back?'left:'+(fold-cw)+'px;width:'+cw+'px'
+          :'left:'+fold+'px;width:'+cw+'px')
+    :(back?'right:0;width:'+cw+'px':'left:0;width:'+cw+'px');
 
+  paperCSS();
   var leaf=el('div','bk-leaf');
-  leaf.style.cssText='left:'+leafLeft+'px;width:'+lw+'px;height:'+H+'px';
+  leaf.style.cssText='left:'+leafLeft+'px;width:'+lw+'px;height:'+H+'px;'+
+    '--bk-sgn:'+(back?1:-1);
 
+  /* The two masters, built once out of the real nodes. Every strip
+     after the first gets a clone of these. */
   var face=el('div','bk-f');face.style.background=bg;
-  put(face, back?half(snap.cells,false):half(snap.cells,true), -leafLeft);
-  face.appendChild(el('i','bk-shade'));
-
+  put(face, two?(back?half(snap.cells,false):half(snap.cells,true))
+               :(arrive?now:snap).cells, -leafLeft);
   var rev=el('div','bk-b');rev.style.background=bg;
-  put(rev, back?half(now.cells,true):half(now.cells,false), backOff);
-  rev.appendChild(el('i','bk-shade'));
+  /* One page has no printed reverse - past ninety degrees the leaf is
+     behind the hinge and clipped away, so this is the paper itself. */
+  if(two)put(rev, back?half(now.cells,true):half(now.cells,false), backOff);
 
-  leaf.appendChild(face);leaf.appendChild(rev);
+  /* Where each card sits across the leaf, so a strip can drop the art
+     it will never show before the copy is ever put in the document.
+     The layout has to stay - the cards are absolutely placed and the
+     clip would not know the difference - but the images do not.
+     Without this, fourteen strips would mean fourteen full sets of
+     card images on every tap. */
+  var spanOf=function(host){
+    return [].map.call(host.children,function(n){
+      var L=parseFloat(n.style.left)||0, w=parseFloat(n.style.width)||0;
+      return [L,L+w];
+    });
+  };
+  var fSpan=spanOf(face), rSpan=spanOf(rev);
+  var strip=function(copy,span,a,z){
+    var kids=copy.children,k,im;
+    for(k=0;k<kids.length;k++){
+      if(!span[k]||span[k][1]>=a-2&&span[k][0]<=z+2)continue;
+      im=kids[k].querySelector&&kids[k].querySelector('img');
+      if(im&&im.parentNode)im.parentNode.removeChild(im);
+    }
+  };
+
+  var n=PGB.length-1, node=leaf, i, d0, d1, w, last, seg, a, ab, sw;
+  var dAt=function(k){return k>=n?lw:Math.round(lw*PGB[k]);};
+  var sheet=function(master,span,cls,off,drop){
+    var c=drop?master.cloneNode(true):master, box=el('div','bk-clip'+cls);
+    if(drop)strip(c,span,off,off+sw);
+    c.style.cssText='left:'+(-off)+'px;width:'+lw+'px;height:'+H+'px;'+
+      'background:'+bg;
+    box.appendChild(c);
+    return {box:box,sheet:c};
+  };
+
+  for(i=0;i<n;i++){
+    d0=dAt(i); d1=dAt(i+1); w=d1-d0; last=(i===n-1);
+    if(w<1)w=1;
+    sw=w+(last?0:1);
+    seg=el('div','bk-seg s'+i);
+    /* Measured from the hinge either way: `left` when the fold is on
+       the left, `right` when it is on the right. Each strip is drawn
+       a pixel past its own child's hinge so two antialiased 3D
+       surfaces cannot leave a hairline of desk between them. */
+    seg.style.cssText=(back?'right:':'left:')+(i?dAt(i)-dAt(i-1):0)+'px;'+
+      'width:'+sw+'px;height:'+H+'px';
+
+    /* Which slice of the leaf this strip shows. The reverse is the
+       mirror of it: the back face is flipped about the strip's own
+       middle, so the band it has to carry is the one the same distance
+       in from the OTHER edge. Mirroring each strip in place comes out
+       identical to mirroring the whole leaf at once - which is what
+       makes cutting the leaf up safe at all. */
+    a=back?(lw-d1-(last?0:1)):d0;
+    ab=lw-a-sw;
+
+    var F=sheet(face,fSpan,'',a,i>0);
+    F.sheet.appendChild(el('i','bk-shade'));
+    F.sheet.appendChild(el('i','bk-gloss'));
+    if(last)F.sheet.appendChild(el('i','bk-lip'));
+
+    var B=sheet(rev,rSpan,' bk-rot',ab,i>0);
+    B.sheet.appendChild(el('i','bk-shade'));
+    if(last)B.sheet.appendChild(el('i','bk-lip'));
+
+    seg.appendChild(F.box);seg.appendChild(B.box);
+    node.appendChild(seg);
+    node=seg;
+  }
+
   stage.appendChild(under);stage.appendChild(cast);stage.appendChild(leaf);
 
+  /* A second tap does not queue behind the first. Keyframes restart
+     from zero rather than retargeting, so a turn already running is
+     landed outright - its own cleanup, in full - and this one starts
+     from the settled sheet. Both writes, no read between them, so the
+     height never lapses and nothing below the case moves. */
+  if(bkLand)bkLand();
   grid.style.minHeight=H+'px';
   host.insertBefore(stage,grid.nextSibling);
 
   var done=false;
   var land=function(){
     if(done)return;done=true;
+    if(bkLand===land)bkLand=null;
     if(stage.parentNode)stage.parentNode.removeChild(stage);
     grid.style.minHeight='';
   };
+  bkLand=land;
   setTimeout(land,BOOK_MS+200);
   leaf.addEventListener('animationend',function(){setTimeout(land,20);});
   return true;
@@ -2085,8 +2630,23 @@ function cubeTurn(grid,dir,snap){
   if(!sameSheet(now,snap))return;
 
   /* A book turns first refusal. It answers false for anything that is
-     not a page of a spread moving, and the cube takes those. */
+     not a page moving, and the cube takes those. */
   try{ if(bookTurn(grid,dir,snap,now))return; }catch(e){}
+
+  /* ---- and inside the binder, nothing else turns ----
+     The cube is the Overview's motion: up there the sheet is a preview
+     that changes on its own clock, and a slice going over says "this
+     is alive" about something you are not steering.
+
+     In here you steered it, and the only thing that should ever answer
+     is paper. bookTurn above takes every page move there is now - two
+     pages or one - so anything reaching this line in the binder is NOT
+     a page move: a filter changing what the pages are made of, the
+     window resizing, the fit settling on a different number of rows.
+     None of those is a turn, and a quarter-turn of the whole sheet
+     when the row count changed is how a Rubik's cube got into a book.
+     The sheet simply becomes what it became. */
+  if(ask(function(){return ROUTE==='binder';},false))return;
 
   var cols=now.cols;
   var rows=Math.ceil(Math.max(snap.cells.length,now.cells.length)/cols);
@@ -2124,26 +2684,29 @@ function cubeTurn(grid,dir,snap){
     var front=cubeFace(was,'cz-a',box.w,box.h,bg);
     var incoming=cubeFace(is,'cz-b',box.w,box.h,bg);
 
+    /* The rotation is named, not handed in as a variable, so the
+       compositor will take it. See the note by .cz-spin. */
+    var spin=el('span','cz-spin'+
+      (vertical?' cz-x':(back?' cz-yb':'')));
+
     if(vertical){
       /* the layer tips away from you at the top; the card coming in
          is waiting on the underside */
       front.style.transform='translateZ('+d+'px)';
       incoming.style.transform='rotateX(-90deg) translateZ('+d+'px)';
-      cell.style.setProperty('--cz-end','rotateX(90deg)');
     }else if(back){
       front.style.transform='translateZ('+d+'px)';
       incoming.style.transform='rotateY(-90deg) translateZ('+d+'px)';
-      cell.style.setProperty('--cz-end','rotateY(90deg)');
     }else{
       front.style.transform='translateZ('+d+'px)';
       incoming.style.transform='rotateY(90deg) translateZ('+d+'px)';
-      cell.style.setProperty('--cz-end','rotateY(-90deg)');
     }
 
     var layer=vertical?row:(back?(cols-1-col):col);
-    cell.style.setProperty('--cz-wait',Math.round(layer*step)+'ms');
-    cell.style.setProperty('--cz-run',CUBE_MS+'ms');
-    cell.appendChild(front);cell.appendChild(incoming);
+    spin.style.setProperty('--cz-wait',Math.round(layer*step)+'ms');
+    spin.style.setProperty('--cz-run',CUBE_MS+'ms');
+    spin.appendChild(front);spin.appendChild(incoming);
+    cell.appendChild(spin);
     stage.appendChild(cell);
   }
   }
@@ -2286,22 +2849,24 @@ function sliceTurn(grid,snap,now,cols,rows,axis,idx,bg){
     'width:'+snap.w+'px;height:'+Math.max(snap.h,now.h)+'px';
   stage.setAttribute('aria-hidden','true');
   var cell=el('span','cz-cell cz-rowcell');
+  /* The vanishing point lives on the slice's own box, where
+     perspective() used to measure it from, and nowhere near the
+     animation. */
   cell.style.cssText='left:'+b.left+'px;top:'+b.top+'px;'+
-    'width:'+b.w+'px;height:'+b.h+'px';
+    'width:'+b.w+'px;height:'+b.h+'px;perspective:'+persp+'px';
   var front=cubeRowFace(b.was,'cz-a',b.w,b.h,bg,b.top,b.left);
   var incoming=cubeRowFace(b.is,'cz-b',b.w,b.h,bg,b.top,b.left);
+  var spin=el('span','cz-spin'+(vert?'':' cz-x'));
   front.style.transform='translateZ('+d+'px)';
   if(vert){
     incoming.style.transform='rotateY(90deg) translateZ('+d+'px)';
-    cell.style.setProperty('--cz-end','rotateY(-90deg)');
   }else{
     incoming.style.transform='rotateX(-90deg) translateZ('+d+'px)';
-    cell.style.setProperty('--cz-end','rotateX(90deg)');
   }
-  cell.style.setProperty('--cz-persp',persp+'px');
-  cell.style.setProperty('--cz-wait','0ms');
-  cell.style.setProperty('--cz-run',SLICE_MS+'ms');
-  cell.appendChild(front);cell.appendChild(incoming);
+  spin.style.setProperty('--cz-wait','0ms');
+  spin.style.setProperty('--cz-run',SLICE_MS+'ms');
+  spin.appendChild(front);spin.appendChild(incoming);
+  cell.appendChild(spin);
   stage.appendChild(cell);
   host.appendChild(stage);
   setTimeout(function(){
@@ -2369,7 +2934,8 @@ function repaint(){
   if(painting)return;
   painting=true;
   try{watchTrade();}catch(e){}
-  try{paintNav();paintTop();paintRail();paintSpine();bookEdges();paintChips();}
+  try{paintNav();paintTop();paintRail();paintSpine();bookEdges();paintChips();
+      paintSelects();bookPeek();}
   catch(e){ if(window.console)console.warn('onyx:',e); }
   painting=false;
   /* AFTER, and this order is the whole of it. */
@@ -2377,7 +2943,18 @@ function repaint(){
   try{keyGuard();}catch(e){}
   try{previewDots();}catch(e){}
   try{artFit();}catch(e){}
+  /* ---- and the loan is handed back BEFORE the next borrower looks ----
+     Both routes borrow DB.per and both remember what they found. Run
+     the other way round, Overview's fit reached the sheet first on the
+     way out of the binder, read the twenty-four the binder had lent
+     itself, and wrote it down as the reader's own page size - which
+     the binder would then hand back on the next exit and keep
+     for good. Giving it up first means what Overview finds is always
+     the reader's. */
+  try{bookRoom();}catch(e){}
+  try{bookPer();}catch(e){}
   try{ozFit();}catch(e){}
+  try{paintReturn();}catch(e){}
   try{binderFit();}catch(e){}
   try{railFit();}catch(e){}
   try{skinSettings();}catch(e){}
@@ -2427,7 +3004,22 @@ function ozFit(){
          guard that was stopping it, so every pass through the settle loop
          reaches the same answer and nothing has to be corrected after. */
       if(ozPer===null)ozPer=(+DB.per||0);
-      if(ozPer!==null)DB.per=0;
+      /* ---- one row, because the page has to end ----
+         Auto gave the preview two rows and the Overview ran a couple
+         of hundred pixels past the bottom of the window, so the
+         panels beside it - the ones with the numbers on - were below
+         the fold on the page whose whole job is the summary.
+
+         A preview is a glance, not a browse. One row says exactly as
+         much as two and gives the height back to the thing it is
+         previewing FOR.
+
+         Nought stays nought here. Asking for a count instead drove the
+         engine's OWN column sum - it re-derives the columns from the
+         page size - and eight across became four enormous cards. The
+         row count belongs where the layout is decided, so the build
+         sets it there, and Auto up here now means one row. */
+      DB.per=0;
       if(autoLayout(false))renderBinder();
     },null);
   }finally{fitting=false;}
@@ -2565,6 +3157,236 @@ function railFit(){
    the window it has. autoLayout answers false once nothing has changed,
    which is what stops this and the repaint it triggers from chasing
    each other. */
+/* ============================================================
+   DIGITAL BINDER IS A BOOK, AND ONLY A BOOK
+
+   Three views and two display modes is a file browser's answer. A
+   binder has one view - the open spread - and the Sets board and the
+   Cores board are a different question about the same cards, asked
+   from the Overview. So in here they are gone, the list is gone, and
+   the window is given over to the sheet: brand bar, tabs and rail all
+   stand down, which is a hundred and ten pixels and most of a row of
+   cards.
+
+   And the facing pages are not optional while you are in here. They
+   are what makes a page a page: a leaf has to have a side it leaves
+   and a side it lands on, and a single column has neither. The
+   reader's own setting is borrowed for the visit and handed back
+   untouched on the way out - savePrefs below writes theirs, never
+   this one, so a theme change made in the binder cannot carry the
+   loan to disk.
+   ============================================================ */
+var bkSpread=null;
+
+function bookRoom(){
+  var inB=ask(function(){return ROUTE==='binder';},false);
+  if(!inB){
+    if(bkSpread!==null){
+      var was=bkSpread;bkSpread=null;
+      ask(function(){DB.spread=was;},null);
+    }
+    return;
+  }
+  if(bkSpread===null)bkSpread=ask(function(){return !!DB.spread;},false);
+
+  /* One click each, and only while the control is on the wrong answer.
+     The engine's own buttons rather than its variables: they carry the
+     re-render, the saved preference and the pressed state with them,
+     and three lines here cannot drift from three handlers there. */
+  var vb=D.querySelector('#view-tabs button[data-v="binder"]');
+  if(vb&&!vb.classList.contains('on')){vb.click();return;}
+  var mg=D.querySelector('#mode-tog button[data-m="grid"]');
+  if(mg&&!mg.classList.contains('on')){mg.click();return;}
+
+  /* The facing pages are what makes a page a page - but only where
+     there is room for two of them. On a phone the reader's own
+     setting stands, and the binder is a sheet of cards. */
+  if(bookFits()&&ask(function(){return !DB.spread;},false))
+    ask(function(){DB.spread=true;autoLayout(true);renderBinder();},null);
+}
+
+/* ---- Auto means the window, and now the window is bigger ----
+   Eight across a fixed width decides how WIDE a card is, so taking
+   the chrome away gave the sheet height it could not spend: two rows
+   of 185 in 595 pixels of room, and 212 of leather under them doing
+   nothing. The engine's desktop branch stops at two rows because two
+   rows is what fitted when there was a dashboard, a rail and two bars
+   above the sheet.
+
+   Auto is a promise that the window decides, so here it is kept: the
+   row that fits is measured off the sheet as it actually stands - one
+   cell's height, one gap, the gap between the sheet and the foot of
+   the window - and handed back as a page size. It cannot chase itself
+   because the thing it measures does not move when the answer changes:
+   the card's size comes from the WIDTH, and the sheet is anchored at
+   the top, so adding a row makes the sheet taller without making the
+   room any smaller.
+
+   A page size the reader chose is not Auto and is left alone, and the
+   moment they choose one in here the loan is dropped. Nothing of this
+   reaches the disk - savePrefs below writes their nought, never this
+   count - so a theme change made in the binder cannot save a page
+   size they never picked. */
+var bkOn=false, bkWant=0;
+
+function bookPer(){
+  var inB=ask(function(){return ROUTE==='binder';},false);
+  var cur=ask(function(){return (+DB.per||0);},0);
+  if(!inB){
+    if(bkOn){
+      bkOn=false;bkWant=0;
+      var gg=D.getElementById('page');
+      if(gg&&gg.style.rowGap)gg.style.rowGap='';
+      if(gg&&gg.style.maxWidth){
+        gg.style.maxWidth='';gg.style.marginLeft='';gg.style.marginRight='';
+      }
+      ask(function(){DB.per=0;},null);
+    }
+    return;
+  }
+  /* ---- and "somebody reset it" is not "somebody chose one" ----
+     ozUnfit hands the reader's own page size back on the way out of
+     Overview, and it fires once on the first repaint AFTER the binder
+     has opened - so the loan had barely been taken out before the
+     value under it changed, and a check that read any change as the
+     reader picking a count dropped the loan on arrival every time and
+     left the twenty-four it had already written sitting in prefs. A
+     nought is that hand-back, or the reader clearing it; either way
+     Auto is still Auto and the loan stands. Only a real count, and
+     only one this did not write, is them choosing. */
+  /* And not while Overview is still holding it. Overview parks DB.per
+     at nought for its preview and gives it back on the route change;
+     a repaint already in flight when the binder opens would otherwise
+     read that nought as Auto and lend against a page size the reader
+     had chosen. */
+  if(!bkOn){ if(cur!==0||ozPer!==null)return; bkOn=true;bkWant=0; }
+  else if(cur!==0&&cur!==bkWant){ bkOn=false;bkWant=0;return; }
+
+  var g=D.getElementById('page');
+  if(!g||!g.offsetParent)return;
+  if(g.classList.contains('rows')||g.classList.contains('sets'))return;
+  var kids=[].filter.call(g.children,function(n){
+    return !n.classList.contains('cap-probe');});
+  if(!kids.length)return;
+  var cs=getComputedStyle(g);
+  var cols=cs.gridTemplateColumns.split(' ').filter(Boolean).length;
+  if(!cols)return;
+  /* the COLUMN gap, which nothing here writes - the row gap below is
+     this function's own output on a narrow window, and measuring it
+     would be measuring its own last answer. */
+  var gap=parseFloat(cs.columnGap||cs.rowGap||cs.gap)||0;
+  /* Measure the card as it would be with the sheet at full width. The
+     narrowing below is this function's own last answer, and deciding
+     the next one from it is how a fit chases itself: shrink to buy a
+     row, measure the shrunken card, find room for another, shrink
+     again. Cleared first, the number it reads is a property of the
+     WINDOW, which does not move when the answer does. */
+  if(g.style.maxWidth){
+    g.style.maxWidth='';g.style.marginLeft='';g.style.marginRight='';
+  }
+  var cell=kids[0].getBoundingClientRect().height;
+  if(cell<60)return;
+
+  /* ---- and what is below the sheet is the pager, not the leather ----
+     This used to measure from the panel's foot. Both the shell and the
+     panel now run to the bottom of the window whatever the sheet is
+     doing, so that distance WAS the empty space itself - and handing
+     it back as "room I must leave free" is circular: the gap under the
+     sheet was the reason the sheet could not grow into the gap. The
+     emptier it got, the more certain it stayed empty.
+
+     So measure the things that are actually under there. The pager and
+     anything beside it have to stay on screen; the leather does not
+     need reserving, it IS what is left over. */
+  var gr=g.getBoundingClientRect();
+  var sh=g.closest('.shell');
+  var padB=sh?(parseFloat(getComputedStyle(sh).paddingBottom)||0):0;
+  var need=0, sib=g.nextElementSibling, sr;
+  while(sib){
+    sr=sib.getBoundingClientRect();
+    if(sr.height>0&&sr.bottom>gr.bottom)need=Math.max(need,sr.bottom-gr.bottom);
+    sib=sib.nextElementSibling;
+  }
+  var below=Math.max(8,need+padB+10);
+  var avail=window.innerHeight-gr.top-below;
+  if(avail<120)return;
+
+  var rows=Math.max(1,Math.min(4,Math.floor((avail+gap)/(cell+gap))));
+
+  /* ---- and a row is not lost over a pixel ----
+     At 375 the card is a third of the width and comes out 159.8
+     tall; four of them with a seven pixel gap want 660.4 and the
+     window offers 659.3. One pixel short, so the floor above drops
+     to three rows and leaves 166 of leather below the pager - a
+     whole card's worth of nothing, on the screen that can least
+     afford it.
+
+     So when the leftover is itself more than half a card, the gap
+     is asked to give way: shrink it to whatever makes the next row
+     fit and take the row, unless that would press the rows closer
+     than four pixels, which is tighter than a sheet of pockets
+     should ever be. The gap is written on the sheet rather than
+     the stylesheet so the desktop, where nothing is left over,
+     never sees it. */
+  var tight=0;
+  var left=avail-(rows*cell+(rows-1)*gap);
+  if(rows<4&&left>cell*0.5){
+    var g2=(avail-(rows+1)*cell)/rows;
+    if(g2>=4){rows++;tight=Math.min(gap,Math.floor(g2*10)/10);}
+  }
+  if(tight)g.style.rowGap=tight+'px';
+  else if(g.style.rowGap)g.style.rowGap='';
+
+  /* ---- and the last row is bought from the card, not lost ----
+     Eight across is a width rule, so the card's HEIGHT is whatever
+     that leaves - and at most window sizes it leaves a row's worth of
+     leather under the sheet that nothing can use. Two rows of 236 in
+     700 pixels wastes a third of the case.
+
+     A card a tenth narrower is not a card anyone notices. A whole row
+     of eight missing from the page is the first thing they notice, so
+     the card gives way: the sheet is narrowed to exactly the width
+     that makes the next row fit, and centred, which turns the dead
+     strip at the foot into eight more cards. Not past four fifths -
+     below that they stop being cards you can read across a table. */
+  if(rows<4){
+    var more=rows+1;
+    var each=(avail-(more-1)*gap)/more;
+    var f=each/cell;
+    if(f>=.8&&f<1){
+      rows=more;
+      g.style.maxWidth=Math.floor(f*1000)/10+'%';
+      g.style.marginLeft='auto';g.style.marginRight='auto';
+      if(g.style.rowGap)g.style.rowGap='';
+    }
+  }
+
+  var want=cols*rows;
+  if(want===bkWant&&cur===want)return;
+  bkWant=want;
+  ask(function(){DB.per=want;autoLayout(true);renderBinder();},null);
+}
+
+/* ---- the one control the full screen keeps ----
+   Everything else that was up there is a place you can get to from the
+   Overview. This is how you get back to the Overview, so it cannot be
+   one of the things the binder took away. It floats over the leather
+   at the top left, where back has lived since the first browser. */
+function buildReturn(){
+  var b=D.getElementById('oz-ret');
+  if(b)return b;
+  b=el('button','oz-ret',svg(ICON.back)+'<span>Return to menu</span>');
+  b.id='oz-ret';b.type='button';
+  b.setAttribute('aria-label','Return to the Overview');
+  b.onclick=function(){ ask(function(){goRoute('menu');},null); };
+  D.body.appendChild(b);
+  return b;
+}
+function paintReturn(){
+  var b=buildReturn();
+  b.hidden=!ask(function(){return ROUTE==='binder';},false);
+}
+
 var bFitting=false;
 function binderFit(){
   if(bFitting||fitting)return;
@@ -2597,10 +3419,18 @@ function hookPrefs(){
     var f=savePrefs;
     if(typeof f!=='function')return;
     savePrefs=function(){
-      if(ozPer===null)return f.apply(this,arguments);
-      var tmp=DB.per; DB.per=ozPer;
+      if(ozPer===null&&bkSpread===null&&!bkOn)return f.apply(this,arguments);
+      var tp=DB.per, ts=DB.spread;
+      if(ozPer!==null)DB.per=ozPer;
+      /* Only the loaned count is swapped back for the nought that
+         stands behind it. Choosing a page size from the overflow menu
+         inside the binder writes DB.per and saves in the same breath -
+         substituting there wrote a nought over the number they had
+         just picked, and the setting would not stick. */
+      else if(bkOn&&DB.per===bkWant)DB.per=0;
+      if(bkSpread!==null)DB.spread=bkSpread;
       try{ return f.apply(this,arguments); }
-      finally{ DB.per=tmp; }
+      finally{ DB.per=tp; DB.spread=ts; }
     };
   }catch(e){}
 }
@@ -3161,6 +3991,15 @@ function boot(){
   setTimeout(setsStart,Math.round(PULSE_MS/2));
   previewWatch();
   previewPlay();
+  /* The curl's stylesheet costs about a tenth of a second to write and
+     hand to the engine, once. Built on the first page turn that tenth
+     lands on a tap - the single worst moment it could pick. So it is
+     written while nothing is being asked of the app, well before
+     anybody reaches the binder, and bookTurn's own call to it is only
+     there as a guard for the case where they got there first. */
+  var warmPaper=function(){try{if(bookFits())paperCSS();}catch(e){}};
+  if(window.requestIdleCallback)requestIdleCallback(warmPaper,{timeout:4000});
+  else setTimeout(warmPaper,1200);
   addEventListener('resize',function(){clearTimeout(boot._t);
     boot._t=setTimeout(function(){paintSpine();tabEdges();},160);});
 }
