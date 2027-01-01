@@ -30710,7 +30710,8 @@ function paperCSS(){
       fr.push(p+'{transform:'+(j===0
         ? 'translateZ(calc(var(--bk-curl,1) * '+
             (z*PG_LIFT_PX*bend).toFixed(2)+'px)) '+
-          'rotateY(calc(var(--bk-sgn) * '+(180*T).toFixed(3)+'deg)) '+
+          'rotateY(calc(var(--bk-sgn) * var(--bk-arc,1) * '+
+            (180*T).toFixed(3)+'deg)) '+
           'rotateY(calc(var(--bk-sgn) * var(--bk-curl,1) * '+
             (-a*PG_CURL_DEG*bend*cY(b[1])).toFixed(3)+'deg)) '
         : 'rotateY(calc(var(--bk-sgn) * var(--bk-curl,1) * '+
@@ -30841,14 +30842,27 @@ function bookTurn(grid,dir,snap,now){
      stage's own clip takes it, which is why its reverse is never
      drawn: there is nothing printed on the back of a page you are
      only passing. */
-  var two=grid.classList.contains('spread')&&cols>=4&&cols%2===0;
+  /* ---- one sheet, not two facing pages ----
+     This used to turn like a real binder: the right half lifted, swung
+     across, and its back arrived as the new left half. That is honest
+     book physics and it is the wrong physics here, because a page in
+     this app is the WHOLE eight-wide sheet. Cards 9-14 are a single
+     run across all eight columns, not two facing pages. So a real book
+     turn put cards 1-4 beside cards 9-12 for the length of the turn -
+     two different pages on screen at once, which is what read as the
+     next page appearing before the turn had happened. Slowing the
+     reveal only made that less startling; nothing could make it right,
+     because the halves were genuinely showing different pages.
+
+     Both halves belong to one page, so both leave together: the leaf
+     is the entire sheet and the hinge is the outer edge of the case.
+     The gutter and its rings stay exactly where they are - they are
+     the binder's middle, not a fold to turn about.
+
+     This also puts the curl back on a full-width leaf, which is the
+     width those bend and grain settings were judged at. */
+  var two=false;
   var fold=0;
-  if(two){
-    var L=snap.cells[cols/2-1], R=snap.cells[cols/2];
-    if(!L||!R)return false;
-    fold=(L.x+L.w+R.x)/2;
-    if(fold<40||W-fold<40){two=false;fold=0;}
-  }
 
   var host=grid.parentNode;
   var bg=cubeGround(grid);
@@ -30927,9 +30941,20 @@ function bookTurn(grid,dir,snap,now){
      which is the same visible curvature - not half of it. Floored so a
      narrow leaf still bends like paper rather than going rigid. */
   var curl=Math.max(.5,Math.min(1,lw/(W||lw||1)));
+
+  /* How far round the hinge actually needs to go. A leaf that swings
+     onto a facing page travels the whole 180 and is watched all the
+     way; this one has no facing page, so once it passes upright it is
+     beyond the case and the stage's clip takes it. Turning it through
+     180 meant the page was gone after 340ms of a 580ms animation and
+     the rest was a shadow fading over nothing. Stopping at about 112
+     spends the sweep across the time it is actually on screen and
+     leaves just enough tail for the shadow to settle. */
+  var arc=two?1:.62;
   var leaf=el('div','bk-leaf');
   leaf.style.cssText='left:'+leafLeft+'px;width:'+lw+'px;height:'+H+'px;'+
-    '--bk-sgn:'+(back?1:-1)+';--bk-curl:'+curl.toFixed(3);
+    '--bk-sgn:'+(back?1:-1)+';--bk-curl:'+curl.toFixed(3)+
+    ';--bk-arc:'+arc;
 
   /* The two masters, built once out of the real nodes. Every strip
      after the first gets a clone of these. */
