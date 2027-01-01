@@ -2254,7 +2254,19 @@ var bkLand=null;
    ============================================================ */
 var PG_GRAIN=14, PG_BEND=3, PG_STOPS=24;
 var PG_CURL_DEG=34, PG_CONE_DEG=11, PG_LIFT_PX=42;
-var PG_TURN=[[0,0],[.14,.22],[.34,.42],[.5,.52],[.7,.74],[.88,.94],[1,1]];
+/* The opening third of this curve is the whole reason a turn reads as
+   a turn. The page you are leaving is the only thing covering the page
+   you are going to, so the angle it has travelled IS how much of the
+   next page is already showing - uncovered area goes as 1-cos(angle).
+
+   The old curve hit 40deg by 80ms and 68deg by 170ms, which is 62% of
+   the next page exposed before the leaf had visibly moved at all. The
+   next page simply appeared and a thin sliver flicked past it. Now the
+   first fifth of the turn spends 18deg - 5% uncovered - so the sheet is
+   seen lifting and travelling while it is still covering its cards,
+   and the reveal happens in the middle where the eye is following it. */
+var PG_TURN=[[0,0],[.18,.10],[.40,.28],[.52,.44],[.64,.56],[.78,.80],
+             [.92,.95],[1,1]];
 var PG_CURL=[[0,0],[.12,.72],[.24,1],[.42,.74],[.56,.26],[.7,-.18],
              [.84,-.46],[.93,-.18],[1,0]];
 var PG_LIFT=[[0,0],[.18,.42],[.5,1],[.78,.5],[1,0]];
@@ -2306,14 +2318,27 @@ function paperCSS(){
       p=(u*100).toFixed(2)+'%';
       /* --bk-sgn is -1 turning forward and +1 turning back, so one set
          of keyframes serves both hinges. */
+      /* The hinge and the curl are emitted as two separate rotateY()s
+         about the same axis, which compose to exactly the one rotation
+         they replace - but only the curl carries var(--bk-curl).
+
+         That split is what lets the same keyframes serve a full-width
+         leaf and a half-width one. These angles were judged in the lab
+         on a sheet the width of the whole page; a spread leaf is half
+         that, and the same angle over half the width is twice the
+         curvature per pixel, which rolled the page into a fan of
+         slivers instead of bending it. The hinge must NOT be scaled -
+         a page always turns through 180 degrees, whatever its width. */
       fr.push(p+'{transform:'+(j===0
-        ? 'translateZ('+(z*PG_LIFT_PX*bend).toFixed(2)+'px) '+
-          'rotateY(calc(var(--bk-sgn) * '+
-            (180*T - a*PG_CURL_DEG*bend*cY(b[1])).toFixed(3)+'deg)) '
-        : 'rotateY(calc(var(--bk-sgn) * '+
+        ? 'translateZ(calc(var(--bk-curl,1) * '+
+            (z*PG_LIFT_PX*bend).toFixed(2)+'px)) '+
+          'rotateY(calc(var(--bk-sgn) * '+(180*T).toFixed(3)+'deg)) '+
+          'rotateY(calc(var(--bk-sgn) * var(--bk-curl,1) * '+
+            (-a*PG_CURL_DEG*bend*cY(b[1])).toFixed(3)+'deg)) '
+        : 'rotateY(calc(var(--bk-sgn) * var(--bk-curl,1) * '+
             (-a*PG_CURL_DEG*bend*(cY(b[j+1])-cY(b[j]))).toFixed(3)+'deg)) ')+
-        'rotateX('+(a*PG_CONE_DEG*bend*
-          (cX(b[j+1])-cX(b[j]))).toFixed(3)+'deg)}');
+        'rotateX(calc(var(--bk-curl,1) * '+(a*PG_CONE_DEG*bend*
+          (cX(b[j+1])-cX(b[j]))).toFixed(3)+'deg))}');
 
       /* How far round THIS strip is - the hinge plus its own share of
          the curl. Lighting the whole leaf off the hinge's angle meant
@@ -2519,9 +2544,14 @@ function bookTurn(grid,dir,snap,now){
     :(back?'right:0;width:'+cw+'px':'left:0;width:'+cw+'px');
 
   paperCSS();
+  /* Curl is an angle per unit width, so it scales with the leaf. Open
+     on a spread the leaf is half the sheet and gets half the bend,
+     which is the same visible curvature - not half of it. Floored so a
+     narrow leaf still bends like paper rather than going rigid. */
+  var curl=Math.max(.5,Math.min(1,lw/(W||lw||1)));
   var leaf=el('div','bk-leaf');
   leaf.style.cssText='left:'+leafLeft+'px;width:'+lw+'px;height:'+H+'px;'+
-    '--bk-sgn:'+(back?1:-1);
+    '--bk-sgn:'+(back?1:-1)+';--bk-curl:'+curl.toFixed(3);
 
   /* The two masters, built once out of the real nodes. Every strip
      after the first gets a clone of these. */
