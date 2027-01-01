@@ -137,7 +137,7 @@ const GUARD='if(tall>=CARD_MIN_W&&tall>=wide*0.75)return {c:cols,r:CARD_ROWS_DES
    down to a pixel either side of that number depending on how tall the
    summary row happened to be that day. 92 gives it room to be decided by
    the window rather than by a rounding. */
-/* And the preview fills the case - in ONE row.
+/* And the preview fills the case.
 
    Two rows ran the Overview two hundred pixels past the foot of the
    window, which put the panels with the numbers on below the fold of
@@ -177,7 +177,7 @@ const GUARD_NEW='var ozPrev='+WIDE+';'+
   '      if(ozF>=2&&ozW>=92){ozC=ozF;ozWid=ozW;}'+
   '    }'+
   '  }'+
-  '  return {c:ozC,r:(ozPrev?1:CARD_ROWS_DESKTOP),w:ozWid,spread:true};'+
+  '  return {c:ozC,r:CARD_ROWS_DESKTOP,w:ozWid,spread:true};'+
   '}';
 /* ---- Patch 4: an overlaid caption must not mean a phone ----
    `overlaid` does two jobs in fitLayout: it zeroes the caption's height

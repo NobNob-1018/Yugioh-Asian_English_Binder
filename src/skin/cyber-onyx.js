@@ -2323,13 +2323,21 @@ function paperCSS(){
          And light falls off as the COSINE of that angle, not in step
          with it. Straight proportion reads fine written down and puts
          the page half black by sixty degrees, which is nowhere near
-         what a sheet tilted sixty degrees looks like. */
+         what a sheet tilted sixty degrees looks like.
+
+         These ceilings are deliberately low. The leaf turns OVER a
+         page that is already lit, so every point of shade on it is
+         contrast against a bright background - correct shading at
+         .64 was a dark shape crossing a light one, and the thing you
+         most want to watch, the cards on the page you are leaving,
+         was the thing you could least see. A turning page is lighter
+         than physics says it should be, because it has to be read. */
       face=180*T - a*PG_CURL_DEG*bend*cY(mid);
       sh.push(p+'{opacity:'+
-        (.04+.6*Math.max(0,Math.min(1,1-Math.cos(face*Math.PI/180))))
+        (.03+.3*Math.max(0,Math.min(1,1-Math.cos(face*Math.PI/180))))
         .toFixed(3)+'}');
       bk.push(p+'{opacity:'+
-        (.05+.62*Math.max(0,Math.min(1,1+Math.cos(face*Math.PI/180))))
+        (.04+.34*Math.max(0,Math.min(1,1+Math.cos(face*Math.PI/180))))
         .toFixed(3)+'}');
     }
     css.push('@keyframes bk-k'+j+'{'+fr.join('')+'}',

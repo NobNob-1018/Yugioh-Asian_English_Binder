@@ -5370,13 +5370,12 @@ main.rt-in.rt-back{animation-name:rt-back}
    had nothing to do with each other and a lot of leather in between.
    They are all controls for the same sheet, so they read as one row.
 
-   Equal padding on both sides is what makes centred mean centred -
-   the left side has to clear the floating way-out, and without the
-   same on the right the row is centred on what is left over and sits
-   visibly off to one side. */
+   They line up at the right-hand edge rather than sitting in the
+   middle: the sheet below them is the thing with a centre, and a row
+   of controls floating in the middle of the case competes with it. */
 :root[data-skin="onyx"][data-route="binder"] .binder>.bar{
-  padding-left:190px;padding-right:190px;
-  justify-content:center;column-gap:10px}
+  padding-left:190px;padding-right:18px;
+  justify-content:flex-end;column-gap:10px}
 :root[data-skin="onyx"][data-route="binder"] .binder>.bar>#toolset{
   margin-left:0}
 /* last before the overflow button, so the switch ends the row it
@@ -5677,12 +5676,12 @@ main.rt-in.rt-back{animation-name:rt-back}
 :root[data-skin="onyx"] .bk-shade{
   position:absolute;inset:0;pointer-events:none;opacity:0;
   background:linear-gradient(92deg,
-    rgba(8,5,4,.4) 0%,rgba(8,5,4,.02) 28%,rgba(8,5,4,.1) 60%,
-    rgba(8,5,4,.34) 88%,rgba(8,5,4,.56) 100%)}
+    rgba(8,5,4,.26) 0%,rgba(8,5,4,.01) 30%,rgba(8,5,4,.06) 62%,
+    rgba(8,5,4,.2) 88%,rgba(8,5,4,.34) 100%)}
 :root[data-skin="onyx"] .bk-back .bk-shade{
   background:linear-gradient(268deg,
-    rgba(8,5,4,.4) 0%,rgba(8,5,4,.02) 28%,rgba(8,5,4,.1) 60%,
-    rgba(8,5,4,.34) 88%,rgba(8,5,4,.56) 100%)}
+    rgba(8,5,4,.26) 0%,rgba(8,5,4,.01) 30%,rgba(8,5,4,.06) 62%,
+    rgba(8,5,4,.2) 88%,rgba(8,5,4,.34) 100%)}
 
 /* ---- and the edge that catches the light ----
    The last thing missing was the cheapest. A sheet of paper lifting
@@ -5748,7 +5747,7 @@ main.rt-in.rt-back{animation-name:rt-back}
   background:linear-gradient(270deg,rgba(0,0,0,.52),rgba(0,0,0,.2) 38%,rgba(0,0,0,0) 84%);
   transform-origin:right center}
 @keyframes bk-cast{
-  0%{opacity:.8;transform:scaleX(1)}
+  0%{opacity:.6;transform:scaleX(1)}
   100%{opacity:0;transform:scaleX(.06)}}
 
 /* ---- one page, which is what a phone holds ----
@@ -5912,8 +5911,15 @@ main.rt-in.rt-back{animation-name:rt-back}
    A miniature of the sheet you would land on. Eight pockets and the
    fold between them, at the size where it reads as "the binder" and
    not as eight cards you are meant to identify. */
+/* ---- the panel's sheet is ONE row ----
+   Four across meant two rows, and in a side panel that is a block of
+   eight thumbnails deep enough to push the lines under it - and the
+   lines are the part that says anything ("58 cards in view",
+   "Asian-English, what you own"). The same eight cards in one row say
+   the same thing in half the height, which is the whole point of a
+   panel sitting beside the work rather than in front of it. */
 :root[data-skin="onyx"] .oz-mini{
-  position:relative;display:grid;grid-template-columns:repeat(4,1fr);
+  position:relative;display:grid;grid-template-columns:repeat(8,1fr);
   gap:3px;padding:7px 8px;border-radius:var(--oz-r-sm);
   border:1px solid rgba(201,162,77,.2);
   background:
@@ -7286,7 +7292,7 @@ function fitLayout(target){
       if((rows<CARD_ROWS_DESKTOP||(document.documentElement.getAttribute("data-route")==="menu"&&window.matchMedia&&matchMedia("(min-width:920px)").matches))&&avail>240){
         const wide=cardAt(cols);
         const tall=((avail-gap)/2-capH)/CARD_ASPECT;
-        var ozPrev=(document.documentElement.getAttribute("data-route")==="menu"&&window.matchMedia&&matchMedia("(min-width:920px)").matches);if(tall>=(ozPrev?92:CARD_MIN_W)&&(tall>=wide*0.75||ozPrev)){  var ozC=cols, ozWid=tall;  if(ozPrev){    var ozF=Math.floor((W+gap)/(tall+gap));    if(ozF>10)ozF=10;    if(ozF>=2){      if(ozF%2)ozF++;      var ozW=Math.min(tall,(W-(ozF-1)*gap)/ozF);      if(ozW<92&&ozF>2){ozF-=2;ozW=Math.min(tall,(W-(ozF-1)*gap)/ozF);}      if(ozF>=2&&ozW>=92){ozC=ozF;ozWid=ozW;}    }  }  return {c:ozC,r:(ozPrev?1:CARD_ROWS_DESKTOP),w:ozWid,spread:true};}
+        var ozPrev=(document.documentElement.getAttribute("data-route")==="menu"&&window.matchMedia&&matchMedia("(min-width:920px)").matches);if(tall>=(ozPrev?92:CARD_MIN_W)&&(tall>=wide*0.75||ozPrev)){  var ozC=cols, ozWid=tall;  if(ozPrev){    var ozF=Math.floor((W+gap)/(tall+gap));    if(ozF>10)ozF=10;    if(ozF>=2){      if(ozF%2)ozF++;      var ozW=Math.min(tall,(W-(ozF-1)*gap)/ozF);      if(ozW<92&&ozF>2){ozF-=2;ozW=Math.min(tall,(W-(ozF-1)*gap)/ozF);}      if(ozF>=2&&ozW>=92){ozC=ozF;ozWid=ozW;}    }  }  return {c:ozC,r:CARD_ROWS_DESKTOP,w:ozWid,spread:true};}
       }
     }
     /* The sheet fills the row - a margin down each side is the thing that
@@ -30695,13 +30701,21 @@ function paperCSS(){
          And light falls off as the COSINE of that angle, not in step
          with it. Straight proportion reads fine written down and puts
          the page half black by sixty degrees, which is nowhere near
-         what a sheet tilted sixty degrees looks like. */
+         what a sheet tilted sixty degrees looks like.
+
+         These ceilings are deliberately low. The leaf turns OVER a
+         page that is already lit, so every point of shade on it is
+         contrast against a bright background - correct shading at
+         .64 was a dark shape crossing a light one, and the thing you
+         most want to watch, the cards on the page you are leaving,
+         was the thing you could least see. A turning page is lighter
+         than physics says it should be, because it has to be read. */
       face=180*T - a*PG_CURL_DEG*bend*cY(mid);
       sh.push(p+'{opacity:'+
-        (.04+.6*Math.max(0,Math.min(1,1-Math.cos(face*Math.PI/180))))
+        (.03+.3*Math.max(0,Math.min(1,1-Math.cos(face*Math.PI/180))))
         .toFixed(3)+'}');
       bk.push(p+'{opacity:'+
-        (.05+.62*Math.max(0,Math.min(1,1+Math.cos(face*Math.PI/180))))
+        (.04+.34*Math.max(0,Math.min(1,1+Math.cos(face*Math.PI/180))))
         .toFixed(3)+'}');
     }
     css.push('@keyframes bk-k'+j+'{'+fr.join('')+'}',
