@@ -2777,7 +2777,12 @@
 
 /* and the shadow the leaf drags off the half it has been covering */
 :root[data-skin="onyx"] .bk-cast{
-  position:absolute;top:0;bottom:0;pointer-events:none;z-index:1;
+  position:absolute;top:0;bottom:0;pointer-events:none;
+  /* No z-index. The three layers of the stage are painted in the order
+     they are added - the page being uncovered, then the shadow the
+     lifting page throws onto it, then the lifting page itself. A
+     z-index here lifted the shadow above the leaf, so the turning
+     page was being darkened by its own shadow. */
   background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.24) 38%,
     rgba(0,0,0,0) 82%);
   filter:blur(13px);

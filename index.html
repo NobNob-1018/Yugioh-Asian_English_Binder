@@ -5762,7 +5762,12 @@ main.rt-in.rt-back{animation-name:rt-back}
 
 /* and the shadow the leaf drags off the half it has been covering */
 :root[data-skin="onyx"] .bk-cast{
-  position:absolute;top:0;bottom:0;pointer-events:none;z-index:1;
+  position:absolute;top:0;bottom:0;pointer-events:none;
+  /* No z-index. The three layers of the stage are painted in the order
+     they are added - the page being uncovered, then the shadow the
+     lifting page throws onto it, then the lifting page itself. A
+     z-index here lifted the shadow above the leaf, so the turning
+     page was being darkened by its own shadow. */
   background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.24) 38%,
     rgba(0,0,0,0) 82%);
   filter:blur(13px);
@@ -31082,6 +31087,28 @@ function bookTurn(grid,dir,snap,now){
      height never lapses and nothing below the case moves. */
   if(bkLand)bkLand();
   grid.style.minHeight=H+'px';
+
+  /* ---- the sheet itself stands down while the page is in the air ----
+     The engine has already re-rendered the grid to the page you asked
+     for by the time this runs - that is how `now` has any cells to
+     hand to the leaf at all. So for the whole of the turn there were
+     TWO copies of the new page on screen: the one under the leaf,
+     waiting to be uncovered, and the grid's own, sitting flat and
+     sharp and finished in the same place.
+
+     That second copy is what arrived early. It is not behind the
+     turn, it is beside it in the same box, so it showed through every
+     gap the leaf left - between the strips, past the cast, around the
+     edges of the sheet - and read as the next page being brought to
+     the front while the old one was still going over.
+
+     Only the stage should be visible while a page is turning: the
+     leaf in front, and the page being uncovered behind it. The grid
+     comes back the instant the turn lands, which is also the instant
+     the stage is taken away, so the sheet is never absent for a
+     frame. visibility, not display - the grid keeps its box, so
+     nothing below the case can move. */
+  grid.style.visibility='hidden';
   host.insertBefore(stage,grid.nextSibling);
 
   var done=false;
@@ -31090,6 +31117,7 @@ function bookTurn(grid,dir,snap,now){
     if(bkLand===land)bkLand=null;
     if(stage.parentNode)stage.parentNode.removeChild(stage);
     grid.style.minHeight='';
+    grid.style.visibility='';
   };
   bkLand=land;
   setTimeout(land,BOOK_MS+200);

@@ -2676,6 +2676,28 @@ function bookTurn(grid,dir,snap,now){
      height never lapses and nothing below the case moves. */
   if(bkLand)bkLand();
   grid.style.minHeight=H+'px';
+
+  /* ---- the sheet itself stands down while the page is in the air ----
+     The engine has already re-rendered the grid to the page you asked
+     for by the time this runs - that is how `now` has any cells to
+     hand to the leaf at all. So for the whole of the turn there were
+     TWO copies of the new page on screen: the one under the leaf,
+     waiting to be uncovered, and the grid's own, sitting flat and
+     sharp and finished in the same place.
+
+     That second copy is what arrived early. It is not behind the
+     turn, it is beside it in the same box, so it showed through every
+     gap the leaf left - between the strips, past the cast, around the
+     edges of the sheet - and read as the next page being brought to
+     the front while the old one was still going over.
+
+     Only the stage should be visible while a page is turning: the
+     leaf in front, and the page being uncovered behind it. The grid
+     comes back the instant the turn lands, which is also the instant
+     the stage is taken away, so the sheet is never absent for a
+     frame. visibility, not display - the grid keeps its box, so
+     nothing below the case can move. */
+  grid.style.visibility='hidden';
   host.insertBefore(stage,grid.nextSibling);
 
   var done=false;
@@ -2684,6 +2706,7 @@ function bookTurn(grid,dir,snap,now){
     if(bkLand===land)bkLand=null;
     if(stage.parentNode)stage.parentNode.removeChild(stage);
     grid.style.minHeight='';
+    grid.style.visibility='';
   };
   bkLand=land;
   setTimeout(land,BOOK_MS+200);
