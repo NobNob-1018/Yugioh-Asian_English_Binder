@@ -2252,21 +2252,28 @@ var bkLand=null;
    Settled in a standalone lab against the real card art rather than
    guessed at: 580ms, bend 300%, fourteen strips.
    ============================================================ */
-var PG_GRAIN=14, PG_BEND=3, PG_STOPS=24;
+var PG_GRAIN=14, PG_BEND=3, PG_STOPS=30;
 var PG_CURL_DEG=34, PG_CONE_DEG=11, PG_LIFT_PX=42;
-/* The opening third of this curve is the whole reason a turn reads as
-   a turn. The page you are leaving is the only thing covering the page
-   you are going to, so the angle it has travelled IS how much of the
-   next page is already showing - uncovered area goes as 1-cos(angle).
+/* Which way the sheet bows. +1 is concave toward you: the free edge
+   hangs back while the middle lifts, so the cards stay facing you
+   through most of the swing. -1 throws the free edge ahead of the
+   hinge, which is what a thumb flick really does, but at any serious
+   bend it rolls the outer half past upright a quarter of the way in
+   and you are watching the back of the page instead of the cards. */
+var PG_BOW=1;
+/* TURN  how far round it is. A real page leaves briskly, HESITATES as
+         it stands up against gravity, then drops and lands soft. Fast,
+         slow, fast, slow - four phases, which is one more than a cubic
+         bezier can hold.
+   CURL  how hard it is bent: leaning out hard while it is driven,
+         slack through the top, then flexing the other way as it falls.
+   LIFT  how far it rides off the hinge. Paper does not pivot flat on
+         the desk, it comes up and settles.
 
-   The old curve hit 40deg by 80ms and 68deg by 170ms, which is 62% of
-   the next page exposed before the leaf had visibly moved at all. The
-   next page simply appeared and a thin sliver flicked past it. Now the
-   first fifth of the turn spends 18deg - 5% uncovered - so the sheet is
-   seen lifting and travelling while it is still covering its cards,
-   and the reveal happens in the middle where the eye is following it. */
-var PG_TURN=[[0,0],[.18,.10],[.40,.28],[.52,.44],[.64,.56],[.78,.80],
-             [.92,.95],[1,1]];
+   These three are the lab's, unchanged. They were tuned by eye there
+   against every other motion and that is the version that was picked,
+   so they are copied rather than re-derived. */
+var PG_TURN=[[0,0],[.14,.22],[.34,.42],[.5,.52],[.7,.74],[.88,.94],[1,1]];
 var PG_CURL=[[0,0],[.12,.72],[.24,1],[.42,.74],[.56,.26],[.7,-.18],
              [.84,-.46],[.93,-.18],[1,0]];
 var PG_LIFT=[[0,0],[.18,.42],[.5,1],[.78,.5],[1,0]];
@@ -2318,28 +2325,22 @@ function paperCSS(){
       p=(u*100).toFixed(2)+'%';
       /* --bk-sgn is -1 turning forward and +1 turning back, so one set
          of keyframes serves both hinges. */
-      /* The hinge and the curl are emitted as two separate rotateY()s
-         about the same axis, which compose to exactly the one rotation
-         they replace - but only the curl carries var(--bk-curl).
-
-         That split is what lets the same keyframes serve a full-width
-         leaf and a half-width one. These angles were judged in the lab
-         on a sheet the width of the whole page; a spread leaf is half
-         that, and the same angle over half the width is twice the
-         curvature per pixel, which rolled the page into a fan of
-         slivers instead of bending it. The hinge must NOT be scaled -
-         a page always turns through 180 degrees, whatever its width. */
+      /* Baked for one bend value rather than scaled by a CSS variable
+         at run time. It has to be: the light on a strip depends on how
+         far THAT strip has turned, and how far it has turned depends
+         on the bend. Scaling the angles by a var while the shading
+         stayed fixed painted a strip that had already rolled past
+         upright as though it still faced you, which is what turned
+         hard bends black. --bk-sgn only picks the hinge side. */
       fr.push(p+'{transform:'+(j===0
-        ? 'translateZ(calc(var(--bk-curl,1) * '+
-            (z*PG_LIFT_PX*bend).toFixed(2)+'px)) '+
-          'rotateY(calc(var(--bk-sgn) * var(--bk-arc,1) * '+
-            (180*T).toFixed(3)+'deg)) '+
-          'rotateY(calc(var(--bk-sgn) * var(--bk-curl,1) * '+
-            (-a*PG_CURL_DEG*bend*cY(b[1])).toFixed(3)+'deg)) '
-        : 'rotateY(calc(var(--bk-sgn) * var(--bk-curl,1) * '+
-            (-a*PG_CURL_DEG*bend*(cY(b[j+1])-cY(b[j]))).toFixed(3)+'deg)) ')+
-        'rotateX(calc(var(--bk-curl,1) * '+(a*PG_CONE_DEG*bend*
-          (cX(b[j+1])-cX(b[j]))).toFixed(3)+'deg))}');
+        ? 'translateZ('+(z*PG_LIFT_PX*bend).toFixed(2)+'px) '+
+          'rotateY(calc(var(--bk-sgn) * '+
+            (180*T - PG_BOW*a*PG_CURL_DEG*bend*cY(b[1])).toFixed(3)+'deg)) '
+        : 'rotateY(calc(var(--bk-sgn) * '+
+            (-PG_BOW*a*PG_CURL_DEG*bend*
+              (cY(b[j+1])-cY(b[j]))).toFixed(3)+'deg)) ')+
+        'rotateX('+(a*PG_CONE_DEG*bend*
+          (cX(b[j+1])-cX(b[j]))).toFixed(3)+'deg)}');
 
       /* How far round THIS strip is - the hinge plus its own share of
          the curl. Lighting the whole leaf off the hinge's angle meant
@@ -2351,19 +2352,16 @@ function paperCSS(){
          the page half black by sixty degrees, which is nowhere near
          what a sheet tilted sixty degrees looks like.
 
-         These ceilings are deliberately low. The leaf turns OVER a
-         page that is already lit, so every point of shade on it is
-         contrast against a bright background - correct shading at
-         .64 was a dark shape crossing a light one, and the thing you
-         most want to watch, the cards on the page you are leaving,
-         was the thing you could least see. A turning page is lighter
-         than physics says it should be, because it has to be read. */
-      face=180*T - a*PG_CURL_DEG*bend*cY(mid);
+         The ceilings are the lab's. They are high enough that the page
+         genuinely darkens as it turns away, which is what made it read
+         as paper rather than as a picture sliding about. */
+      face=180*T - PG_BOW*a*PG_CURL_DEG*bend*cY(mid);
       sh.push(p+'{opacity:'+
-        (.03+.3*Math.max(0,Math.min(1,1-Math.cos(face*Math.PI/180))))
+        (.04+.6*Math.max(0,Math.min(1,1-Math.cos(face*Math.PI/180))))
         .toFixed(3)+'}');
+      /* the back, lit by the same rule from the other side */
       bk.push(p+'{opacity:'+
-        (.04+.34*Math.max(0,Math.min(1,1+Math.cos(face*Math.PI/180))))
+        (.05+.62*Math.max(0,Math.min(1,1+Math.cos(face*Math.PI/180))))
         .toFixed(3)+'}');
     }
     css.push('@keyframes bk-k'+j+'{'+fr.join('')+'}',
@@ -2380,17 +2378,28 @@ function paperCSS(){
       '.bk-rev .bk-seg.s'+j+'>.bk-clip.bk-rot>.bk-b>.bk-shade');
   }
 
-  /* The glint belongs to the leaf as a whole, so it is shared. */
-  var gl=[];seen={v:0};
+  /* The glint and the cast shadow belong to the page as a whole, so
+     these two are shared across every strip. The shadow rides the same
+     clock as the leaf: how much of the sheet below is still covered IS
+     the leaf's angle, and given a curve of its own it ran ahead of the
+     page casting it. */
+  var gl=[], ca=[];seen={v:0};
   for(m=0;m<PG_STOPS;m++){
     u=m/(PG_STOPS-1);
     T=pgMono(PG_TURN,u,seen); a=pgCrom(PG_CURL,u);
-    gl.push((u*100).toFixed(2)+'%{opacity:'+(Math.max(0,a)*.7).toFixed(3)+
+    p=(u*100).toFixed(2)+'%';
+    gl.push(p+'{opacity:'+(Math.max(0,a)*.75).toFixed(3)+
       ';transform:translateX('+((.95-1.55*T)*100).toFixed(2)+'%)}');
+    ca.push(p+'{opacity:'+(.85*Math.pow(1-T,1.35)).toFixed(3)+
+      ';transform:translateZ(-1px) scaleX('+
+      Math.max(.04,1-.97*T).toFixed(3)+')}');
   }
   css.push('@keyframes bk-gl{'+gl.join('')+'}',
+    '@keyframes bk-cast{'+ca.join('')+'}',
     ':root[data-skin="onyx"] .bk-gloss'+
-      '{animation:bk-gl var(--bk-run,580ms) linear both}');
+      '{animation:bk-gl var(--bk-run,580ms) linear both}',
+    ':root[data-skin="onyx"] .bk-cast'+
+      '{animation:bk-cast var(--bk-run,580ms) linear both}');
 
   /* One page arriving plays the same turn backwards. This has to be
      generated HERE: every rule above sets `animation` as a shorthand,
@@ -2398,7 +2407,7 @@ function paperCSS(){
      anything hand-written in the stylesheet because they carry more
      classes. A reverse rule that loses on specificity does not warn
      you - the page just comes home the wrong way round. */
-  rev.push('.bk-rev .bk-gloss');
+  rev.push('.bk-rev .bk-gloss','.bk-rev .bk-cast');
   css.push(':root[data-skin="onyx"] '+
     rev.join(',:root[data-skin="onyx"] ')+'{animation-direction:reverse}');
 
@@ -2551,32 +2560,21 @@ function bookTurn(grid,dir,snap,now){
      black - the cards you were turning towards spent the first third
      of it in shade. */
   var cast=el('i','bk-cast'+(back?' l':' r'));
-  var cw=Math.round((two?fold:lw)*.46);
+  var cw=Math.round((two?fold:lw)*.44);
   cast.style.cssText=two
     ?(back?'left:'+(fold-cw)+'px;width:'+cw+'px'
           :'left:'+fold+'px;width:'+cw+'px')
     :(back?'right:0;width:'+cw+'px':'left:0;width:'+cw+'px');
 
   paperCSS();
-  /* Curl is an angle per unit width, so it scales with the leaf. Open
-     on a spread the leaf is half the sheet and gets half the bend,
-     which is the same visible curvature - not half of it. Floored so a
-     narrow leaf still bends like paper rather than going rigid. */
-  var curl=Math.max(.5,Math.min(1,lw/(W||lw||1)));
-
-  /* How far round the hinge actually needs to go. A leaf that swings
-     onto a facing page travels the whole 180 and is watched all the
-     way; this one has no facing page, so once it passes upright it is
-     beyond the case and the stage's clip takes it. Turning it through
-     180 meant the page was gone after 340ms of a 580ms animation and
-     the rest was a shadow fading over nothing. Stopping at about 112
-     spends the sweep across the time it is actually on screen and
-     leaves just enough tail for the shadow to settle. */
-  var arc=two?1:.62;
+  /* Nothing is scaled per leaf any more. The curl is baked into the
+     keyframes at one bend, because the shading has to agree with the
+     angles it is lighting; --bk-sgn picks the hinge side and that is
+     the whole of it. The leaf is the full sheet, which is the width
+     these settings were judged at. */
   var leaf=el('div','bk-leaf');
   leaf.style.cssText='left:'+leafLeft+'px;width:'+lw+'px;height:'+H+'px;'+
-    '--bk-sgn:'+(back?1:-1)+';--bk-curl:'+curl.toFixed(3)+
-    ';--bk-arc:'+arc;
+    '--bk-sgn:'+(back?1:-1);
 
   /* The two masters, built once out of the real nodes. Every strip
      after the first gets a clone of these. */

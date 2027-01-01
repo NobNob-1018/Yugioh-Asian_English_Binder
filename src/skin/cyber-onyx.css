@@ -2567,7 +2567,7 @@
      the edge of the sheet, which is where the covers are: a page can
      lift off the one beneath it, it cannot leave the book. */
   overflow:hidden;
-  perspective:5200px;perspective-origin:50% 50%}
+  perspective:3000px;perspective-origin:50% 50%}
 :root[data-skin="onyx"] .bk-under{position:absolute;inset:0}
 :root[data-skin="onyx"] .bk-under>*{pointer-events:none}
 
@@ -2670,7 +2670,7 @@
 :root[data-skin="onyx"] .bk-gloss{
   position:absolute;inset:0;pointer-events:none;opacity:0;
   background:linear-gradient(95deg,rgba(255,244,226,0) 34%,
-    rgba(255,244,226,.15) 50%,rgba(255,244,226,0) 66%)}
+    rgba(255,244,226,.17) 50%,rgba(255,244,226,0) 66%)}
 :root[data-skin="onyx"][data-theme="light"] .bk-gloss{
   background:linear-gradient(95deg,rgba(255,255,255,0) 34%,
     rgba(255,255,255,.34) 50%,rgba(255,255,255,0) 66%)}
@@ -2691,12 +2691,12 @@
 :root[data-skin="onyx"] .bk-shade{
   position:absolute;inset:0;pointer-events:none;opacity:0;
   background:linear-gradient(92deg,
-    rgba(8,5,4,.26) 0%,rgba(8,5,4,.01) 30%,rgba(8,5,4,.06) 62%,
-    rgba(8,5,4,.2) 88%,rgba(8,5,4,.34) 100%)}
+    rgba(8,5,4,.4) 0%,rgba(8,5,4,.02) 28%,rgba(8,5,4,.1) 60%,
+    rgba(8,5,4,.34) 88%,rgba(8,5,4,.56) 100%)}
 :root[data-skin="onyx"] .bk-back .bk-shade{
   background:linear-gradient(268deg,
-    rgba(8,5,4,.26) 0%,rgba(8,5,4,.01) 30%,rgba(8,5,4,.06) 62%,
-    rgba(8,5,4,.2) 88%,rgba(8,5,4,.34) 100%)}
+    rgba(8,5,4,.4) 0%,rgba(8,5,4,.02) 28%,rgba(8,5,4,.1) 60%,
+    rgba(8,5,4,.34) 88%,rgba(8,5,4,.56) 100%)}
 
 /* ---- and the edge that catches the light ----
    The last thing missing was the cheapest. A sheet of paper lifting
@@ -2750,20 +2750,20 @@
 /* and the shadow the leaf drags off the half it has been covering */
 :root[data-skin="onyx"] .bk-cast{
   position:absolute;top:0;bottom:0;pointer-events:none;z-index:1;
-  background:linear-gradient(90deg,rgba(0,0,0,.52),rgba(0,0,0,.2) 38%,rgba(0,0,0,0) 84%);
-  filter:blur(10px);
+  background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.24) 38%,
+    rgba(0,0,0,0) 82%);
+  filter:blur(13px);
   transform-origin:left center;
   /* How much of the half below is still covered IS the leaf's angle, so
      this rides the leaf's clock. Given a curve of its own it ran ahead
      of the page casting it and the shadow was gone while the leaf was
      still lying over the gutter. */
-  animation:bk-cast var(--bk-run,520ms) var(--bk-swing) both}
+  /* the keyframes are written by paperCSS(), off the same curve as the
+     leaf, so the shadow cannot run ahead of the page casting it */}
 :root[data-skin="onyx"] .bk-cast.l{
-  background:linear-gradient(270deg,rgba(0,0,0,.52),rgba(0,0,0,.2) 38%,rgba(0,0,0,0) 84%);
+  background:linear-gradient(270deg,rgba(0,0,0,.62),rgba(0,0,0,.24) 38%,
+    rgba(0,0,0,0) 82%);
   transform-origin:right center}
-@keyframes bk-cast{
-  0%{opacity:.6;transform:scaleX(1)}
-  100%{opacity:0;transform:scaleX(.06)}}
 
 /* ---- one page, which is what a phone holds ----
    No fold, so the hinge is the left edge of the case and the leaf is
