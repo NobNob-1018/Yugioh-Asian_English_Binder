@@ -3058,6 +3058,11 @@
      arrive at the new width instead of growing into it. */
   :root[data-skin="onyx"][data-route="binder"] .binder::after{transition:none}
   :root[data-skin="onyx"] .oz-ret{animation:none}
+  /* The rail still appears and still marks where you are; it just
+     does not slide in, and the name is there or it is not. */
+  :root[data-skin="onyx"] .oz-fm{animation:none}
+  :root[data-skin="onyx"] .oz-fm-b,
+  :root[data-skin="onyx"] .oz-fm-b span{transition:none}
   :root[data-skin="onyx"][data-route="binder"] #filt-btn{animation:none}
   :root[data-skin="onyx"] .binder .bar,
   :root[data-skin="onyx"] #pagebar{transition:none}
@@ -3104,3 +3109,116 @@
   position:absolute;top:0;bottom:0;
   clip-path:inset(0 0 0 100%);
   animation:bk-wipe var(--bk-run,580ms) linear both}
+
+/* ============================================================
+   THE FLOATING MENU — a rail at the left, once you are inside
+   ============================================================
+   On the Overview the tab row across the top is right: you are
+   choosing where to go, and the names matter. Inside a section the
+   same row is sixty pixels of every screen spent on a decision you
+   have already made, which is why the binder hid it outright - and
+   then had no way between places at all.
+
+   This replaces it everywhere but the Overview. Left edge, because it
+   is the only edge free: the pager sits bottom-centre and the filter
+   row owns the top. */
+:root[data-skin="onyx"]{--oz-fm:88px}
+
+:root[data-skin="onyx"] .oz-fm{
+  position:fixed;z-index:62;left:16px;top:50%;
+  transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:3px;padding:8px;
+  border-radius:18px;
+  background:color-mix(in srgb,var(--oz-sf2) 86%,transparent);
+  border:1px solid var(--oz-ln2);
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.8);
+  -webkit-backdrop-filter:blur(14px) saturate(1.25);
+  backdrop-filter:blur(14px) saturate(1.25);
+  animation:oz-fm-in 300ms cubic-bezier(.23,1,.32,1) both}
+:root[data-skin="onyx"] .oz-fm[hidden]{display:none}
+@keyframes oz-fm-in{
+  from{opacity:0;transform:translateY(-50%) translateX(-10px)}
+  to  {opacity:1;transform:translateY(-50%)}}
+
+:root[data-skin="onyx"] .oz-fm-sep{
+  width:60%;margin:5px auto;border:0;border-top:1px solid var(--oz-ln2)}
+
+:root[data-skin="onyx"] .oz-fm-b{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:38px;height:38px;padding:0;flex:none;
+  appearance:none;-webkit-appearance:none;border:0;cursor:pointer;
+  background:transparent;color:var(--oz-ink2);border-radius:10px;
+  transition:color 160ms ease,background 160ms ease}
+:root[data-skin="onyx"] .oz-fm-b svg{width:16px;height:16px;flex:none}
+:root[data-skin="onyx"] .oz-fm-b[aria-current]{
+  color:var(--oz-cy);
+  background:color-mix(in srgb,var(--oz-cy) 12%,transparent)}
+:root[data-skin="onyx"] .oz-fm-b:focus-visible{
+  outline:2px solid var(--oz-cy);outline-offset:2px}
+
+/* The name rides out of the rail on hover. It is decoration, not the
+   accessible name - that is an aria-label on the button itself. */
+:root[data-skin="onyx"] .oz-fm-b span{
+  position:absolute;left:calc(100% + 11px);top:50%;
+  transform:translateY(-50%) translateX(-5px);
+  padding:7px 11px;border-radius:8px;white-space:nowrap;
+  background:color-mix(in srgb,var(--oz-sf2) 96%,transparent);
+  border:1px solid var(--oz-ln2);
+  box-shadow:0 6px 18px -8px rgba(0,0,0,.75);
+  font:600 var(--fs-xs,12px)/1 var(--oz-ui);color:var(--oz-ink);
+  opacity:0;pointer-events:none;
+  transition:opacity 150ms ease,
+             transform 180ms cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){
+  :root[data-skin="onyx"] .oz-fm-b:hover{
+    color:var(--oz-ink);
+    background:color-mix(in srgb,var(--oz-ink) 7%,transparent)}
+  :root[data-skin="onyx"] .oz-fm-b:hover span{
+    opacity:1;transform:translateY(-50%)}
+}
+/* A keyboard gets the name too, or the rail is unusable without a
+   mouse. */
+:root[data-skin="onyx"] .oz-fm-b:focus-visible span{
+  opacity:1;transform:translateY(-50%)}
+
+/* The row it replaces. The binder already hid both of these; now every
+   section does, and the rail is what stands in. The brand bar stays -
+   it carries search, the region switch and sync, which the rail does
+   not. */
+:root[data-skin="onyx"][data-route]:not([data-route="menu"]) #oz-nav{
+  display:none}
+
+/* The rail floats, so the page has to be told to leave room for it.
+   Padding on the body rather than a margin on one container: the
+   brand bar, the shell and the binder case are all separate children
+   and all of them have to clear it. */
+@media (min-width:761px){
+  :root[data-skin="onyx"][data-route]:not([data-route="menu"]) body{
+    padding-left:var(--oz-fm)}
+  /* The way out is fixed, so the body's padding does not move it. */
+  :root[data-skin="onyx"][data-route]:not([data-route="menu"]) .oz-ret{
+    left:calc(var(--oz-fm) + 6px)}
+}
+
+/* ---- and on a phone it lies down ----
+   Hover does not exist here, so a rail of unlabelled icons with the
+   names hidden behind a hover is a row of riddles. The same markup
+   becomes a dock along the bottom, inside thumb reach, which is where
+   this app is actually used - one-handed, in a shop. The pager sits
+   above it rather than under it, which is what the body padding is
+   for. */
+@media (max-width:760px){
+  :root[data-skin="onyx"] .oz-fm{
+    left:10px;right:10px;top:auto;bottom:10px;transform:none;
+    flex-direction:row;justify-content:space-around;
+    gap:2px;padding:6px;border-radius:999px;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;
+    animation-name:oz-fm-up}
+  :root[data-skin="onyx"] .oz-fm-sep{display:none}
+  :root[data-skin="onyx"] .oz-fm-b span{display:none}
+  :root[data-skin="onyx"][data-route]:not([data-route="menu"]) body{
+    padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}
+@keyframes oz-fm-up{
+  from{opacity:0;transform:translateY(12px)}
+  to  {opacity:1;transform:none}}

@@ -3321,6 +3321,7 @@ function repaint(){
   try{bookPer();}catch(e){}
   try{ozFit();}catch(e){}
   try{paintReturn();}catch(e){}
+  try{paintFloat();}catch(e){}
   try{binderFit();}catch(e){}
   try{railFit();}catch(e){}
   try{skinSettings();}catch(e){}
@@ -3751,6 +3752,61 @@ function buildReturn(){
 function paintReturn(){
   var b=buildReturn();
   b.hidden=!ask(function(){return ROUTE==='binder';},false);
+}
+
+/* ---- the menu, once you are inside something ----
+   The tab bar is a good way to CHOOSE where to go and a poor way to
+   be somewhere: it is a sticky row across the top, it costs about
+   sixty pixels of every screen below it, and the binder already hides
+   it outright for exactly that reason - which then left the binder
+   with no way between places at all except back out to the Overview
+   and in again.
+
+   So on any route but the Overview the row is replaced by a rail of
+   icons floating at the left edge. It is the cheapest of the three
+   placements that were drawn: a bottom dock would land on the pager
+   that lives bottom-centre, and a top pill would land on the filter
+   row, which is already the busiest part of the binder. The left edge
+   is the only one of the three that is free.
+
+   Icons alone, with the name on hover, because the whole argument for
+   moving is the pixels it gives back. Hover does not exist on a
+   phone, so below 760 the same markup lies down as a dock along the
+   bottom, where a thumb can reach it - see the stylesheet. */
+function buildFloat(){
+  var n=D.getElementById('oz-fm');
+  if(n)return n;
+  n=el('nav','oz-fm');n.id='oz-fm';
+  n.setAttribute('aria-label','Sections');
+  TABS.forEach(function(t,i){
+    var b=el('button','oz-fm-b',svg(t[2])+'<span>'+esc(t[1])+'</span>');
+    b.type='button';b.dataset.route=t[0];
+    /* The name is a tooltip drawn by the stylesheet, so it is not the
+       button's accessible name - that has to be said outright. */
+    b.setAttribute('aria-label',t[1]);
+    b.onclick=function(){
+      if(ask(function(){return ROUTE===t[0];},false))return;
+      /* Same as the tab bar: the binder is entered through the board
+         swinging over, not by swapping the view underneath. */
+      if(t[0]==='binder')return bookGo(null);
+      ask(function(){goRoute(t[0]);},null);};
+    n.appendChild(b);
+    /* Overview is the way back, so it is set apart from the five
+       places you can be. */
+    if(i===0)n.appendChild(el('hr','oz-fm-sep'));
+  });
+  D.body.appendChild(n);
+  return n;
+}
+function paintFloat(){
+  var n=buildFloat();
+  var r=ask(function(){return ROUTE;},'menu');
+  n.hidden=(r==='menu');
+  [].forEach.call(n.children,function(b){
+    if(!b.dataset||!b.dataset.route)return;
+    if(b.dataset.route===r)b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
 }
 
 var bFitting=false;
