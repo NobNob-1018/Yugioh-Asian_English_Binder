@@ -3092,3 +3092,15 @@
 /* the far row a clear beat behind the near one, so the two read as two
    rows going in rather than a half appearing */
 :root[data-skin="onyx"] #page>.bk-in-2{animation-delay:130ms}
+
+/* ---- the half being uncovered, clipped to the paper above it ----
+   It sits in the leaf's own box so the clip reads against the half
+   rather than the whole stage, and it starts fully clipped: at rest
+   the leaf covers this half completely, and every pixel of it is
+   earned by the paper moving off. The name is set per turn in script,
+   because the two hinges clip from opposite edges and that is the one
+   thing that differs between them. */
+:root[data-skin="onyx"] .bk-new{
+  position:absolute;top:0;bottom:0;
+  clip-path:inset(0 0 0 100%);
+  animation:bk-wipe var(--bk-run,580ms) linear both}

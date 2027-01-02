@@ -2364,6 +2364,91 @@ function pgMono(p,u,seen){
   return v>1?1:v;
 }
 
+/* ---- where the paper actually reaches ----
+   The new half underneath used to be painted in full from the first
+   frame and left for the leaf to cover, on the assumption that a
+   sheet at angle t hides what it hid at rest. It does not, so cards
+   arrived early: the leaf curls and cones away from the page, and it
+   pulls off the cards near the free edge well before it has swept
+   past them.
+
+   So the reveal is clipped to the leaf's real reach, walked the same
+   way the leaf is drawn - each strip turned through its own angle,
+   hinge plus its share of the curl, the same `face` the shading uses
+   - and then PROJECTED. The projection is the part a flat cosine
+   cannot see and the reason the first attempt still showed cards
+   early by as much as a quarter of the page: the sheet rises most of
+   its own width towards a viewer 3,000px away, and perspective
+   magnifies its footprint by up to about 1.4 as it comes. Measured
+   against markers on the rendered strips, cosine alone read 52 per
+   cent covered where the paper really covered 80.
+
+   The running maximum is what counts, because once the outer strips
+   roll past upright they fold back over ground they still cover.
+
+   This cannot be baked with the rest: every other keyframe here is a
+   pure angle, but a projection needs real depth in pixels, so it
+   depends on how wide the leaf actually is. It is cheap - thirty
+   stops - and cached on that width, so it is computed once per
+   window size rather than once per turn. */
+var PG_WBEND=.65, PG_WLEAD=1.02;
+var PG_WIPE=0;
+function wipeCSS(lw,lh){
+  lw=Math.round(lw); lh=Math.round(lh)||0;
+  var key=lw+'x'+lh;
+  if(PG_WIPE===key||!PGB||lw<2)return;
+  PG_WIPE=key;
+  var n=PG_GRAIN, bend=PG_BEND, b=PGB, d=3000, hy=lh/2;
+  var cY=function(s){return Math.pow(s,1.8);};
+  var cX=function(s){return Math.pow(s,2.4);};
+  var wp=[], wpb=[], seen={v:0}, m, j, u, T, a, p, X, Z, ext, phi, dw;
+  var cz, q, zz, sx;
+  for(m=0;m<PG_STOPS;m++){
+    u=m/(PG_STOPS-1);
+    T=pgMono(PG_TURN,u,seen); a=pgCrom(PG_CURL,u);
+    p=(u*100).toFixed(2)+'%';
+    X=0; Z=pgCrom(PG_LIFT,u)*PG_LIFT_PX*bend; ext=0;
+    for(j=0;j<n;j++){
+      phi=(180*T - PG_BOW*a*PG_CURL_DEG*bend*cY((b[j]+b[j+1])/2))*
+          Math.PI/180;
+      dw=(b[j+1]-b[j])*lw;
+      X+=dw*Math.cos(phi); Z+=dw*Math.sin(phi);
+      /* The strips are coned about x as well as turned about y, so a
+         point up at the top or down at the bottom of the sheet stands
+         at a different depth from one on the midline - and it is the
+         CORNER that covers a card, not the middle. The cone angle is
+         cumulative and telescopes, so it is just cX at this strip's
+         far edge; half the sheet's height either side of the midline
+         is as far as it goes. */
+      cz=hy*Math.sin(a*PG_CONE_DEG*bend*cX(b[j+1])*Math.PI/180);
+      for(q=-1;q<2;q++){
+        zz=Z+q*cz;
+        sx=zz<d-1?X*d/(d-zz):X;
+        if(sx>ext)ext=sx;
+      }
+    }
+    /* Even with the cone in, the walk still reads a little short of
+       the paper through the back half of the turn, because it follows
+       one line down the sheet and the sheet is a curved surface whose
+       widest point need not be on that line. Rather than walk a grid
+       of it every frame, the curve is bent by the amount that was
+       measured against markers on the rendered strips, and given two
+       per cent of lead on top so the clip sits a little BEHIND the
+       paper rather than a little ahead of it. Behind costs a narrow
+       dark lip along the leading edge; ahead shows a sliver of the
+       next card through paper that has not passed yet, which is the
+       thing being fixed. */
+    ext=Math.pow(Math.max(0,Math.min(1,ext/lw)),PG_WBEND)*PG_WLEAD;
+    ext=Math.max(0,Math.min(1,ext))*100;
+    wp.push(p+'{clip-path:inset(0 0 0 '+ext.toFixed(2)+'%)}');
+    wpb.push(p+'{clip-path:inset(0 '+ext.toFixed(2)+'% 0 0)}');
+  }
+  var sn=D.getElementById('oz-wipe');
+  if(!sn){sn=el('style');sn.id='oz-wipe';D.head.appendChild(sn);}
+  sn.textContent='@keyframes bk-wipe{'+wp.join('')+'}'+
+                 '@keyframes bk-wipe-b{'+wpb.join('')+'}';
+}
+
 function paperCSS(){
   if(D.getElementById('oz-paper'))return;
   var n=PG_GRAIN, bend=PG_BEND, b=[], i, j, m;
@@ -2474,6 +2559,7 @@ function paperCSS(){
       '{animation:bk-gl var(--bk-run,580ms) linear both}',
     ':root[data-skin="onyx"] .bk-cast'+
       '{animation:bk-cast var(--bk-run,580ms) linear both}');
+
 
   /* One page arriving plays the same turn backwards. This has to be
      generated HERE: every rule above sets `animation` as a shorthand,
@@ -2660,8 +2746,20 @@ function bookTurn(grid,dir,snap,now){
        what shows here is only ever the half the leaf has actually
        uncovered, a strip at a time, at the speed the leaf uncovers
        it. The half that has not moved is still the old page until
-       the turn lands. */
-    put(under, half(now.cells, !back), 0);
+       the turn lands.
+
+       And it is clipped to where the leaf has reached, so a card is
+       uncovered by the paper passing over it rather than sitting
+       there waiting for the paper to leave. The wrapper is the leaf's
+       own box, so the clip is measured against the half rather than
+       the whole stage; the two hinges clip from opposite edges, which
+       is the only thing that differs between them. */
+    var nw=el('div','bk-new');
+    nw.style.left=leafLeft+'px';
+    nw.style.width=lw+'px';
+    nw.style.animationName=back?'bk-wipe-b':'bk-wipe';
+    under.appendChild(nw);
+    put(nw, half(now.cells, !back), -leafLeft);
   }else{
     /* ---- and nothing waits underneath ----
        This held the page you were turning towards, ready to be
@@ -2700,6 +2798,7 @@ function bookTurn(grid,dir,snap,now){
     :(back?'right:0;width:'+cw+'px':'left:0;width:'+cw+'px');
 
   paperCSS();
+  wipeCSS(lw,H);
   /* Nothing is scaled per leaf any more. The curl is baked into the
      keyframes at one bend, because the shading has to agree with the
      angles it is lighting; --bk-sgn picks the hinge side and that is
