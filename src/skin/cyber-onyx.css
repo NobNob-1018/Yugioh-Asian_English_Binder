@@ -3074,13 +3074,16 @@
    right, so swapping it in the same instant made the page look like
    it had been replaced rather than turned.
 
-   The rows come in instead, the far one a breath behind the near one,
-   straight after the dark. Short and small - six pixels and under a
-   fifth of a second - because this is the answer to a tap, not an
-   entrance. */
+   The rows come in instead, the far one a clear beat behind the near
+   one, straight after the dark. Six pixels over a sixth of a second
+   was the first try and it could not be seen at all, which is no
+   better than not doing it. Eighteen pixels, a touch of scale and a
+   130ms gap between the rows is what actually reads as two rows
+   being put in - still under four tenths end to end, because this is
+   the answer to a tap. */
 @keyframes bk-in{
-  from{opacity:0;transform:translateY(6px)}
+  from{opacity:0;transform:translateY(18px) scale(.972)}
   to{opacity:1;transform:none}}
 :root[data-skin="onyx"] #page.bk-in>*{
-  animation:bk-in 170ms cubic-bezier(.23,1,.32,1) both}
-:root[data-skin="onyx"] #page.bk-in>*:nth-child(n+9){animation-delay:55ms}
+  animation:bk-in 260ms cubic-bezier(.23,1,.32,1) both}
+:root[data-skin="onyx"] #page.bk-in>*:nth-child(n+9){animation-delay:130ms}

@@ -1457,17 +1457,39 @@ function bookGo(from){
      lays it over the left half exactly. The rings are taken from the
      sheet rather than the case, because the case carries the toolbar
      and the pager and its middle is not the fold. */
+  /* ---- measured off layout, not off a rect ----
+     getBoundingClientRect carries every transform above the element,
+     and the view this opens into is still running its own enter
+     animation at the moment we measure. So the case was being read
+     through a scale and a drop that were still moving, and the board
+     came out short and a long way down the screen - opening at the
+     bottom, which is exactly what it looked like.
+
+     offsetLeft and offsetTop walk the layout instead, and no
+     transform touches those. The sheet is what is measured rather
+     than the case, because the sheet is what a cover covers - the
+     case also carries the toolbar and the pager. */
+  var box=function(n){
+    var x=0,y=0,e=n;
+    while(e){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;}
+    return {left:x-(window.pageXOffset||0),top:y-(window.pageYOffset||0),
+            width:n.offsetWidth,height:n.offsetHeight};};
   var pg=D.getElementById('page');
-  var pr=pg?pg.getBoundingClientRect():tr;
-  var gut=two?Math.round(pr.left+pr.width/2):Math.round(tr.left);
   /* Half a spread wide, and laid CLOSED across the middle of the case.
-     A closed book is one board in the centre of the desk, not a board
+     A closed book is one board in the centre of the desk, not one
      already sitting on the right-hand page. It slides half its own
      width right as it opens, so the spine arrives over the rings at
      the same moment the cover finishes coming off it. */
-  var cw=Math.round(two?(pr.left+pr.width-gut):tr.width), ch=Math.round(tr.height);
-  var cx=Math.round(two?gut-cw/2:tr.left), cy=Math.round(tr.top);
-  fly.style.cssText='left:'+cx+'px;top:'+cy+'px;width:'+cw+'px;height:'+ch+'px';
+  var place=function(){
+    var pr=pg?box(pg):{left:tr.left,top:tr.top,
+                       width:tr.width,height:tr.height};
+    if(!pr.width||!pr.height)return false;
+    var gut=two?Math.round(pr.left+pr.width/2):Math.round(pr.left);
+    var cw=Math.round(two?pr.width/2:pr.width), ch=Math.round(pr.height);
+    var cx=Math.round(two?gut-cw/2:pr.left), cy=Math.round(pr.top);
+    fly.style.cssText='left:'+cx+'px;top:'+cy+'px;width:'+cw+
+      'px;height:'+ch+'px';
+    return true;};
 
   /* ---- it starts shut, and it starts in the middle ----
      This used to fly in from the menu tile it was pressed on,
@@ -1480,8 +1502,6 @@ function bookGo(from){
      There is no flight now. The board is put where it belongs, shut
      and centred, and held there long enough to be read as a closed
      book before anything moves. BOOK_SHUT is that pause. */
-  var lift=BOOK_SHUT;
-
   var dead=false;
   var end=function(){
     if(dead)return;dead=true;
@@ -1492,9 +1512,34 @@ function bookGo(from){
   D.addEventListener('pointerdown',end,true);
   D.addEventListener('keydown',end,true);
 
-  setTimeout(function(){if(!dead)ov.classList.add('swing');},lift+20);
-  setTimeout(function(){if(!dead)ov.classList.add('out');},lift+BOOK_SWING);
-  setTimeout(end,lift+BOOK_SWING+BOOK_OUT+80);
+  /* ---- placed once the sheet exists, not before ----
+     goRoute has only just been told to show the binder, and the sheet
+     is not laid out by the time this runs. Measured there it came back
+     about half its real height and a couple of hundred pixels down the
+     page - which is the board opening at the bottom.
+
+     So it is measured again after a frame has gone by, and the board
+     is not shown until that measurement is in. The overlay is opaque
+     from its first frame, so there is nothing to see during the wait,
+     and the wait is two frames against the 240ms it then sits there
+     shut. A timer backs the frame callbacks up, because a frame does
+     not always come. */
+  fly.style.visibility='hidden';
+  place();
+  var begun=false;
+  var begin=function(){
+    if(begun||dead)return;begun=true;
+    place();
+    fly.style.visibility='';
+    setTimeout(function(){if(!dead)ov.classList.add('swing');},BOOK_SHUT);
+    setTimeout(function(){if(!dead)ov.classList.add('out');},
+      BOOK_SHUT+BOOK_SWING);
+    setTimeout(end,BOOK_SHUT+BOOK_SWING+BOOK_OUT+80);
+  };
+  if(window.requestAnimationFrame)
+    window.requestAnimationFrame(function(){
+      window.requestAnimationFrame(begin);});
+  setTimeout(begin,110);
 }
 
 var HERO_GROW=380, HERO_SWAP=165, HERO_FADE=190;
@@ -2786,7 +2831,7 @@ function bookTurn(grid,dir,snap,now){
        rather than the whole sheet landing in one frame. The class
        is taken off again so a later render is not animated by it. */
     grid.classList.add('bk-in');
-    setTimeout(function(){grid.classList.remove('bk-in');},320);
+    setTimeout(function(){grid.classList.remove('bk-in');},460);
   };
   bkLand=land;
   /* The dark beat, deliberately. The sheet turns a full 180 about its
