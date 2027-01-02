@@ -3060,7 +3060,10 @@
   :root[data-skin="onyx"] .oz-ret{animation:none}
   /* The rail still appears and still marks where you are; it just
      does not slide in, and the name is there or it is not. */
-  :root[data-skin="onyx"] .oz-fm{animation:none}
+  /* The rail still appears, still marks where you are, still comes
+     up solid and still opens - it just does all of it at once
+     instead of travelling there. */
+  :root[data-skin="onyx"] .oz-fm{animation:none;transition:none}
   :root[data-skin="onyx"] .oz-fm-b,
   :root[data-skin="onyx"] .oz-fm-b span{transition:none}
   :root[data-skin="onyx"][data-route="binder"] #filt-btn{animation:none}
@@ -3110,113 +3113,148 @@
   clip-path:inset(0 0 0 100%);
   animation:bk-wipe var(--bk-run,580ms) linear both}
 
-/* ============================================================
-   THE FLOATING MENU — a rail at the left, once you are inside
-   ============================================================
-   On the Overview the tab row across the top is right: you are
-   choosing where to go, and the names matter. Inside a section the
-   same row is sixty pixels of every screen spent on a decision you
-   have already made, which is why the binder hid it outright - and
-   then had no way between places at all.
 
-   This replaces it everywhere but the Overview. Left edge, because it
-   is the only edge free: the pager sits bottom-centre and the filter
-   row owns the top. */
-:root[data-skin="onyx"]{--oz-fm:88px}
+/* ============================================================
+   THE FLOATING MENU — the only menu there is
+   ============================================================
+   It began as a replacement for the tab row inside a section, with
+   the row kept on the Overview. One menu in two shapes is two menus:
+   the thing you learn in one place does not work in the other, and
+   the row costs its sixty pixels wherever it is shown. So the row is
+   gone everywhere and this is it.
+
+   Shut, it is a column of icons at about half strength - enough to
+   say the menu lives here, little enough that it is not something you
+   have to look past. Point at it and it comes up solid and opens out
+   to its names.
+
+   The icons do not move when it opens. They sit one padding-width
+   from the left edge in both states; what changes is how far the
+   panel reaches to the right of them and whether the names are there.
+   An opening menu that also slides its icons sideways asks you to
+   re-find the thing you were already pointing at. */
+:root[data-skin="onyx"]{--oz-fm:88px;--oz-fm-w:54px;--oz-fm-open:176px}
 
 :root[data-skin="onyx"] .oz-fm{
   position:fixed;z-index:62;left:16px;top:50%;
   transform:translateY(-50%);
-  display:flex;flex-direction:column;gap:3px;padding:8px;
+  display:flex;flex-direction:column;gap:3px;
+  width:var(--oz-fm-w);padding:8px;
   border-radius:18px;
-  background:color-mix(in srgb,var(--oz-sf2) 86%,transparent);
-  border:1px solid var(--oz-ln2);
-  box-shadow:0 10px 30px -12px rgba(0,0,0,.8);
-  -webkit-backdrop-filter:blur(14px) saturate(1.25);
-  backdrop-filter:blur(14px) saturate(1.25);
-  animation:oz-fm-in 300ms cubic-bezier(.23,1,.32,1) both}
+  background:color-mix(in srgb,var(--oz-sf2) 74%,transparent);
+  border:1px solid color-mix(in srgb,var(--oz-ln2) 65%,transparent);
+  box-shadow:0 10px 30px -14px rgba(0,0,0,.6);
+  -webkit-backdrop-filter:blur(12px) saturate(1.15);
+  backdrop-filter:blur(12px) saturate(1.15);
+  animation:oz-fm-in 300ms cubic-bezier(.23,1,.32,1) both;
+  transition:width 280ms cubic-bezier(.23,1,.32,1),
+             opacity 200ms ease,background 220ms ease,
+             border-color 220ms ease,box-shadow 220ms ease}
 :root[data-skin="onyx"] .oz-fm[hidden]{display:none}
 @keyframes oz-fm-in{
   from{opacity:0;transform:translateY(-50%) translateX(-10px)}
   to  {opacity:1;transform:translateY(-50%)}}
 
-:root[data-skin="onyx"] .oz-fm-sep{
-  width:60%;margin:5px auto;border:0;border-top:1px solid var(--oz-ln2)}
+/* ---- half there until you want it ----
+   Written the other way round from the obvious: the dim and the
+   opening are plain rules, and touch OPTS OUT of the dim. Putting
+   them behind (hover:hover) instead would have meant anything that
+   reports no hover - including a laptop with a touchscreen, and
+   including the preview pane this was built in - getting a menu that
+   never dims AND never opens. This way the worst a wrong answer
+   costs is a rail that sits solid, which is the phone behaviour and
+   is fine. */
+:root[data-skin="onyx"] .oz-fm{opacity:.55}
+:root[data-skin="onyx"] .oz-fm:hover,
+:root[data-skin="onyx"] .oz-fm:focus-within{
+  width:var(--oz-fm-open);opacity:1;
+  background:color-mix(in srgb,var(--oz-sf2) 97%,transparent);
+  border-color:var(--oz-ln2);
+  box-shadow:0 18px 50px -18px rgba(0,0,0,.85)}
+/* Nothing here to point with, so it stays solid: dimmed, there would
+   be nothing to bring it back. */
+@media (hover:none){
+  :root[data-skin="onyx"] .oz-fm{opacity:1}
+}
 
+:root[data-skin="onyx"] .oz-fm-sep{
+  margin:5px 7px;border:0;
+  border-top:1px solid color-mix(in srgb,var(--oz-ln2) 80%,transparent)}
+
+/* The padding is what centres the icon while it is shut: 11 + 16 + 11
+   is the 38 the button is wide. Opening only grows the box to the
+   right of that, so the icon never moves. */
 :root[data-skin="onyx"] .oz-fm-b{
-  position:relative;display:flex;align-items:center;justify-content:center;
-  width:38px;height:38px;padding:0;flex:none;
+  position:relative;display:flex;align-items:center;
+  justify-content:flex-start;gap:10px;
+  width:38px;height:38px;padding:0 11px;flex:none;overflow:hidden;
   appearance:none;-webkit-appearance:none;border:0;cursor:pointer;
   background:transparent;color:var(--oz-ink2);border-radius:10px;
-  transition:color 160ms ease,background 160ms ease}
+  transition:color 160ms ease,background 160ms ease,
+             width 280ms cubic-bezier(.23,1,.32,1)}
 :root[data-skin="onyx"] .oz-fm-b svg{width:16px;height:16px;flex:none}
 :root[data-skin="onyx"] .oz-fm-b[aria-current]{
   color:var(--oz-cy);
   background:color-mix(in srgb,var(--oz-cy) 12%,transparent)}
 :root[data-skin="onyx"] .oz-fm-b:focus-visible{
-  outline:2px solid var(--oz-cy);outline-offset:2px}
+  outline:2px solid var(--oz-cy);outline-offset:-2px}
 
-/* The name rides out of the rail on hover. It is decoration, not the
-   accessible name - that is an aria-label on the button itself. */
+/* The name is in the flow and clipped by the shut button, not a
+   tooltip hung off the side. That way opening the menu shows all
+   seven names at once - which is the point of opening it - rather
+   than one name for whichever icon the pointer happens to be over. */
 :root[data-skin="onyx"] .oz-fm-b span{
-  position:absolute;left:calc(100% + 11px);top:50%;
-  transform:translateY(-50%) translateX(-5px);
-  padding:7px 11px;border-radius:8px;white-space:nowrap;
-  background:color-mix(in srgb,var(--oz-sf2) 96%,transparent);
-  border:1px solid var(--oz-ln2);
-  box-shadow:0 6px 18px -8px rgba(0,0,0,.75);
-  font:600 var(--fs-xs,12px)/1 var(--oz-ui);color:var(--oz-ink);
-  opacity:0;pointer-events:none;
-  transition:opacity 150ms ease,
-             transform 180ms cubic-bezier(.23,1,.32,1)}
+  white-space:nowrap;opacity:0;
+  font:600 var(--fs-xs,12px)/1 var(--oz-ui);letter-spacing:.01em;
+  transition:opacity 160ms ease}
+:root[data-skin="onyx"] .oz-fm:hover .oz-fm-b,
+:root[data-skin="onyx"] .oz-fm:focus-within .oz-fm-b{width:100%}
+:root[data-skin="onyx"] .oz-fm:hover .oz-fm-b span,
+:root[data-skin="onyx"] .oz-fm:focus-within .oz-fm-b span{
+  opacity:1;transition-delay:70ms}
+/* The per-item highlight stays gated, because on a touch screen a
+   tapped button keeps :hover until something else is tapped, and a
+   menu that remembers the last thing you pressed as though the
+   finger were still on it reads as a stuck state. */
 @media (hover:hover) and (pointer:fine){
   :root[data-skin="onyx"] .oz-fm-b:hover{
     color:var(--oz-ink);
     background:color-mix(in srgb,var(--oz-ink) 7%,transparent)}
-  :root[data-skin="onyx"] .oz-fm-b:hover span{
-    opacity:1;transform:translateY(-50%)}
 }
-/* A keyboard gets the name too, or the rail is unusable without a
-   mouse. */
-:root[data-skin="onyx"] .oz-fm-b:focus-visible span{
-  opacity:1;transform:translateY(-50%)}
 
-/* The row it replaces. The binder already hid both of these; now every
-   section does, and the rail is what stands in. The brand bar stays -
-   it carries search, the region switch and sync, which the rail does
-   not. */
-:root[data-skin="onyx"][data-route]:not([data-route="menu"]) #oz-nav{
-  display:none}
+/* ---- the row it replaces ----
+   Only the tabs go. The same bar carries the rate and the sync age,
+   which the rail does not and which are not navigation - taking the
+   whole bar away took those with it. The binder still hides the lot,
+   as it always did: it wants the pixels. */
+:root[data-skin="onyx"] #oz-tabwrap{display:none}
 
-/* The rail floats, so the page has to be told to leave room for it.
-   Padding on the body rather than a margin on one container: the
-   brand bar, the shell and the binder case are all separate children
-   and all of them have to clear it. */
+/* The rail floats, so the page is told to leave room for the SHUT
+   width on every route. It opens over the page rather than pushing
+   it: a menu that reflows the thing behind it every time the pointer
+   crosses it is worse than no menu. */
 @media (min-width:761px){
-  :root[data-skin="onyx"][data-route]:not([data-route="menu"]) body{
-    padding-left:var(--oz-fm)}
-  /* The way out is fixed, so the body's padding does not move it. */
-  :root[data-skin="onyx"][data-route]:not([data-route="menu"]) .oz-ret{
-    left:calc(var(--oz-fm) + 6px)}
+  :root[data-skin="onyx"] body{padding-left:var(--oz-fm)}
+  :root[data-skin="onyx"] .oz-ret{left:calc(var(--oz-fm) + 6px)}
 }
 
 /* ---- and on a phone it lies down ----
-   Hover does not exist here, so a rail of unlabelled icons with the
-   names hidden behind a hover is a row of riddles. The same markup
-   becomes a dock along the bottom, inside thumb reach, which is where
-   this app is actually used - one-handed, in a shop. The pager sits
-   above it rather than under it, which is what the body padding is
-   for. */
+   No hover here, so there is nothing to reveal names WITH and nothing
+   to bring it back from half strength. It stays solid, stays icons,
+   and becomes a dock along the bottom where a thumb reaches - which
+   is how this app is actually used. The pager sits above it. */
 @media (max-width:760px){
   :root[data-skin="onyx"] .oz-fm{
-    left:10px;right:10px;top:auto;bottom:10px;transform:none;
+    left:10px;right:10px;width:auto;top:auto;bottom:10px;transform:none;
     flex-direction:row;justify-content:space-around;
     gap:2px;padding:6px;border-radius:999px;
+    background:color-mix(in srgb,var(--oz-sf2) 92%,transparent);
+    border-color:var(--oz-ln2);
     overflow-x:auto;-webkit-overflow-scrolling:touch;
     animation-name:oz-fm-up}
   :root[data-skin="onyx"] .oz-fm-sep{display:none}
   :root[data-skin="onyx"] .oz-fm-b span{display:none}
-  :root[data-skin="onyx"][data-route]:not([data-route="menu"]) body{
+  :root[data-skin="onyx"] body{
     padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 }
 @keyframes oz-fm-up{

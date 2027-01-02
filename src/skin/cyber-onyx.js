@@ -3762,17 +3762,17 @@ function paintReturn(){
    with no way between places at all except back out to the Overview
    and in again.
 
-   So on any route but the Overview the row is replaced by a rail of
-   icons floating at the left edge. It is the cheapest of the three
-   placements that were drawn: a bottom dock would land on the pager
-   that lives bottom-centre, and a top pill would land on the filter
-   row, which is already the busiest part of the binder. The left edge
-   is the only one of the three that is free.
+   So the row is gone everywhere, the Overview included, and this
+   rail is the only menu. It floats at the left edge, which is the
+   cheapest of the three placements that were drawn: a bottom dock
+   would land on the pager that lives bottom-centre, and a top pill
+   would land on the filter row, already the busiest part of the
+   binder. The left edge is the only one of the three that is free.
 
-   Icons alone, with the name on hover, because the whole argument for
-   moving is the pixels it gives back. Hover does not exist on a
-   phone, so below 760 the same markup lies down as a dock along the
-   bottom, where a thumb can reach it - see the stylesheet. */
+   Shut it is icons at about half strength; pointed at it comes up
+   solid and opens out to all seven names at once. Hover does not
+   exist on a phone, so below 760 the same markup lies down as a
+   solid dock along the bottom - see the stylesheet. */
 function buildFloat(){
   var n=D.getElementById('oz-fm');
   if(n)return n;
@@ -3801,7 +3801,10 @@ function buildFloat(){
 function paintFloat(){
   var n=buildFloat();
   var r=ask(function(){return ROUTE;},'menu');
-  n.hidden=(r==='menu');
+  /* It is the only menu there is, so it is up everywhere - the
+     Overview included, where it used to stand down for the tab row.
+     One menu in two shapes is two menus. */
+  n.hidden=false;
   [].forEach.call(n.children,function(b){
     if(!b.dataset||!b.dataset.route)return;
     if(b.dataset.route===r)b.setAttribute('aria-current','page');
