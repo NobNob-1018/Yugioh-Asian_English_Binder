@@ -1392,7 +1392,7 @@ function rarName(k){var r=rarOf(k);return r?r.n:k;}
    spot. The binder is used one-handed in a shop and a second of
    ceremony is a second of ceremony.
    ============================================================ */
-var BOOK_LIFT=300, BOOK_SWING=500, BOOK_OUT=190;
+var BOOK_SHUT=240, BOOK_SWING=500, BOOK_OUT=190;
 
 function bookGo(from){
   var go=function(){ask(function(){goRoute('binder');},null);};
@@ -1460,22 +1460,27 @@ function bookGo(from){
   var pg=D.getElementById('page');
   var pr=pg?pg.getBoundingClientRect():tr;
   var gut=two?Math.round(pr.left+pr.width/2):Math.round(tr.left);
-  var cw=Math.round(two?(tr.left+tr.width-gut):tr.width), ch=Math.round(tr.height);
-  var cx=gut, cy=Math.round(tr.top);
+  /* Half a spread wide, and laid CLOSED across the middle of the case.
+     A closed book is one board in the centre of the desk, not a board
+     already sitting on the right-hand page. It slides half its own
+     width right as it opens, so the spine arrives over the rings at
+     the same moment the cover finishes coming off it. */
+  var cw=Math.round(two?(pr.left+pr.width-gut):tr.width), ch=Math.round(tr.height);
+  var cx=Math.round(two?gut-cw/2:tr.left), cy=Math.round(tr.top);
   fly.style.cssText='left:'+cx+'px;top:'+cy+'px;width:'+cw+'px;height:'+ch+'px';
 
-  var lift=0;
-  if(from&&from.width>24&&from.height>24){
-    lift=BOOK_LIFT;
-    fly.style.transform='translate('+(from.left-cx)+'px,'+(from.top-cy)+'px) scale('+
-      (from.width/cw).toFixed(5)+','+(from.height/ch).toFixed(5)+')';
-    fly.classList.add('lift');
-    /* commit the start by forcing layout, not by waiting for a frame:
-       a frame callback does not always come, and a move that only
-       happens on some machines is not a move */
-    fly.getBoundingClientRect();
-    fly.style.transform='none';
-  }
+  /* ---- it starts shut, and it starts in the middle ----
+     This used to fly in from the menu tile it was pressed on,
+     translated and scaled from wherever that tile happened to sit.
+     For the length of that flight the board was off to one side and
+     part way down the screen, at a size that was not its own - which
+     is the frame that read as the file opening off centre, because
+     that is exactly what it was.
+
+     There is no flight now. The board is put where it belongs, shut
+     and centred, and held there long enough to be read as a closed
+     book before anything moves. BOOK_SHUT is that pause. */
+  var lift=BOOK_SHUT;
 
   var dead=false;
   var end=function(){
@@ -2246,7 +2251,7 @@ function bookPeek(){
    the answer. Tap through five pages quickly and each turn lands the
    one before it - you are never waiting on the leaf. */
 var BOOK_MS=580;
-var BOOK_HOLD=120;
+var BOOK_HOLD=60;
 var bkLand=null;
 
 /* ============================================================
@@ -2777,6 +2782,11 @@ function bookTurn(grid,dir,snap,now){
     if(stage.parentNode)stage.parentNode.removeChild(stage);
     grid.style.minHeight='';
     grid.style.visibility='';
+    /* and the rows come in, the far one just behind the near one,
+       rather than the whole sheet landing in one frame. The class
+       is taken off again so a later render is not animated by it. */
+    grid.classList.add('bk-in');
+    setTimeout(function(){grid.classList.remove('bk-in');},320);
   };
   bkLand=land;
   /* The dark beat, deliberately. The sheet turns a full 180 about its
