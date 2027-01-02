@@ -1444,8 +1444,24 @@ function bookGo(from){
   var two=innerWidth>=760&&!!ask(function(){return DB.spread;},false)&&
           !!D.querySelector('#page.spread');
   if(!two)ov.classList.add('one');
-  var cw=Math.round(two?tr.width/2:tr.width), ch=Math.round(tr.height);
-  var cx=Math.round(two?tr.left+tr.width/4:tr.left), cy=Math.round(tr.top);
+  /* ---- the spine is the gutter, and it starts there ----
+     The board used to be laid across the middle of the case and then
+     slid half its own width right as it opened, so the spine would
+     arrive over the rings. The slide never happened - translateX(50%)
+     on the board computes to nothing here - so the cover hinged a
+     quarter of the case in from the left and swung open across the
+     left side, sitting off centre for the whole of it.
+
+     Measured rather than slid now: the board IS the right half, so
+     its left edge is the gutter before anything moves, and opening it
+     lays it over the left half exactly. The rings are taken from the
+     sheet rather than the case, because the case carries the toolbar
+     and the pager and its middle is not the fold. */
+  var pg=D.getElementById('page');
+  var pr=pg?pg.getBoundingClientRect():tr;
+  var gut=two?Math.round(pr.left+pr.width/2):Math.round(tr.left);
+  var cw=Math.round(two?(tr.left+tr.width-gut):tr.width), ch=Math.round(tr.height);
+  var cx=gut, cy=Math.round(tr.top);
   fly.style.cssText='left:'+cx+'px;top:'+cy+'px;width:'+cw+'px;height:'+ch+'px';
 
   var lift=0;
@@ -2500,8 +2516,14 @@ function bookTurn(grid,dir,snap,now){
 
      This also puts the curl back on a full-width leaf, which is the
      width those bend and grain settings were judged at. */
-  var two=false;
+  var two=grid.classList.contains('spread')&&cols>=4&&cols%2===0;
   var fold=0;
+  if(two){
+    var L=snap.cells[cols/2-1], R=snap.cells[cols/2];
+    if(!L||!R)return false;
+    fold=(L.x+L.w+R.x)/2;
+    if(fold<40||W-fold<40){two=false;fold=0;}
+  }
 
   var host=grid.parentNode;
   var bg=cubeGround(grid);
@@ -2564,9 +2586,15 @@ function bookTurn(grid,dir,snap,now){
      is the whole of the other page. */
   var under=el('div','bk-under');
   under.style.background=bg;
+  /* ---- only the half that stays ----
+     The half the leaf carries off leaves bare ground behind it, and
+     that is the whole point: you see the empty case where the page
+     was, not the page you are going to. The other half has not moved
+     and is still the page you were on, so it is drawn and stays put.
+     Forward the leaf takes the right half and the left stays; back it
+     takes the left and the right stays. */
   if(two){
-    put(under, back?half(now.cells,false):half(snap.cells,false), 0);
-    put(under, back?half(snap.cells,true):half(now.cells,true), 0);
+    put(under, half(snap.cells, back), 0);
   }else{
     /* ---- and nothing waits underneath ----
        This held the page you were turning towards, ready to be
@@ -2622,7 +2650,11 @@ function bookTurn(grid,dir,snap,now){
   var rev=el('div','bk-b');rev.style.background=bg;
   /* One page has no printed reverse - past ninety degrees the leaf is
      behind the hinge and clipped away, so this is the paper itself. */
-  if(two)put(rev, back?half(now.cells,true):half(now.cells,false), backOff);
+  /* and nothing on the reverse. It used to carry the other half of
+     the page you asked for, so the leaf turned over and there it
+     was - the book being honest, and the opposite of what is wanted
+     here. Past ninety the leaf is beyond the hinge and the stage's
+     clip takes it anyway. */
 
   /* Where each card sits across the leaf, so a strip can drop the art
      it will never show before the copy is ever put in the document.

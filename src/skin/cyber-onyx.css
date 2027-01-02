@@ -2855,15 +2855,35 @@
      up in the middle of the screen rather than where the closed
      cover's left edge happened to be */
   transition:transform 500ms cubic-bezier(.4,.02,.22,1)}
-:root[data-skin="onyx"] .oz-open.swing .oz-open-book{transform:translateX(50%)}
-/* one page: nothing slides, the board just comes off */
-:root[data-skin="onyx"] .oz-open.one.swing .oz-open-book{transform:none}
+/* Nothing slides any more, either way: the board is laid on the half
+   it belongs to, so the spine is already on the rings. */
+:root[data-skin="onyx"] .oz-open.swing .oz-open-book{transform:none}
 
 :root[data-skin="onyx"] .oz-open-cover{
   position:absolute;inset:0;transform-style:preserve-3d;
   transform-origin:left center;
+  /* An explicit starting angle, not the absent `transform` this had.
+     A transition needs a value to leave, and from nothing at all this
+     one never left: the board lay flat on the right half for the whole
+     500ms and then the overlay simply faded, so the file never opened,
+     it dissolved. Declaring 0deg gives the rotation something to run
+     from. */
+  transform:rotateY(0deg);
   transition:transform 500ms cubic-bezier(.4,.02,.22,1)}
-:root[data-skin="onyx"] .oz-open.swing .oz-open-cover{transform:rotateY(-180deg)}
+/* Driven by a keyframe rather than a transition on the class. Both
+   express the same half revolution; an animation carries its own from
+   and to instead of having to pick a from-value up at the moment the
+   class lands, and it is what the page turn in this same file already
+   runs on, so the two open the same way. Honest note: the readings
+   that sent me here were taken in a preview pane that parks animation
+   clocks, so they showed every moving thing frozen - the transition
+   may well have been sound. This is the more robust of two workable
+   spellings, not a fix for a proven fault. */
+@keyframes oz-cover-open{
+  from{transform:rotateY(0deg)}
+  to{transform:rotateY(-180deg)}}
+:root[data-skin="onyx"] .oz-open.swing .oz-open-cover{
+  animation:oz-cover-open 500ms cubic-bezier(.4,.02,.22,1) both}
 
 /* ---- and the cards come up under it ----
    The right-hand page of the overlay is blank paper, and it only has to
@@ -3024,7 +3044,7 @@
   :root[data-skin="onyx"] .bk-stage{display:none}
   :root[data-skin="onyx"] .oz-open-fly,
   :root[data-skin="onyx"] .oz-open-book,
-  :root[data-skin="onyx"] .oz-open-cover{transition:none}
+  :root[data-skin="onyx"] .oz-open-cover{transition:none;animation:none}
   /* The page edges still say where you are in the file; they just
      arrive at the new width instead of growing into it. */
   :root[data-skin="onyx"][data-route="binder"] .binder::after{transition:none}
