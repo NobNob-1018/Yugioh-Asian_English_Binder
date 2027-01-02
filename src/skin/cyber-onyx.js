@@ -2230,6 +2230,7 @@ function bookPeek(){
    the answer. Tap through five pages quickly and each turn lands the
    one before it - you are never waiting on the leaf. */
 var BOOK_MS=580;
+var BOOK_HOLD=120;
 var bkLand=null;
 
 /* ============================================================
@@ -2383,18 +2384,25 @@ function paperCSS(){
      clock as the leaf: how much of the sheet below is still covered IS
      the leaf's angle, and given a curve of its own it ran ahead of the
      page casting it. */
-  var gl=[], ca=[];seen={v:0};
+  /* The glint sweeps towards the hinge, so it has to run the other
+     way on a sheet hinged right. Same curve, mirrored. */
+  var gl=[], glb=[], ca=[];seen={v:0};
   for(m=0;m<PG_STOPS;m++){
     u=m/(PG_STOPS-1);
     T=pgMono(PG_TURN,u,seen); a=pgCrom(PG_CURL,u);
     p=(u*100).toFixed(2)+'%';
     gl.push(p+'{opacity:'+(Math.max(0,a)*.75).toFixed(3)+
       ';transform:translateX('+((.95-1.55*T)*100).toFixed(2)+'%)}');
+    glb.push(p+'{opacity:'+(Math.max(0,a)*.75).toFixed(3)+
+      ';transform:translateX('+(-(.95-1.55*T)*100).toFixed(2)+'%)}');
     ca.push(p+'{opacity:'+(.85*Math.pow(1-T,1.35)).toFixed(3)+
       ';transform:translateZ(-1px) scaleX('+
       Math.max(.04,1-.97*T).toFixed(3)+')}');
   }
   css.push('@keyframes bk-gl{'+gl.join('')+'}',
+    '@keyframes bk-gl-b{'+glb.join('')+'}',
+    ':root[data-skin="onyx"] .bk-back .bk-gloss'+
+      '{animation-name:bk-gl-b}',
     '@keyframes bk-cast{'+ca.join('')+'}',
     ':root[data-skin="onyx"] .bk-gloss'+
       '{animation:bk-gl var(--bk-run,580ms) linear both}',
@@ -2497,8 +2505,22 @@ function bookTurn(grid,dir,snap,now){
 
   var host=grid.parentNode;
   var bg=cubeGround(grid);
-  var back=two&&dir==='tl';               /* tl is the page you came from */
-  var arrive=!two&&dir==='tl';            /* one page: the leaf brings it */
+  /* ---- the leaf is always the page you are leaving ----
+     Going back used to hand the NEW page to the leaf and run the turn
+     in reverse, so the page you asked for swung in on the leaf and
+     was on screen through the whole of it. That is a real backward
+     turn, but it cannot honour "finish the turn before the next page
+     shows", because there the leaf IS the next page.
+
+     So both directions now turn the page you are leaving away, and
+     only the hinge moves: forward it is the left edge of the case and
+     the sheet goes over to the left, back it is the right edge and
+     the sheet goes over to the right. That is what turning back
+     actually looks like, it keeps the direction legible, and it
+     leaves nothing of the new page on screen until the turn is done.
+     --bk-sgn and .bk-back carry the whole of the difference. */
+  var back=(dir==='tl');
+  var arrive=false;
 
   /* Which cells belong to which half. Index, not geometry: the grid
      fills row by row, so a cell's column is its index modulo the count
@@ -2546,7 +2568,23 @@ function bookTurn(grid,dir,snap,now){
     put(under, back?half(now.cells,false):half(snap.cells,false), 0);
     put(under, back?half(snap.cells,true):half(now.cells,true), 0);
   }else{
-    put(under, (arrive?snap:now).cells, 0);
+    /* ---- and nothing waits underneath ----
+       This held the page you were turning towards, ready to be
+       uncovered as the leaf lifted off it. That is how a book works
+       and it is not what was asked for: the next page was on screen
+       from the first frame, revealed a strip at a time.
+
+       So the ground stays bare. The leaf takes the old page away,
+       the empty binder is all that is behind it, and the new page
+       does not exist anywhere on screen until land() brings the grid
+       back - which is a beat after the turn ends, because land runs
+       at BOOK_MS plus 200. That pause on the bare binder IS the
+       short dark moment: you see the page leave, you see the empty
+       case, then the next page is there.
+
+       It is also less work, not more - eight card copies that used
+       to be built, placed and carried for every tap are simply
+       never made. */
   }
 
   /* and the shadow the leaf drags off the half it is uncovering.
@@ -2709,7 +2747,18 @@ function bookTurn(grid,dir,snap,now){
     grid.style.visibility='';
   };
   bkLand=land;
-  setTimeout(land,BOOK_MS+200);
+  /* The dark beat, deliberately. The sheet turns a full 180 about its
+     own edge, and the stage clips to the sheet, so it is out of sight
+     once it passes ninety - about 350ms in. Everything after that is
+     the empty binder. The old +200 was a safety margin picked when
+     something was still being uncovered under the leaf; with bare
+     ground behind it, it was simply dead time on top of the turn's
+     own invisible tail.
+
+     BOOK_HOLD is how long the empty case is held AFTER the keyframes
+     end. Keep it short: this is tapped one-handed in a shop, and a
+     pause the user did not ask for reads as the app thinking. */
+  setTimeout(land,BOOK_MS+BOOK_HOLD);
   leaf.addEventListener('animationend',function(){setTimeout(land,20);});
   return true;
 }
