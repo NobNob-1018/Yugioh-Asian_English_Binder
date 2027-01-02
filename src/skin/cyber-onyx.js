@@ -2644,7 +2644,24 @@ function bookTurn(grid,dir,snap,now){
      Forward the leaf takes the right half and the left stays; back it
      takes the left and the right stays. */
   if(two){
+    /* the half that has not moved, still the page you were on */
     put(under, half(snap.cells, back), 0);
+    /* ---- and the half the leaf is clearing shows the new page ----
+       This was bare, so the side the leaf had already swung off was
+       black until the turn landed. By the time the sheet is two
+       thirds over, the columns it has finished clearing have been
+       uncovered for a while and should be showing what is under
+       them - that is the whole of what turning a page reveals.
+
+       The reason it was bare is gone. What was wrong before was the
+       WHOLE next page being up from the first frame, both halves,
+       because the live grid sat behind the stage showing it. The
+       grid is hidden for the turn now and the fold is the gutter, so
+       what shows here is only ever the half the leaf has actually
+       uncovered, a strip at a time, at the speed the leaf uncovers
+       it. The half that has not moved is still the old page until
+       the turn lands. */
+    put(under, half(now.cells, !back), 0);
   }else{
     /* ---- and nothing waits underneath ----
        This held the page you were turning towards, ready to be
@@ -2827,11 +2844,28 @@ function bookTurn(grid,dir,snap,now){
     if(stage.parentNode)stage.parentNode.removeChild(stage);
     grid.style.minHeight='';
     grid.style.visibility='';
-    /* and the rows come in, the far one just behind the near one,
-       rather than the whole sheet landing in one frame. The class
-       is taken off again so a later render is not animated by it. */
-    grid.classList.add('bk-in');
-    setTimeout(function(){grid.classList.remove('bk-in');},460);
+    /* ---- and the rows go in on the side that never opened ----
+       The half the leaf cleared has been showing the new page since
+       it cleared it, so animating that half again here would be the
+       same cards fading in twice. It is the OTHER half that changes
+       in this frame - it carried the old page through the whole turn
+       - so that is the half the rows go into, the far row behind the
+       near one. Marked per card rather than by a column selector,
+       because the column count is not fixed. Taken off again so a
+       later render is not animated by it. */
+    var kids=grid.children, i, n, wipe=[];
+    for(i=0;i<kids.length;i++){
+      n=kids[i];
+      if(two&&(((i%cols)>=cols/2)!==back))continue;
+      n.classList.add('bk-in');
+      if(i>=cols)n.classList.add('bk-in-2');
+      wipe.push(n);
+    }
+    setTimeout(function(){
+      for(var j=0;j<wipe.length;j++){
+        wipe[j].classList.remove('bk-in');
+        wipe[j].classList.remove('bk-in-2');}
+    },460);
   };
   bkLand=land;
   /* The dark beat, deliberately. The sheet turns a full 180 about its

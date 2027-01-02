@@ -3053,7 +3053,7 @@
   :root[data-skin="onyx"] .oz-open-book,
   :root[data-skin="onyx"] .oz-open-book{animation:none}
   :root[data-skin="onyx"] .oz-open-cover{transition:none;animation:none}
-  :root[data-skin="onyx"] #page.bk-in>*{animation:none}
+  :root[data-skin="onyx"] #page>.bk-in{animation:none}
   /* The page edges still say where you are in the file; they just
      arrive at the new width instead of growing into it. */
   :root[data-skin="onyx"][data-route="binder"] .binder::after{transition:none}
@@ -3084,6 +3084,11 @@
 @keyframes bk-in{
   from{opacity:0;transform:translateY(18px) scale(.972)}
   to{opacity:1;transform:none}}
-:root[data-skin="onyx"] #page.bk-in>*{
+/* Marked on the card itself rather than picked out by column, because
+   the column count changes with the window - and because only the half
+   that never opened during the turn takes this. */
+:root[data-skin="onyx"] #page>.bk-in{
   animation:bk-in 260ms cubic-bezier(.23,1,.32,1) both}
-:root[data-skin="onyx"] #page.bk-in>*:nth-child(n+9){animation-delay:130ms}
+/* the far row a clear beat behind the near one, so the two read as two
+   rows going in rather than a half appearing */
+:root[data-skin="onyx"] #page>.bk-in-2{animation-delay:130ms}
